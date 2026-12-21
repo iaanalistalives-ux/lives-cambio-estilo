@@ -610,6 +610,7 @@ html.lsPoOn body>*:not(#lsPo){visibility:hidden!important}
   /* v2 · 21/10/2026: ya no se muestra el aviso; solo se conserva el paso del usuario a pestañas nuevas */
 })();</script>
 <!-- ===== fin lives-portal-obligatorio v2 ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style id="ceCss">
 :root{--petrol:#0E3B36;--petrol-2:#12463F;--emer:#10B981;--sage:#0F7A5A;--sage-dark:#0B815E;--slate:#4E6B78;--taupe:#B45309;--rose:#DC2626;--tan:#F59E0B;--warm:#DCE5E2;--warm-light:#F1F6F4;--stone:#5F726C;--card:#fff;--sh:0 1px 3px rgba(14,59,54,.06),0 1px 2px rgba(14,59,54,.04);--sh-h:0 4px 12px rgba(14,59,54,.10);--r:12px;}
 *{box-sizing:border-box;}
@@ -734,6 +735,153 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 .prev{margin-top:12px;}
 .ok{color:var(--sage);font-weight:700;}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0E3B36;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;z-index:300;display:none;box-shadow:var(--sh-h);}
+/* ===== pasos tipo tablet (como los prototipos de Ingeniería) ===== */
+.paso,.cpaso{max-width:760px;margin:0 auto;}
+.cpaso{display:none;} .cpaso.on{display:block;}
+.cpaso.ancho{max-width:1100px;}
+.chipL{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.4px;padding:5px 12px;border-radius:20px;background:#0E3B36;color:#fff;}
+.ptit{font-size:20px;font-weight:700;color:#0E3B36;letter-spacing:.3px;}
+.semTx{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;min-width:150px;text-align:center;}
+.semTx .tag{font-size:11px;font-weight:700;padding:1px 9px;border-radius:20px;background:var(--warm-light);color:var(--stone);margin-top:2px;}
+.semTx .tag.hoy{background:#DCEFEA;color:#0B5E52;}
+.cap{font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--stone);}
+.caja{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px;}
+.btnG{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:62px;border-radius:16px;border:none;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.4px;cursor:pointer;color:#fff;background:var(--sage);margin-top:10px;}
+.btnG:disabled{background:#C9D3D6;color:#fff;cursor:not-allowed;}
+.btnG.rojo{background:#9B2C1C;} .btnG.azul{background:#2F6FB5;} .btnG.morado{background:#5B3A8C;} .btnG.gris{background:#3E525C;}
+.btnG.borde{background:#fff;color:var(--sage);border:2px solid var(--sage);} .btnG.borde.rojo{color:#9B2C1C;border-color:#9B2C1C;background:#fff;}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .dos .btnG{margin-top:0;}
+.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;} .tres .btnG{margin-top:0;font-size:15px;}
+/* liberación */
+.lcard{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:16px;border-radius:16px;cursor:pointer;font-family:inherit;margin-bottom:10px;background:#FBE9E6;border:2px solid #9B2C1C;}
+.lcard.lib{background:#E3F3EE;border-color:#0F7B6C;}
+.lcard .r1,.lcard .r2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.lcard .es{font-size:24px;font-weight:700;color:#0E3B36;} .lcard .in{font-size:13px;color:var(--stone);}
+.lcard .gr{font-size:14px;font-weight:700;color:#3E525C;}
+.badge{padding:5px 12px;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:.4px;color:#fff;background:#9B2C1C;}
+.badge.ok{background:#0F7B6C;}
+.libHead{display:flex;align-items:center;gap:14px;}
+.libPct{width:96px;height:64px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;background:#E7ECEE;color:#1F2A30;}
+.libHead .t1{font-size:20px;font-weight:700;} .libHead .t2{font-size:13px;color:var(--stone);} .libHead .t3{font-size:13px;font-weight:700;}
+.area{display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 12px;margin-bottom:8px;border:1px solid #9B2C1C;background:#FBE9E6;}
+.area.ok{border-color:#0F7B6C;background:#E3F3EE;} .area.tarde{border-color:#B4500F;background:#FFF1E2;}
+.area .dot{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;background:#9B2C1C;}
+.area.ok .dot{background:#0F7B6C;} .area.tarde .dot{background:#B4500F;}
+.area .nm{flex:1;min-width:0;} .area .nm b{display:block;font-size:15px;} .area .nm span{font-size:12px;color:var(--stone);}
+.area .der{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.area .est{font-size:15px;font-weight:700;color:#9B2C1C;} .area.ok .est{color:#0F7B6C;} .area.tarde .est{color:#B4500F;}
+.area .sub{font-size:12px;color:var(--stone);}
+.area .ctl{display:flex;align-items:center;gap:6px;}
+.area input[type=date]{min-height:34px;padding:3px 6px;font-size:12.5px;}
+.pieLib{border-radius:14px;padding:16px;text-align:center;font-size:17px;font-weight:700;color:#fff;background:#9B2C1C;margin-top:6px;}
+.pieLib.ok{background:#0F7B6C;}
+/* cambio: inicio */
+.lins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.bigSel{min-height:68px;border-radius:14px;border:1px solid var(--warm);background:#fff;color:#0E3B36;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;}
+.bigSel.on{border:2px solid #0F7B6C;background:#0F7B6C;color:#fff;}
+.bigSel .cur{display:block;font-size:11.5px;font-weight:700;margin-top:2px;opacity:.85;}
+.fila2{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--warm-light);font-size:15px;}
+.fila2:last-child{border-bottom:none;} .fila2 span:last-child{font-weight:700;}
+.apo{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;}
+.apo button{min-height:50px;border-radius:12px;border:1px solid var(--warm);background:#F7F9FA;color:#1F2A30;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+.apo button.on{border:2px solid #D9661F;background:#FBE6D7;color:#9A4510;}
+/* cambio: estilos */
+.scard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;font-family:inherit;margin-bottom:10px;cursor:not-allowed;background:#FBE9E6;border:2px solid #9B2C1C;}
+.scard.lib{cursor:pointer;background:#E3F3EE;border-color:#0F7B6C;}
+.scard.sel{background:#D6ECFA;border:4px solid #2F86C9;box-shadow:0 8px 20px rgba(47,134,201,.25);}
+.scard .r1,.scard .r2,.scard .r3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.scard .es{font-size:24px;font-weight:700;color:#0E3B36;} .scard .in{font-size:13px;color:var(--stone);} .scard .gr{font-size:14px;color:#3E525C;font-weight:700;}
+.scard .r3 span{font-size:13px;color:var(--stone);} .scard .r3 b{font-size:16px;color:#0E3B36;margin-left:4px;}
+/* cambio: operaciones */
+.kfila{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.kfila>div{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 12px;text-align:center;}
+.kfila b{display:block;font-size:24px;color:#0E3B36;margin-top:2px;}
+.curso{background:#1F2A30;border-radius:16px;padding:12px;margin-bottom:12px;}
+.curso .cap{color:#9FB3BA;}
+.cursoF{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:#2E3D44;margin-top:8px;cursor:pointer;width:100%;border:none;font-family:inherit;text-align:left;color:#fff;}
+.cursoF .bd{flex:none;width:52px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.cursoF .tx{flex:1;min-width:0;} .cursoF .tx b{display:block;font-size:14px;} .cursoF .tx span{font-size:12px;font-weight:700;}
+.cursoF .rl{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;}
+.secT{font-size:12.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--stone);margin:14px 2px 6px;}
+.opF{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--warm);margin-bottom:8px;}
+.opF.ok{background:#F2FAF8;border:2px solid #0F7B6C;}
+.opF .bd{flex:none;width:58px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
+.opF .nm{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:#1F2A30;}
+.circs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.circ{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid;}
+.circ.e-GRADUANDO,.circ.pulso{animation:pulso 1.4s ease-in-out infinite;}
+/* cambio: máquina */
+.opBox{display:flex;align-items:center;gap:12px;}
+.opBox .nm{flex:1;min-width:0;font-size:19px;font-weight:700;color:#0E3B36;}
+.mqBox{flex:none;width:70px;height:70px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.mqBox small{font-size:10px;font-weight:700;letter-spacing:.5px;} .mqBox b{font-size:17px;}
+.regM{margin-top:8px;font-size:13px;font-weight:700;color:#9B2C1C;}
+.mecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px;}
+.mecs button{min-height:52px;border-radius:12px;border:1px solid var(--warm);background:#fff;color:#1F2A30;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+.mecs button.on{border:2px solid #0F7B6C;background:#0F7B6C;color:#fff;}
+.mecs button:disabled{opacity:.45;cursor:not-allowed;}
+.mecs small{display:block;font-size:11px;font-weight:700;}
+.trk{display:flex;align-items:center;gap:10px;padding:5px 0;}
+.trk .d{flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;border:2px solid #C9D3D6;background:#fff;}
+.trk.done .d{background:#0F7B6C;border-color:#0F7B6C;} .trk.done.rojo .d{background:#9B2C1C;border-color:#9B2C1C;}
+.trk.now .d{border-color:#D9661F;animation:pulso 1.4s ease-in-out infinite;}
+.trk .t{flex:1;font-size:13.5px;font-weight:700;color:#1F2A30;} .trk.fut .t{color:#9AA8AD;} .trk.rojo .t{color:#9B2C1C;} .trk.now .t{font-weight:700;}
+.trk .v{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#0F7B6C;} .trk.now .v{color:#D9661F;} .trk.fut .v{color:#9AA8AD;} .trk.rojo .v{color:#9B2C1C;}
+.reloj{border-radius:20px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;margin-bottom:4px;background:#fff;border:2px dashed #B8C2C6;}
+.reloj .lb{font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.reloj .rk{font-size:64px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;}
+.reloj .sb{font-size:13.5px;color:#3E525C;}
+.reloj.nar{background:#FFF6EF;border:2px solid #F2C9A8;color:#D9661F;}
+.reloj.rojo{background:#FFF5F3;border:2px solid #F3C6BE;color:#9B2C1C;}
+.reloj.azul{background:#F1F6FD;border:2px solid #C9DAF2;color:#1E4E8C;}
+.reloj.morado{background:#F6F2FC;border:2px solid #DCD0EE;color:#5B3A8C;}
+.reloj.verde{background:#DCEFEA;border:2px solid #0F7B6C;color:#0F7B6C;}
+.reloj.parada{background:#9B2C1C;border:none;color:#fff;} .reloj.parada .sb{color:#FBE9E6;}
+.reloj.gris{color:#56656C;}
+.motL{display:flex;flex-direction:column;gap:8px;}
+.motL button{min-height:50px;border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:inherit;font-size:15px;font-weight:700;color:#1F2A30;text-align:left;cursor:pointer;border:1px solid var(--warm);background:#fff;}
+.motL button span{font-size:12.5px;color:var(--stone);font-weight:700;}
+.motL button.on{border:2px solid #9B2C1C;background:#F8DEDA;}
+.corr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.corr button{min-height:52px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--warm);background:#F7F9FA;color:#1F2A30;}
+.corr button.on{border:2px solid #9B2C1C;background:#F8DEDA;color:#9B2C1C;}
+.bomba{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:16px;margin-bottom:10px;background:#fff;box-shadow:var(--sh);font-weight:700;}
+.bomba b{font-size:22px;font-variant-numeric:tabular-nums;}
+.bomba.poco{background:#FBE6D7;color:#9A4510;} .bomba.paso{background:#9B2C1C;color:#fff;}
+/* resumen */
+.resTot{text-align:center;} .resTot b{display:block;font-size:40px;color:#0E3B36;line-height:1.1;margin-top:4px;}
+.cumBox{margin-top:6px;padding:12px;border-radius:14px;text-align:center;font-size:40px;font-weight:700;background:#EEF2F3;color:#56656C;}
+.cumBox.ok{background:#0F7B6C;color:#fff;} .cumBox.tarde{background:#FBE6D7;color:#9A4510;} .cumBox.mal{background:#F8DEDA;color:#9B2C1C;}
+.barE{margin-top:8px;} .barE .l{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;} .barE .l span:last-child{color:var(--stone);font-variant-numeric:tabular-nums;}
+.barE .p{height:12px;border-radius:999px;background:var(--warm-light);margin-top:3px;overflow:hidden;} .barE .p i{display:block;height:100%;border-radius:999px;}
+@media(max-width:600px){ .reloj .rk{font-size:52px;} .kfila b{font-size:19px;} .tres{grid-template-columns:1fr;} .circ{width:42px;height:42px;} }
+/* ===== celular: aspecto del prototipo de Ingeniería (sin la franja gris de arriba) ===== */
+@media(max-width:700px){
+  body{background:#F2F5F6;}
+  #vLib,#vCam{font-family:Inter,system-ui,sans-serif;color:#1F2A30;}
+  #vLib .btn,#vCam .btn,#vLib select,#vCam .btnG,#vCam button,#vLib button{font-family:Inter,system-ui,sans-serif;}
+  #vLib .bar,#vCam .bar{background:transparent;box-shadow:none;padding:2px 0 10px;margin-bottom:6px;gap:8px;}
+  #vCam .bar [data-atras],#libVolver{min-height:36px;padding:0 14px 0 10px;border-radius:999px;border:none;background:#2E3D44;color:#fff;font-size:13px;font-weight:800;letter-spacing:.06em;}
+  #vCam .chipL,#vLib .chipL{background:transparent;color:#3E525C;padding:0;font-size:13px;}
+  #vCam .bar .spacer{display:none;}
+  #vCam .ptit{order:9;flex-basis:100%;font-size:24px;font-weight:800;color:#1F2A30;margin-top:4px;}
+  #vCam .bar #btnApoyos,#vCam .bar #btnAnularCambio{min-height:36px;padding:4px 12px;font-size:12.5px;border-radius:999px;}
+  .caja,.kfila>div{box-shadow:none;border:1px solid #DDE3E6;border-radius:14px;}
+  .kfila{gap:8px;} .kfila>div{text-align:left;padding:10px 12px;}
+  .kfila .cap{color:#0F7B6C;font-weight:800;letter-spacing:0;text-transform:none;font-size:13px;}
+  .kfila b{font-size:22px;font-weight:800;}
+  .kfila>div:nth-child(3){background:#1F2A30;border-color:#1F2A30;} .kfila>div:nth-child(3) .cap{color:#F4A26B;} .kfila>div:nth-child(3) b{color:#fff;}
+  .cap{font-weight:800;letter-spacing:.1em;}
+  .curso .cap{color:#F4A26B;}
+  .btnG{font-weight:900;letter-spacing:.04em;border-radius:16px;}
+  .lcard .es,.scard .es{font-weight:800;} .badge{font-weight:800;}
+  .area .est{font-weight:900;} .area .nm b{font-weight:800;}
+  .libPct,.pieLib,.cumBox,.reloj .rk,.resTot b{font-weight:900;}
+  .opF .nm,.opF .bd,.circ,.mecs button,.apo button,.bigSel,.motL button,.corr button,.trk .t,.trk .v{font-weight:800;}
+  .secT{font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#1F2A30;}
+  .ptit,.lcard .es,.scard .es,.opBox .nm,.resTot b{color:#1F2A30;}
+  .vacio{box-shadow:none;border:1px solid #DDE3E6;}
+}
 @media(max-width:1100px){.col8,.col6,.col4{grid-column:span 12;}}
 @media(max-width:600px){
   .wrap{padding:10px 10px 80px;}
@@ -764,50 +912,27 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 
   <!-- ================= LIBERACIÓN ================= -->
   <section class="vista" id="vLib">
-    <div class="bar">
-      <span class="sem"><button class="btn" type="button" id="libAnt">‹</button><span id="libSem"></span><button class="btn" type="button" id="libSig">›</button></span>
+    <div class="bar" id="libBarLista">
+      <span class="sem"><button class="btn" type="button" id="libAnt" aria-label="Semana anterior">‹</button><span class="semTx"><b id="libSem"></b><span class="tag" id="libTag"></span></span><button class="btn" type="button" id="libSig" aria-label="Semana siguiente">›</button></span>
       <select id="libLinea"><option value="">Todas las líneas</option></select>
       <span class="spacer"></span>
       <button class="btn primary" type="button" id="btnProgramar">+ Programar estilo</button>
     </div>
-    <div id="libLista"></div>
+    <div class="bar" id="libBarDet" style="display:none">
+      <button class="btn" type="button" id="libVolver">‹ ESTILOS</button>
+      <span class="chipL" id="libChip"></span>
+    </div>
+    <div class="paso" id="libLista"></div>
   </section>
 
   <!-- ================= CAMBIO DE ESTILO ================= -->
   <section class="vista" id="vCam">
-    <div id="camElegir">
-      <div class="bar">
-        <select id="camLinea"></select>
-        <span class="sem"><button class="btn" type="button" id="camAnt">‹</button><span id="camSem"></span><button class="btn" type="button" id="camSig">›</button></span>
-      </div>
-      <div class="fijo" id="camEquipo"></div>
-      <div class="diaTit">Mecánicos de apoyo</div>
-      <div class="chips" id="camApoyos"></div>
-      <div class="diaTit">Estilos de la semana</div>
-      <div class="grillaE" id="camEstilos"></div>
-      <div class="acciones"><button class="btn primary grande" type="button" id="btnIniciarCambio" disabled>Iniciar cambio de estilo</button></div>
-      <div class="msg" id="camMsg"></div>
-    </div>
-    <div id="camCurso" style="display:none">
-      <div class="fijo" data-ls-fijo>
-        <span class="id" id="ccTit"></span>
-        <span class="chip" id="ccObj"></span>
-        <span class="chip" id="ccTiempo"></span>
-        <span class="prog"><i id="ccProg"></i></span>
-        <b id="ccListas"></b>
-      </div>
-      <div class="fijo">
-        <span id="ccMecs" style="font-size:13px;color:var(--stone)"></span>
-        <span class="spacer"></span>
-        <button class="btn" type="button" id="btnApoyos">Mecánicos de apoyo</button>
-        <button class="btn peligro" type="button" id="btnAnularCambio">Anular cambio</button>
-      </div>
-      <div id="ccMaqs"></div>
-      <div class="pp" id="ccPP" style="display:none"><span class="tira"></span><div id="ccPPin"></div></div>
-      <div class="acciones"><button class="btn primary grande" type="button" id="btnFin" style="width:100%">FIN DE LA GRADUACIÓN DEL ESTILO</button></div>
-      <div class="msg" id="ccMsg"></div>
-    </div>
-    <div id="camResumen" style="display:none"></div>
+    <div class="cpaso" id="cInicio"></div>
+    <div class="cpaso" id="cEstilos"></div>
+    <div class="cpaso" id="cOps"></div>
+    <div class="cpaso" id="cMaq"></div>
+    <div class="cpaso" id="cPp"></div>
+    <div class="cpaso" id="cRes"></div>
   </section>
 
   <!-- ================= HISTORIAL ================= -->
@@ -920,70 +1045,80 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('fondo').classLi
 const cab=(t,s)=>'<div class="cab"><div><div class="t">'+t+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div><button class="btn x" type="button" onclick="cerrar()">✕ Cerrar</button></div>';
 
 /* =====================================================================
+   FECHAS CORTAS (como los prototipos: «lun 21-dic»)
+   ===================================================================== */
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'], DIA3=['dom','lun','mar','mié','jue','vie','sáb'];
+const fIso=s=>{ const a=String(s).slice(0,10).split('-').map(Number); return new Date(a[0],a[1]-1,a[2]); };
+const corto=s=>{ if(!s) return '—'; const d=fIso(s); return d.getDate()+'-'+MES[d.getMonth()]; };
+const diaCorto=s=>{ if(!s) return '—'; const d=fIso(s); return DIA3[d.getDay()]+' '+d.getDate()+'-'+MES[d.getMonth()]; };
+function semNum(l){ const t=new Date(l); t.setDate(t.getDate()+3); const y=new Date(t.getFullYear(),0,4); return 1+Math.round(((t-y)/864e5-3+((y.getDay()+6)%7))/7); }
+function semRango(l){ const f=new Date(l); f.setDate(f.getDate()+6); return l.getDate()+' '+MES[l.getMonth()]+' al '+f.getDate()+' '+MES[f.getMonth()]; }
+function semTag(l){ const h=lunes(new Date()), d=Math.round((l-h)/(7*864e5)); return d===0?['Esta semana','hoy']:d===1?['Próxima semana','']:d<0?['Semana pasada','']:['Más adelante','']; }
+function pintarSem(l,idNum,idTag){ $(idNum).textContent='Semana '+semNum(l)+' · '+semRango(l); const t=semTag(l); $(idTag).textContent=t[0]; $(idTag).className='tag '+t[1]; }
+const sinPermiso=()=>supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.';
+
+/* =====================================================================
    LIBERACIÓN
    ===================================================================== */
 async function cargarLib(){
-  $('libSem').textContent=semTxt(S.semLib);
+  if(S.libSel) return verLiberacion(S.libSel);
+  $('libBarLista').style.display=''; $('libBarDet').style.display='none';
+  pintarSem(S.semLib,'libSem','libTag');
   $('libLista').innerHTML='<div class="vacio">Cargando…</div>';
   try{
     const d=await api('semana',rango(S.semLib)); err('');
-    const fl=$('libLinea').value;
-    const L=(d.programas||[]).filter(p=>!fl||p.linea_cod===fl);
-    if(!L.length){ $('libLista').innerHTML='<div class="vacio">No hay estilos programados para graduar en esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.</div>'; return; }
-    let h='', dia='';
-    L.forEach(p=>{
-      if(p.fecha_graduacion!==dia){ if(dia) h+='</div>'; dia=p.fecha_graduacion; const f=new Date(dia+'T12:00:00'); h+='<div class="diaTit">'+DIAS[f.getDay()]+' '+dm(dia)+'</div><div class="grillaE">'; }
-      h+=tarjetaEstilo(p,'onclick="abrirChecklist('+p.id+')"');
-    });
-    $('libLista').innerHTML=h+'</div>';
+    const fl=$('libLinea').value, L=(d.programas||[]).filter(p=>!fl||p.linea_cod===fl);
+    if(!L.length){ $('libLista').innerHTML='<div class="vacio">No hay estilos esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.</div>'; return; }
+    $('libLista').innerHTML='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div>'+L.map(p=>{ const lib=p.entregadas>=p.areas;
+      return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span></button>'; }).join('');
+    $('libLista').querySelectorAll('.lcard').forEach(b=>b.addEventListener('click',()=>{ S.libSel=Number(b.dataset.id); verLiberacion(S.libSel); }));
   }catch(e){ $('libLista').innerHTML=''; err(e.message); }
-}
-function tarjetaEstilo(p,extra,cls){
-  const lib=p.entregadas>=p.areas;
-  return '<button type="button" class="ecard '+(lib?'lib ':'')+(cls||'')+'" '+(extra||'')+'><span class="tira"></span>'+
-    '<div class="es">'+esc(p.estilo)+'</div><div class="gr">'+esc(p.grupo||'')+(p.cliente?' · '+esc(p.cliente):'')+'</div>'+
-    '<div class="fl"><span class="estado">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span>'+
-    (p.balance_id?'':'<span class="st tarde">Sin balance</span>')+'</div>'+
-    '<div class="linea">'+esc(nombreLinea(p.linea_cod))+' · gradúa '+dmy(p.fecha_graduacion)+'</div></button>';
 }
 $('libAnt').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()-7); cargarLib(); });
 $('libSig').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()+7); cargarLib(); });
 $('libLinea').addEventListener('change',cargarLib);
-
-const EST_AREA={A_TIEMPO:['✓ A TIEMPO','ok'],TARDE:['✓ +N DÍAS','tarde'],PENDIENTE:['✗ PENDIENTE','mal'],VENCIDO:['✗ +N DÍAS · No entrega','mal']};
-async function abrirChecklist(id){
-  abrir('<div class="vacio">Cargando…</div>',true,cargarLib);
-  try{ pintarChecklist(await api('checklist',{programa_id:id})); }
-  catch(e){ $('hoja').innerHTML=cab('Checklist')+'<div class="msg">'+esc(e.message)+'</div>'; }
+$('libVolver').addEventListener('click',()=>{ S.libSel=null; cargarLib(); });
+async function verLiberacion(id){
+  $('libBarLista').style.display='none'; $('libBarDet').style.display='';
+  $('libLista').innerHTML='<div class="vacio">Cargando…</div>';
+  try{ pintarChecklist(await api('checklist',{programa_id:id})); err(''); }
+  catch(e){ $('libLista').innerHTML=''; err(e.message); }
 }
 function pintarChecklist(d){
-  const p=d.programa, A=d.areas||[], lib=p.entregadas>=p.areas;
-  let h=cab('Estilo '+esc(p.estilo)+' · '+esc(p.grupo||''), esc(nombreLinea(p.linea_cod))+' · gradúa '+dmy(p.fecha_graduacion));
-  h+='<div class="tscroll"><table><thead><tr><th>Plazo</th><th>Área</th><th>Entrega</th><th>Responsable</th><th>Estado</th><th>Entregó</th><th></th></tr></thead><tbody>';
+  const p=d.programa, A=d.areas||[], ent=A.filter(a=>a.fecha_entrega).length, venc=A.filter(a=>a.estado==='VENCIDO').length, pend=A.filter(a=>a.estado==='PENDIENTE').length;
+  const aT=A.filter(a=>a.estado==='A_TIEMPO').length, tarde=ent-aT, todas=ent===A.length;
+  const ev=ent+venc, pct=ev?Math.round(aT/ev*100):null;
+  const sem=pct==null?['Sin registros','']:pct>=P('LIB_VERDE')?['CUMPLE','ok']:pct>=P('LIB_AMBAR')?['REGULAR','tarde']:['NO CUMPLE','mal'];
+  const dem=A.filter(a=>a.estado==='TARDE'||a.estado==='VENCIDO').map(a=>esc(a.nombre)+' +'+a.dias+' d');
+  $('libChip').textContent='Estilo '+p.estilo+' · '+(p.grupo||'')+' · '+nombreLinea(p.linea_cod)+' · Grad. '+diaCorto(p.fecha_graduacion);
+  const colPct=todas?(sem[1]==='ok'?'background:#0F7B6C;color:#fff':sem[1]==='tarde'?'background:#FBE7C2;color:#7A4B00':'background:#F8DEDA;color:#9B2C1C'):'';
+  const colSem=!todas?'#9B2C1C':sem[1]==='ok'?'#0F7B6C':sem[1]==='tarde'?'#9A4510':'#9B2C1C';
+  let h='<div class="caja libHead"><div class="libPct" style="'+colPct+'">'+(todas?pct+'%':ent+'/'+A.length)+'</div><div><div class="cap">'+(todas?'Cumplimiento':'Entregados')+'</div>'+
+    '<div class="t1" style="color:'+colSem+'">'+(todas?sem[0]:'NO LIBERADO')+'</div>'+
+    '<div class="t2">'+[aT+' a tiempo',tarde?tarde+' con retraso':'',venc?venc+' sin entregar':'',pend?pend+' pendiente'+(pend>1?'s':''):''].filter(Boolean).join(' · ')+'</div>'+
+    '<div class="t3" style="color:'+(dem.length?'#9B2C1C':'#0F7B6C')+'">'+(dem.length?'Se demoró: '+dem.join(' · '):(ent?'Nadie se demoró':''))+'</div></div></div>';
+  const dis=puede()?'':' disabled';
   A.forEach(a=>{
-    const e=EST_AREA[a.estado]||['',''], txt=e[0].replace('+N','+'+a.dias), dis=puede()?'':' disabled';
-    h+='<tr><td>'+dm(a.plazo)+'</td><td><b>'+esc(a.nombre)+'</b></td><td>'+esc(a.entrega)+'</td><td>'+esc(a.responsable||'')+'</td>'+
-      '<td><span class="st '+e[1]+'">'+txt+'</span></td>'+
-      '<td>'+(a.fecha_entrega?'<input type="date" class="fEnt" data-area="'+a.codigo+'" value="'+a.fecha_entrega+'"'+dis+'>':'')+'</td>'+
-      '<td><input type="checkbox" class="ck ent" data-area="'+a.codigo+'"'+(a.fecha_entrega?' checked':'')+dis+' title="Marcar entrega"></td></tr>';
+    const cls=a.estado==='A_TIEMPO'?'ok':a.estado==='TARDE'?'tarde':'', di=a.dias===1?' DÍA':' DÍAS';
+    const est=a.estado==='A_TIEMPO'?'A TIEMPO':a.estado==='PENDIENTE'?'PENDIENTE':'+'+a.dias+di;
+    const sub=a.fecha_entrega?'Entregó '+corto(a.fecha_entrega):a.estado==='VENCIDO'?'No entrega':'Plazo '+corto(a.plazo);
+    h+='<div class="area '+cls+'"><div class="dot">'+(a.fecha_entrega?'✓':'✗')+'</div><div class="nm"><b>'+esc(a.nombre)+'</b><span>'+esc(a.entrega||'')+(a.responsable?' · '+esc(a.responsable):'')+'</span></div>'+
+      '<div class="der"><span class="est">'+est+'</span><span class="sub">'+sub+'</span><span class="ctl">'+
+      (a.fecha_entrega?'<input type="date" class="fEnt" data-area="'+a.codigo+'" value="'+a.fecha_entrega+'"'+dis+' aria-label="Fecha de entrega">':'')+
+      '<input type="checkbox" class="ck ent" data-area="'+a.codigo+'"'+(a.fecha_entrega?' checked':'')+dis+' aria-label="'+(a.fecha_entrega?'Quitar entrega':'Marcar entregado hoy')+'"></span></div></div>';
   });
-  h+='</tbody></table></div>';
-  if(lib){
-    const pct=p.a_tiempo/p.areas*100, c=pct>=P('LIB_VERDE')?['CUMPLE','ok']:pct>=P('LIB_AMBAR')?['REGULAR','tarde']:['NO CUMPLE','mal'];
-    const dem=A.filter(a=>a.estado==='TARDE').map(a=>esc(a.nombre)+' +'+a.dias+' d');
-    h+='<div class="cumple">Cumplimiento de la liberación: <b>'+num(pct,0)+'%</b> <span class="st '+c[1]+'">'+c[0]+'</span> · '+p.a_tiempo+' de '+p.areas+' áreas a tiempo'+
-      (dem.length?'<div style="margin-top:6px">Se demoró: '+dem.join(' · ')+'</div>':'')+'</div>';
-  } else h+='<div class="cumple"><b>'+p.entregadas+'/'+p.areas+'</b> ENTREGADOS</div>';
-  if(!puede()) h+='<div class="msg">'+(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.')+'</div>';
+  h+=todas?'<div class="pieLib ok">ESTILO LIBERADO ✓ · LISTO PARA EL CAMBIO</div>':'<div class="pieLib">BLOQUEADO · FALTA'+(A.length-ent>1?'N ':' ')+(A.length-ent)+'</div>';
+  if(!puede()) h+='<div class="msg">'+sinPermiso()+'</div>';
   else h+='<div class="acciones"><button class="btn" type="button" id="bEditProg">Cambiar línea o fecha</button><button class="btn peligro" type="button" id="bAnuProg">Quitar de la programación</button></div><div class="msg" id="ckMsg"></div>';
-  $('hoja').innerHTML=h;
+  $('libLista').innerHTML=h;
   const pid=p.id;
-  $('hoja').querySelectorAll('input.ent').forEach(c=>c.addEventListener('change',async()=>{
+  $('libLista').querySelectorAll('input.ent').forEach(c=>c.addEventListener('change',async()=>{
     c.disabled=true;
     try{ pintarChecklist(await api(c.checked?'entrega_marcar':'entrega_quitar',{programa_id:pid,area_cod:c.dataset.area})); }
     catch(e){ c.checked=!c.checked; c.disabled=false; $('ckMsg').textContent=e.message; }
   }));
-  $('hoja').querySelectorAll('input.fEnt').forEach(c=>c.addEventListener('change',async()=>{
+  $('libLista').querySelectorAll('input.fEnt').forEach(c=>c.addEventListener('change',async()=>{
     if(!c.value) return;
     try{ pintarChecklist(await api('entrega_marcar',{programa_id:pid,area_cod:c.dataset.area,fecha:c.value})); }
     catch(e){ $('ckMsg').textContent=e.message; }
@@ -991,14 +1126,14 @@ function pintarChecklist(d){
   if($('bEditProg')) $('bEditProg').addEventListener('click',()=>formProgramar(p));
   if($('bAnuProg')) $('bAnuProg').addEventListener('click',async()=>{
     if(!confirm('¿Quitar el estilo '+p.estilo+' de la programación? Sus entregas quedan guardadas.')) return;
-    try{ await api('programa_anular',{programa_id:pid}); cerrar(true); toast('Quitado de la programación'); }
+    try{ await api('programa_anular',{programa_id:pid}); S.libSel=null; toast('Quitado de la programación'); cargarLib(); }
     catch(e){ $('ckMsg').textContent=e.message; }
   });
 }
 
 let ESTILOS=null;
 async function formProgramar(edit){
-  if(!puede()){ toast(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.'); return; }
+  if(!puede()){ toast(sinPermiso()); return; }
   abrir('<div class="vacio">Cargando…</div>',false,cargarLib);
   try{ if(!ESTILOS||edit===undefined) ESTILOS=(await api('estilos')).estilos||[]; }
   catch(e){ $('hoja').innerHTML=cab('Programar estilo')+'<div class="msg">'+esc(e.message)+'</div>'; return; }
@@ -1031,18 +1166,25 @@ async function formProgramar(edit){
       if(edit) d=await api('programa_editar',{programa_id:edit.id,linea_cod:li,fecha_graduacion:fe});
       else { const e=ESTILOS.find(x=>x.estilo===est); d=await api('programar',{estilo:est,grupo:e?e.grupo:'',linea_cod:li,fecha_graduacion:fe}); }
       S.semLib=lunes(new Date(fe+'T12:00:00'));
-      sinGuardar=()=>false; pintarChecklist(d); toast('Guardado');
+      if(d&&d.programa) S.libSel=d.programa.id;
+      sinGuardar=()=>false; cerrar(true); toast('Guardado');
     }catch(e){ $('pMsg').textContent=e.message; $('pOk').disabled=false; }
   });
 }
 $('btnProgramar').addEventListener('click',()=>formProgramar());
 
 /* =====================================================================
-   CAMBIO DE ESTILO
+   CAMBIO DE ESTILO · pasos como el prototipo:
+   Inicio (línea y apoyos) → Estilos → Operaciones → Máquina → 1.ª prenda → Resumen
    ===================================================================== */
-const EST_MAQ={SIN_INICIAR:['Por graduar','neu'],GRADUANDO:['GRADUANDO','nar'],GRADUADA:['POR REVISAR','tarde'],REGRADUAR:['REGRADUAR','mal'],PRUEBA:['EN PRUEBA','az'],CALIDAD:['CON CALIDAD','az'],OK:['✓ LISTO','ok']};
+const COL_TIPO={CRA:['#DCEFEA','#0B5E52'],REM4:['#FBE6D7','#9A4510'],REM3:['#F6E3EC','#8E2C5A'],RCB2:['#DDE8F7','#1E4E8C'],REC1:['#EDE6F7','#5B3A8C']};
+const colTipo=t=>COL_TIPO[t]||['#EEF2F3','#1F2A30'];
+const COL_EST={GRADUANDO:['#D9661F','#FFFFFF','#D9661F'],OK:['#0F7B6C','#FFFFFF','#0F7B6C'],PRUEBA:['#DDE8F7','#1E4E8C','#C9DAF2'],CALIDAD:['#EDE6F7','#5B3A8C','#DCD0EE'],GRADUADA:['#FBE6D7','#9A4510','#F2C9A8'],REGRADUAR:['#F8DEDA','#9B2C1C','#F3C6BE']};
 const ETAPA_TXT={GRAD:'Graduación',REGRAD:'Regraduación',REV:'Revisión en retazo',ESPERA:'Espera de maquinista',PRUEBA:'Prueba en prenda',REVP:'Revisión en prenda',CAL:'Calidad',PARADAS:'Paradas',PRIMERA_PRENDA:'1.ª prenda'};
-function opcionesLinea(sel){ sel.innerHTML=(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join(''); }
+const TRK_TXT={GRAD:'Graduación en retazo (Mecánico)',REV:'Revisión en retazo (Supervisor)',ESPERA:'Espera de maquinista (Supervisor)',PRUEBA:'Prueba en prenda (Maquinista)',REVP:'Revisión en prenda (Supervisor)',CAL:'Aprobación de calidad (Calidad)'};
+const CURSO_TXT={GRAD:['Graduando (Mecánico)','#F4A26B'],REGRAD:['Regraduando (Mecánico)','#F3A99C'],REV:['Revisión en retazo (Supervisor)','#A9C4E8'],ESPERA:['Espera de maquinista','#F3A99C'],PRUEBA:['Prueba en prenda (Maquinista)','#C9B8E8'],REVP:['Revisión en prenda (Supervisor)','#A9C4E8'],CAL:['Aprobación (Calidad)','#E2B8CF']};
+const PP_TXT={MEDICION:'Medir prenda (Supervisor)',CORRECCION:'Corrección (Supervisor)',CALIDAD:'Aprobación (Calidad)'};
+function opcionesLinea(){}
 function lineaInicial(){
   let q=(QS.get('linea')||'').trim().toUpperCase();
   const L=S.ini.lineas||[];
@@ -1050,203 +1192,347 @@ function lineaInicial(){
   try{ const g=localStorage.getItem(LINEA_KEY); if(g&&L.some(l=>l.codigo===g)) return g; }catch(e){}
   return L.length?L[0].codigo:'';
 }
-async function abrirCam(){
-  if(!S.linea) S.linea=lineaInicial();
-  $('camLinea').value=S.linea;
-  await cargarLinea();
+const lineaObj=()=>(S.ini.lineas||[]).find(l=>l.codigo===S.linea)||{};
+function camIr(paso){
+  S.paso=paso;
+  document.querySelectorAll('#vCam .cpaso').forEach(x=>x.classList.toggle('on',x.id==='c'+paso.charAt(0).toUpperCase()+paso.slice(1)));
+  window.scrollTo(0,0);
 }
-$('camLinea').addEventListener('change',()=>{ S.linea=$('camLinea').value; try{localStorage.setItem(LINEA_KEY,S.linea);}catch(e){} S.apoyos.clear(); S.progSel=null; cargarLinea(); });
-$('camAnt').addEventListener('click',()=>{ S.semCam.setDate(S.semCam.getDate()-7); cargarLinea(); });
-$('camSig').addEventListener('click',()=>{ S.semCam.setDate(S.semCam.getDate()+7); cargarLinea(); });
-async function cargarLinea(){
-  $('camSem').textContent=semTxt(S.semCam); $('camMsg').textContent='';
+function barra(atras,atrasTxt,chip,tit,extra){
+  return '<div class="bar"><button class="btn" type="button" data-atras="'+atras+'">‹ '+atrasTxt+'</button>'+(chip?'<span class="chipL">'+esc(chip)+'</span>':'')+'<span class="spacer"></span>'+(extra||'')+(tit?'<span class="ptit">'+esc(tit)+'</span>':'')+'</div>';
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#vCam [data-atras]'); if(!b) return;
+  const a=b.dataset.atras; if(a==='inicio') irInicio(); else if(a==='estilos') cargarEstilos(); else if(a==='ops'){ camIr('ops'); pintarOps(); } });
+
+async function abrirCam(){
+  try{ S.ini=await api('inicio'); err(''); }catch(e){ err(e.message); return; }
+  if(!S.linea) S.linea=lineaInicial();
+  const L=lineaObj();
+  if(L.cambio_en_curso){ await abrirCambio(L.cambio_en_curso); return; }
+  irInicio(true);
+}
+async function irInicio(yaCargado){
+  if(!yaCargado){ try{ S.ini=await api('inicio'); }catch(e){ err(e.message); } }
+  pararRelojes(); camIr('inicio'); pintarInicio();
+}
+function pintarInicio(){
+  const L=lineaObj();
+  [...S.apoyos].forEach(c=>{ if(c===L.titular_cod) S.apoyos.delete(c); });
+  const ap=(S.ini.mecanicos||[]).filter(m=>m.codigo!==L.titular_cod);
+  let h='<div class="caja"><div class="cap" style="margin-bottom:8px">Elige la línea</div><div class="lins">'+
+    (S.ini.lineas||[]).map(l=>'<button type="button" class="bigSel'+(l.codigo===S.linea?' on':'')+'" data-l="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+(l.cambio_en_curso?'<span class="cur">● cambio en curso</span>':'')+'</button>').join('')+'</div></div>'+
+    '<div class="caja"><div class="fila2"><span>Supervisor</span><span>'+esc(L.supervisor||'—')+'</span></div><div class="fila2"><span>Mecánico titular</span><span>'+esc(L.titular||'—')+'</span></div></div>';
+  if(L.cambio_en_curso) h+='<button type="button" class="btnG" id="cSeguir">Continuar el cambio en curso</button>';
+  else h+='<div class="caja"><div class="fila2"><span>Mecánicos de apoyo</span><span id="apTxt"></span></div><div class="apo">'+
+      (ap.map(m=>'<button type="button" data-c="'+m.codigo+'" class="'+(S.apoyos.has(m.codigo)?'on':'')+'">'+esc(m.nombre)+'</button>').join('')||'<span class="chip">No hay mecánicos en el catálogo</span>')+'</div></div>'+
+      '<button type="button" class="btnG" id="cSeguir">Continuar</button>';
+  $('cInicio').innerHTML=h;
+  const apTxt=()=>{ const n=S.apoyos.size; if($('apTxt')) $('apTxt').textContent=n?n+(n===1?' elegido':' elegidos'):'Sin elegir'; }; apTxt();
+  $('cInicio').querySelectorAll('.bigSel').forEach(b=>b.addEventListener('click',()=>{ S.linea=b.dataset.l; try{localStorage.setItem(LINEA_KEY,S.linea);}catch(e){} S.progSel=null; pintarInicio(); }));
+  $('cInicio').querySelectorAll('.apo button[data-c]').forEach(b=>b.addEventListener('click',()=>{ const c=b.dataset.c; if(S.apoyos.has(c)) S.apoyos.delete(c); else S.apoyos.add(c); b.classList.toggle('on'); apTxt(); }));
+  $('cSeguir').addEventListener('click',()=>{ if(L.cambio_en_curso) abrirCambio(L.cambio_en_curso); else cargarEstilos(); });
+}
+async function cargarEstilos(){
+  camIr('estilos'); pararRelojes();
+  const L=lineaObj();
+  $('cEstilos').innerHTML=barra('inicio','INICIO',nombreLinea(S.linea)+' · '+(L.supervisor||''),'')+
+    '<div class="caja" style="display:flex;justify-content:center;align-items:center;gap:10px"><button class="btn" type="button" id="eAnt" aria-label="Semana anterior">‹</button><span class="semTx"><b id="eSem"></b><span class="tag" id="eTag"></span></span><button class="btn" type="button" id="eSig" aria-label="Semana siguiente">›</button></div>'+
+    '<div class="cap" style="margin:4px 2px 8px">Elige el estilo que ingresa</div><div id="eLista"><div class="vacio">Cargando…</div></div>'+
+    '<button type="button" class="btnG" id="btnIniciarCambio" disabled>Elige un estilo liberado</button><div class="msg" id="camMsg"></div>';
+  pintarSem(S.semCam,'eSem','eTag');
+  $('eAnt').addEventListener('click',()=>{ S.semCam.setDate(S.semCam.getDate()-7); cargarEstilos(); });
+  $('eSig').addEventListener('click',()=>{ S.semCam.setDate(S.semCam.getDate()+7); cargarEstilos(); });
+  $('btnIniciarCambio').addEventListener('click',iniciarCambio);
   try{
-    const ini=await api('inicio'); S.ini=ini;
     const d=await api('linea',Object.assign({linea_cod:S.linea},rango(S.semCam))); err('');
     if(d.cambio_id){ await abrirCambio(d.cambio_id); return; }
-    $('camResumen').style.display='none'; $('camCurso').style.display='none'; $('camElegir').style.display='';
-    const L=(S.ini.lineas||[]).find(l=>l.codigo===S.linea)||{};
-    $('camEquipo').innerHTML='<span class="id">'+esc(nombreLinea(S.linea))+'</span><span>Supervisor(a): <b>'+esc(L.supervisor||'—')+'</b></span><span>Mecánico titular: <b>'+esc(L.titular||'—')+'</b></span>';
-    $('camApoyos').innerHTML=(S.ini.mecanicos||[]).filter(m=>m.codigo!==L.titular_cod).map(m=>'<button type="button" class="chipB'+(S.apoyos.has(m.codigo)?' on':'')+'" data-c="'+m.codigo+'">'+esc(m.nombre)+'</button>').join('')||'<span class="chip">No hay mecánicos en el catálogo</span>';
-    $('camApoyos').querySelectorAll('.chipB').forEach(b=>b.addEventListener('click',()=>{ const c=b.dataset.c; if(S.apoyos.has(c)) S.apoyos.delete(c); else S.apoyos.add(c); b.classList.toggle('on'); }));
-    const Pr=d.programas||[];
+    const Pr=d.programas||[]; S.progs=Pr;
     if(S.progSel&&!Pr.some(p=>p.id===S.progSel)) S.progSel=null;
-    $('camEstilos').innerHTML=Pr.length? Pr.map(p=>{ const lib=p.entregadas>=p.areas; return tarjetaEstilo(p,'data-id="'+p.id+'" data-lib="'+(lib?1:0)+'"',(lib?'':'no ')+(S.progSel===p.id?'sel':'')); }).join('')
-      : '<div class="vacio" style="grid-column:1/-1">No hay estilos programados para esta línea en la semana.</div>';
-    $('camEstilos').querySelectorAll('.ecard').forEach(b=>b.addEventListener('click',()=>{
-      if(b.dataset.lib!=='1'){ $('camMsg').textContent='Ese estilo no está liberado: faltan entregas de áreas.'; return; }
-      S.progSel=Number(b.dataset.id); $('camMsg').textContent='';
-      $('camEstilos').querySelectorAll('.ecard').forEach(x=>x.classList.toggle('sel',x===b)); botonIniciar();
+    $('eLista').innerHTML=Pr.length?Pr.map(p=>{ const lib=p.entregadas>=p.areas;
+      return '<button type="button" class="scard'+(lib?' lib':'')+(S.progSel===p.id?' sel':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">Inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+
+        '<span class="r3"><span>Prendas<b>'+(p.prendas!=null?num(p.prendas):'—')+'</b></span><span>T-STD<b>'+(p.t_std!=null?num(p.t_std,2)+' min':'—')+'</b></span></span></button>'; }).join('')
+      :'<div class="vacio">No hay estilos programados para esta semana.</div>';
+    $('eLista').querySelectorAll('.scard').forEach(b=>b.addEventListener('click',()=>{
+      const p=Pr.find(x=>x.id===Number(b.dataset.id));
+      if(p.entregadas<p.areas){ $('camMsg').textContent='Ese estilo no está liberado: faltan entregas de áreas.'; return; }
+      if(!p.balance_id){ $('camMsg').textContent='Ingeniería aún no subió el balance de este estilo.'; return; }
+      S.progSel=p.id; $('camMsg').textContent='';
+      $('eLista').querySelectorAll('.scard').forEach(x=>x.classList.toggle('sel',x===b)); botonIniciar();
     }));
     botonIniciar();
-  }catch(e){ err(e.message); }
+  }catch(e){ $('eLista').innerHTML=''; err(e.message); }
 }
-function botonIniciar(){ $('btnIniciarCambio').disabled=!S.progSel||!puede(); if(!puede()) $('camMsg').textContent=supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.'; }
-$('btnIniciarCambio').addEventListener('click',async()=>{
+function botonIniciar(){
+  const b=$('btnIniciarCambio'); if(!b) return; const p=(S.progs||[]).find(x=>x.id===S.progSel);
+  b.textContent=p?'Iniciar cambio: '+p.estilo:'Elige un estilo liberado'; b.disabled=!p||!puede();
+  if(!puede()) $('camMsg').textContent=sinPermiso();
+}
+async function iniciarCambio(){
   if(!S.progSel) return;
   $('btnIniciarCambio').disabled=true;
-  try{ const d=await api('cambio_iniciar',{programa_id:S.progSel,apoyos:[...S.apoyos]}); S.progSel=null; pintarCambio(d); }
+  try{ const d=await api('cambio_iniciar',{programa_id:S.progSel,apoyos:[...S.apoyos]}); S.progSel=null; S.apoyos.clear(); recibir(d); camIr('ops'); pintarOps(); }
   catch(e){ $('camMsg').textContent=e.message; $('btnIniciarCambio').disabled=false; }
-});
+}
 
-async function abrirCambio(id){
-  try{ pintarCambio(await api('cambio',{cambio_id:id})); }catch(e){ err(e.message); }
-}
-function pintarCambio(d){
+/* ---------- datos del cambio y relojes ---------- */
+function recibir(d){
   S.cambio=d; S.cargadoEn=Date.now();
-  $('camElegir').style.display='none'; $('camResumen').style.display='none'; $('camCurso').style.display='';
-  const c=d.cambio, M=d.maquinas||[];
-  $('ccTit').textContent=nombreLinea(c.linea_cod)+' · Estilo '+c.estilo+(c.grupo?' · '+c.grupo:'');
-  $('ccObj').textContent='Objetivo: '+(d.objetivo_min!=null?minTxt(d.objetivo_min):'sin calcular (máquinas sin grupo)');
-  $('ccListas').textContent=c.listas+'/'+c.maquinas+' listas';
-  $('ccProg').style.width=(c.maquinas?c.listas/c.maquinas*100:0)+'%';
-  $('ccMecs').textContent='Mecánicos: '+(d.mecanicos||[]).map(m=>m.nombre+(m.rol==='TITULAR'?' (titular)':'')+(m.ocupado?' · ocupado':'')).join(', ');
-  let h='', sec=null;
-  M.forEach(m=>{
-    if(m.seccion!==sec){ if(sec!==null) h+='</div>'; sec=m.seccion; h+='<div class="secc">'+esc(sec||'Sin sección')+'</div><div class="maqs">'; }
-    const e=EST_MAQ[m.estado]||['',''], et=m.etapa_abierta;
-    h+='<button type="button" class="mq e-'+m.estado+(m.parada_abierta?' parada':'')+'" data-id="'+m.id+'"><span class="tira"></span>'+
-      '<div class="cod">'+esc(m.tipo)+' <span style="font-weight:400;color:var(--stone)">('+esc(m.operacion)+')</span></div>'+
-      '<div class="op">Máquina '+m.n_maquina+' de '+m.de+(m.mecanico?' · '+esc(m.mecanico):'')+(m.n_regraduaciones?' · '+m.n_regraduaciones+' regrad.':'')+'</div>'+
-      '<div class="pie"><span class="st '+(m.parada_abierta?'mal':e[1])+'">'+(m.parada_abierta?'PARADA':e[0])+'</span>'+
-      (et?'<span class="op">'+esc(ETAPA_TXT[et.etapa]||'')+'</span><span class="reloj" data-seg="'+et.seg+'" data-par="'+(m.parada_abierta?1:0)+'"></span>':'')+'</div></button>';
-  });
-  $('ccMaqs').innerHTML=h+(sec!==null?'</div>':'');
-  $('ccMaqs').querySelectorAll('.mq').forEach(b=>b.addEventListener('click',()=>accionMaquina(Number(b.dataset.id))));
-  pintarPP();
-  $('btnFin').disabled=!puede(); $('btnAnularCambio').disabled=!puede(); $('btnApoyos').disabled=!puede();
-  $('ccMsg').textContent=puede()?'':(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.');
-  tic();
   clearInterval(S.timer); S.timer=setInterval(tic,1000);
-  clearInterval(S.refresco); S.refresco=setInterval(()=>{ if(S.vista==='cam'&&!$('fondo').classList.contains('on')&&S.cambio) abrirCambio(S.cambio.cambio.id); },15000);
+  clearInterval(S.refresco); S.refresco=setInterval(refrescar,15000);
 }
+function pararRelojes(){ clearInterval(S.timer); clearInterval(S.refresco); S.timer=S.refresco=null; }
+async function abrirCambio(id){
+  try{ recibir(await api('cambio',{cambio_id:id})); err(''); camIr('ops'); pintarOps(); }catch(e){ err(e.message); }
+}
+async function refrescar(){
+  if(S.vista!=='cam'||!S.cambio||$('fondo').classList.contains('on')||S.ocupado||S.motSel!=null||S.desap) return;
+  if(Date.now()-(S.toque||0)<4000) return;
+  try{ const d=await api('cambio',{cambio_id:S.cambio.cambio.id}); recibir(d); repintar(); }catch(e){}
+}
+function repintar(){ if(S.paso==='ops') pintarOps(); else if(S.paso==='maq') pintarMaq(); else if(S.paso==='pp') pintarPP(); }
+document.addEventListener('pointerdown',()=>{ S.toque=Date.now(); },true);
 function tic(){
-  if(!S.cambio) return;
   const dt=(Date.now()-S.cargadoEn)/1000;
-  document.querySelectorAll('#ccMaqs .reloj').forEach(r=>{ const s=Number(r.dataset.seg)+(r.dataset.par==='1'?0:dt); r.textContent=reloj(s); });
-  const c=S.cambio.cambio;
-  $('ccTiempo').textContent=c.inicio?('Desde '+hm(c.inicio)+' · '+reloj((Date.now()-new Date(c.inicio))/1000)):'Aún sin iniciar graduación';
-  const rg=$('relojMaq'); if(rg&&rg.dataset.seg) rg.textContent=reloj(Number(rg.dataset.seg)+(rg.dataset.par==='1'?0:dt));
+  document.querySelectorAll('#vCam [data-seg]').forEach(r=>{ r.textContent=reloj(Number(r.dataset.seg)+(r.dataset.run==='1'?dt:0)); });
+  document.querySelectorAll('#vCam [data-desde]').forEach(r=>{ r.textContent=reloj((Date.now()-new Date(r.dataset.desde))/1000); });
+  const b=$('ppBomba'); if(b){ const usado=Number(b.dataset.usado)+(b.dataset.run==='1'?dt:0), lim=P('MIN_PRIMERA_PRENDA')*60||900, resta=lim-usado;
+    b.className='bomba'+(resta<0?' paso':resta<300?' poco':''); b.querySelector('span').textContent=resta<0?'¡SE PASÓ DE LOS '+Math.round(lim/60)+' MIN!':'TIEMPO QUE QUEDA ('+Math.round(lim/60)+' MIN)';
+    b.querySelector('b').textContent=(resta<0?'+':'')+reloj(Math.abs(resta)); }
 }
-function pintarPP(){
-  const d=S.cambio, M=d.maquinas||[], todas=M.length&&M.every(m=>m.estado==='OK'), pp=d.primera_prenda;
-  if(!todas&&!pp){ $('ccPP').style.display='none'; return; }
-  $('ccPP').style.display='';
-  let h='<div class="pt" style="font-size:16px;font-weight:700">1.ª prenda</div>';
-  const dis=puede()?'':' disabled';
-  if(!pp) h+='<div class="acciones"><button class="btn primary grande" type="button" data-pp="iniciar"'+dis+'>INICIAR 1.ª PRENDA</button></div>';
-  else if(pp.aprobado_en) h+='<div class="ok" style="margin-top:6px">✓ Aprobada por Calidad a las '+hm(pp.aprobado_en)+(pp.n_rechazos?' · '+pp.n_rechazos+' rechazo(s)':'')+'</div>';
-  else {
-    const et=pp.etapa_abierta&&pp.etapa_abierta.etapa;
-    h+='<div style="margin:6px 0;color:var(--stone)">'+({MEDICION:'Revisión y medición en curso',CORRECCION:'Corrección en curso',CALIDAD:'Con Calidad'}[et]||'')+' · desde '+hm(pp.etapa_abierta&&pp.etapa_abierta.inicio)+(pp.n_rechazos?' · '+pp.n_rechazos+' rechazo(s)':'')+'</div><div class="botonera">';
-    if(et==='MEDICION') h+='<button class="btn primary" type="button" data-pp="medicion_lista"'+dis+'>Pasa a Calidad</button><button class="btn peligro" type="button" data-pp="rechazo"'+dis+'>Rechazo: corregir</button>';
-    if(et==='CORRECCION') h+='<button class="btn primary" type="button" data-pp="correccion_lista"'+dis+'>Corrección lista</button>';
-    if(et==='CALIDAD') h+='<button class="btn primary" type="button" data-pp="aprobar"'+dis+'>Calidad aprueba</button><button class="btn peligro" type="button" data-pp="rechazo"'+dis+'>Calidad rechaza</button>';
-    h+='</div>';
-  }
-  $('ccPPin').innerHTML=h;
-  $('ccPPin').querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',async()=>{
-    b.disabled=true;
-    try{ pintarCambio(await api('primera_prenda',{cambio_id:S.cambio.cambio.id,paso:b.dataset.pp})); }
-    catch(e){ $('ccMsg').textContent=e.message; b.disabled=false; }
-  }));
-}
-function accionMaquina(id){
-  const m=(S.cambio.maquinas||[]).find(x=>x.id===id); if(!m) return;
-  const e=EST_MAQ[m.estado]||['',''], et=m.etapa_abierta, dis=puede()?'':' disabled';
-  let h=cab(esc(m.tipo)+' ('+esc(m.operacion)+')','Máquina '+m.n_maquina+' de '+m.de+' · '+esc(m.seccion||'')+(m.mecanico?' · '+esc(m.mecanico):''));
-  h+='<div style="text-align:center"><span class="st '+e[1]+'">'+(m.parada_abierta?'PARADA':e[0])+'</span>'+(et?' <span class="chip">'+esc(ETAPA_TXT[et.etapa])+'</span>':'')+'</div>';
-  if(et) h+='<div class="relojG" id="relojMaq" data-seg="'+et.seg+'" data-par="'+(m.parada_abierta?1:0)+'"></div>';
-  if(!puede()) h+='<div class="msg">'+(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.')+'</div>';
-  else if(m.parada_abierta){
-    const mo=(S.ini.motivos||[]).find(x=>x.codigo===m.parada_abierta.motivo_cod);
-    h+='<div style="text-align:center;font-weight:700;color:var(--rose)">Parada: '+esc(mo?mo.motivo:'')+' · desde '+hm(m.parada_abierta.inicio)+'</div><div class="botonera"><button class="btn primary" type="button" data-p="reanudar" style="grid-column:1/-1">Reanudar</button></div>';
-  } else if(m.estado==='SIN_INICIAR'||m.estado==='REGRADUAR'){
-    h+='<div class="diaTit">¿Quién gradúa?</div><div class="chips" id="selMec">'+(S.cambio.mecanicos||[]).map(x=>'<button type="button" class="chipB" data-c="'+x.codigo+'"'+(x.ocupado?' disabled':'')+'>'+esc(x.nombre)+(x.ocupado?' · OCUPADO':'')+'</button>').join('')+'</div>'+
-       '<div class="botonera"><button class="btn primary" type="button" data-p="iniciar" style="grid-column:1/-1" disabled>'+(m.estado==='REGRADUAR'?'Iniciar regraduación':'Iniciar graduación en retazo')+'</button></div>';
-  } else {
-    h+='<div class="botonera">';
-    if(m.estado==='GRADUANDO') h+='<button class="btn primary" type="button" data-p="termine">Terminé</button>';
-    if(m.estado==='GRADUADA') h+='<button class="btn primary" type="button" data-p="revisar" data-v="1">Aprobada: pasa a prueba</button><button class="btn peligro" type="button" data-p="revisar" data-v="0">Regraduar</button>';
-    if(m.estado==='PRUEBA'&&et&&et.etapa==='ESPERA') h+='<button class="btn primary" type="button" data-p="llego_maquinista">Llegó el maquinista</button>';
-    if(m.estado==='PRUEBA'&&et&&et.etapa==='PRUEBA') h+='<button class="btn primary" type="button" data-p="prueba_lista">Prueba en prenda lista</button>';
-    if(m.estado==='PRUEBA'&&et&&et.etapa==='REVP') h+='<button class="btn primary" type="button" data-p="revisar_prenda" data-r="OK">Aprobada</button><button class="btn" type="button" data-p="revisar_prenda" data-r="CALIDAD">Pasa a Calidad</button><button class="btn peligro" type="button" data-p="revisar_prenda" data-r="REGRADUAR">Regraduar</button>';
-    if(m.estado==='CALIDAD') h+='<button class="btn primary" type="button" data-p="calidad" data-v="1">Calidad aprueba</button><button class="btn peligro" type="button" data-p="calidad" data-v="0">Regraduar</button>';
-    if(et) h+='<button class="btn peligro" type="button" data-p="motivo">Parada</button>';
-    h+='</div>';
-    if(m.estado==='OK') h+='<div class="ok" style="text-align:center;margin-top:10px">Máquina terminada'+(m.mecanico?' por '+esc(m.mecanico):'')+'</div>';
-  }
-  h+='<div class="msg" id="mMsg"></div>';
-  abrir(h,false,()=>abrirCambio(S.cambio.cambio.id));
-  tic();
-  let mec=null;
-  $('hoja').querySelectorAll('#selMec .chipB').forEach(b=>b.addEventListener('click',()=>{ mec=b.dataset.c; $('hoja').querySelectorAll('#selMec .chipB').forEach(x=>x.classList.toggle('on',x===b)); $('hoja').querySelector('[data-p=iniciar]').disabled=false; }));
-  $('hoja').querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',async()=>{
-    const paso=b.dataset.p;
-    if(paso==='motivo'){ elegirMotivo(m); return; }
-    const p={maquina_id:m.id,paso};
-    if(paso==='iniciar') p.mecanico_cod=mec;
-    if(b.dataset.v!=null) p.aprobado=b.dataset.v==='1';
-    if(b.dataset.r) p.resultado=b.dataset.r;
-    b.disabled=true;
-    try{ const d=await api('maquina',p); S.cambio=d; alCerrar=null; cerrar(true); pintarCambio(d); }
-    catch(e){ $('mMsg').textContent=e.message; b.disabled=false; }
-  }));
-}
-function elegirMotivo(m){
-  let h=cab('Motivo de parada',esc(m.tipo)+' ('+esc(m.operacion)+')')+'<div class="chips" id="selMot">'+(S.ini.motivos||[]).map(x=>'<button type="button" class="chipB" data-c="'+x.codigo+'" data-t="'+(x.pide_texto?1:0)+'">'+esc(x.motivo)+'</button>').join('')+'</div>'+
-    '<div class="campo" id="motOtro" style="display:none;margin-top:12px"><label>¿Cuál es el motivo?</label><input type="text" id="motTxt" maxlength="120"></div>'+
-    '<div class="botonera"><button class="btn peligro" type="button" id="motOk" style="grid-column:1/-1" disabled>Iniciar parada</button></div><div class="msg" id="motMsg"></div>';
-  abrir(h,false,()=>abrirCambio(S.cambio.cambio.id));
-  let mot=null;
-  $('hoja').querySelectorAll('#selMot .chipB').forEach(b=>b.addEventListener('click',()=>{ mot=b.dataset.c; $('hoja').querySelectorAll('#selMot .chipB').forEach(x=>x.classList.toggle('on',x===b)); $('motOtro').style.display=b.dataset.t==='1'?'':'none'; $('motOk').disabled=false; }));
-  $('motOk').addEventListener('click',async()=>{
-    $('motOk').disabled=true;
-    try{ const d=await api('maquina',{maquina_id:m.id,paso:'parada',motivo_cod:mot,motivo_otro:$('motTxt').value}); alCerrar=null; cerrar(true); pintarCambio(d); }
-    catch(e){ $('motMsg').textContent=e.message; $('motOk').disabled=false; }
+const segAbierto=m=>m.etapa_abierta?Number(m.etapa_abierta.seg):0;
+const chipCambio=()=>{ const c=S.cambio.cambio; return nombreLinea(c.linea_cod).toUpperCase()+' · '+c.estilo; };
+const stdTipo=t=>{ const ti=(S.ini.tipos||[]).find(x=>x.codigo===t), ca=ti&&(S.ini.categorias||[]).find(x=>x.codigo===ti.categoria_cod); return ca?ca.min_objetivo:null; };
+const motRegTxt=cods=>String(cods||'').split('+').filter(Boolean).map(c=>{ const m=(S.ini.motivos_regrad||[]).find(x=>x.codigo===c); return m?m.nombre:c; }).join(' · ');
+const hhmm=m=>{ if(m==null||isNaN(m)) return '—'; m=Math.round(m); return Math.floor(m/60)+' h '+pad(m%60); };
+
+/* ---------- operaciones ---------- */
+function pintarOps(){
+  const d=S.cambio, c=d.cambio, M=d.maquinas||[], pp=d.primera_prenda, dis=puede()?'':' disabled';
+  const listas=M.filter(m=>m.estado==='OK').length, todas=M.length&&listas===M.length, ppOk=pp&&pp.aprobado_en;
+  let h=barra('inicio','INICIO',nombreLinea(c.linea_cod)+' · Semana '+semNum(lunes(new Date(c.inicio||Date.now()))),'',
+      '<button class="btn" type="button" id="btnApoyos"'+dis+'>Mecánicos</button><button class="btn peligro" type="button" id="btnAnularCambio"'+dis+'>Anular cambio</button>')+
+    '<div class="caja" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="ptit">Estilo '+esc(c.estilo)+'</span><span style="color:var(--stone);font-weight:700">'+esc(c.grupo||'')+'</span></div>'+
+    '<div class="kfila"><div><span class="cap">Listas</span><b>'+listas+' / '+M.length+'</b></div><div><span class="cap">Objetivo</span><b>'+(d.objetivo_min!=null?hhmm(d.objetivo_min):'—')+'</b></div><div><span class="cap">Debe terminar</span><b>'+(d.debe_terminar?hm(d.debe_terminar):'—')+'</b></div></div>';
+  if(d.objetivo_min==null) h+='<div class="msg">Sin objetivo: hay máquinas del balance sin grupo de minutos (Balance y tiempos).</div>';
+  // en curso
+  const cur=M.filter(m=>m.parada_abierta||(m.estado!=='OK'&&m.estado!=='SIN_INICIAR'));
+  const filas=cur.map(m=>{ const col=colTipo(m.tipo), lbl=m.de>1?m.operacion+' · '+m.n_maquina+'M':m.operacion;
+    if(m.parada_abierta) return '<button type="button" class="cursoF" data-m="'+m.id+'"><span class="bd" style="background:#F8DEDA;color:#9B2C1C">'+esc(m.tipo)+'</span><span class="tx"><b>'+esc(lbl)+'</b><span style="color:#F3A99C">En parada: '+esc(m.parada_abierta.motivo||m.parada_abierta.otro||'')+'</span></span><span class="rl" data-desde="'+m.parada_abierta.inicio+'"></span></button>';
+    const et=m.etapa_abierta, t=et?CURSO_TXT[et.etapa]:['Regraduar (Mecánico)','#F3A99C'];
+    return '<button type="button" class="cursoF" data-m="'+m.id+'"><span class="bd" style="background:'+col[0]+';color:'+col[1]+'">'+esc(m.tipo)+'</span><span class="tx"><b>'+esc(lbl)+'</b><span style="color:'+t[1]+'">'+t[0]+'</span></span><span class="rl"'+(et?' data-seg="'+et.seg+'" data-run="1"':'')+'>'+(et?'':'—')+'</span></button>'; });
+  if(pp&&!pp.aprobado_en&&pp.etapa_abierta){ const e=pp.etapa_abierta.etapa;
+    filas.push('<button type="button" class="cursoF" data-pp="1"><span class="bd" style="background:#FBE6D7;color:#9A4510">1P</span><span class="tx"><b>1.ª prenda</b><span style="color:'+(e==='CALIDAD'?'#E2B8CF':'#A9C4E8')+'">'+(e==='CORRECCION'?'Corrección (Supervisor)':PP_TXT[e]||'')+'</span></span><span class="rl" data-desde="'+pp.etapa_abierta.inicio+'"></span></button>'); }
+  if(filas.length) h+='<div class="curso"><span class="cap">En curso · '+filas.length+'</span>'+filas.join('')+'</div>';
+  // secciones del balance
+  const ops=[]; M.forEach(m=>{ let o=ops.find(x=>x.n===m.n_orden); if(!o){ o={n:m.n_orden,sec:m.seccion||'Sin sección',op:m.operacion,tipo:m.tipo,ms:[]}; ops.push(o); } o.ms.push(m); });
+  let sec=null;
+  ops.forEach(o=>{
+    if(o.sec!==sec){ sec=o.sec; h+='<div class="secT">'+esc(sec)+'</div>'; }
+    const col=colTipo(o.tipo), ok=o.ms.every(m=>m.estado==='OK');
+    h+='<div class="opF'+(ok?' ok':'')+'"><span class="bd" style="background:'+col[0]+';color:'+col[1]+'">'+esc(o.tipo)+'</span><span class="nm">'+esc(o.op)+'</span><span class="circs">'+
+      o.ms.map(m=>{ const s=m.parada_abierta?['#9B2C1C','#FFFFFF','#9B2C1C']:COL_EST[m.estado]||[col[0],col[1],col[1]];
+        return '<button type="button" class="circ e-'+m.estado+'" data-m="'+m.id+'" aria-label="Máquina '+m.n_maquina+'" style="background:'+s[0]+';color:'+s[1]+';border-color:'+s[2]+'">'+(m.estado==='OK'?'✓':m.n_maquina+'M')+'</button>'; }).join('')+'</span></div>';
   });
+  if(!M.length) h+='<div class="vacio">El balance de este estilo no trae máquinas para graduar.</div>';
+  const ppS=ppOk?['#0F7B6C','#FFFFFF','#0F7B6C','✓']:pp?['#D9661F','#FFFFFF','#D9661F','…']:['#FBE6D7','#9A4510','#9A4510','1P'];
+  h+='<div class="secT">1.ª prenda</div><div class="opF'+(ppOk?' ok':'')+'"><span class="bd" style="background:#FBE6D7;color:#9A4510">1P</span><span class="nm">Primera prenda</span><span class="circs"><button type="button" class="circ'+(pp&&!ppOk?' pulso':'')+'" data-pp="1" style="background:'+ppS[0]+';color:'+ppS[1]+';border-color:'+ppS[2]+'">'+ppS[3]+'</button></span></div>';
+  h+='<button type="button" class="btnG btnFin '+(todas&&ppOk?'':'gris')+'"'+dis+'>FIN DE LA GRADUACIÓN DEL ESTILO</button><div class="msg" id="ccMsg">'+(puede()?'':sinPermiso())+'</div>';
+  $('cOps').innerHTML=h;
+  $('cOps').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>abrirMaq(Number(b.dataset.m))));
+  $('cOps').querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',()=>{ camIr('pp'); pintarPP(); }));
+  $('cOps').querySelector('.btnFin').addEventListener('click',finalizar);
+  $('btnApoyos').addEventListener('click',editarApoyos);
+  $('btnAnularCambio').addEventListener('click',anularCambio);
+  tic();
 }
-$('btnApoyos').addEventListener('click',()=>{
+function editarApoyos(){
   const d=S.cambio, ya=new Set((d.mecanicos||[]).filter(m=>m.rol==='APOYO').map(m=>m.codigo)), tit=(d.mecanicos||[]).find(m=>m.rol==='TITULAR');
-  let h=cab('Mecánicos de apoyo','El objetivo se recalcula con la cantidad de mecánicos')+'<div class="chips" id="selApo">'+(S.ini.mecanicos||[]).filter(m=>!tit||m.codigo!==tit.codigo).map(m=>'<button type="button" class="chipB'+(ya.has(m.codigo)?' on':'')+'" data-c="'+m.codigo+'">'+esc(m.nombre)+'</button>').join('')+'</div>'+
-    '<div class="botonera"><button class="btn primary" type="button" id="apoOk" style="grid-column:1/-1">Guardar</button></div><div class="msg" id="apoMsg"></div>';
-  abrir(h,false,()=>abrirCambio(d.cambio.id));
-  $('hoja').querySelectorAll('#selApo .chipB').forEach(b=>b.addEventListener('click',()=>{ b.classList.toggle('on'); if(b.classList.contains('on')) ya.add(b.dataset.c); else ya.delete(b.dataset.c); }));
+  let h=cab('Mecánicos de apoyo','El objetivo se recalcula con la cantidad de mecánicos')+'<div class="apo" id="selApo">'+(S.ini.mecanicos||[]).filter(m=>!tit||m.codigo!==tit.codigo).map(m=>'<button type="button" class="'+(ya.has(m.codigo)?'on':'')+'" data-c="'+m.codigo+'">'+esc(m.nombre)+'</button>').join('')+'</div>'+
+    '<button class="btnG" type="button" id="apoOk">Guardar</button><div class="msg" id="apoMsg"></div>';
+  abrir(h,false,()=>pintarOps());
+  $('hoja').querySelectorAll('#selApo button').forEach(b=>b.addEventListener('click',()=>{ b.classList.toggle('on'); if(b.classList.contains('on')) ya.add(b.dataset.c); else ya.delete(b.dataset.c); }));
   $('apoOk').addEventListener('click',async()=>{
-    try{ const r=await api('cambio_apoyos',{cambio_id:d.cambio.id,apoyos:[...ya]}); alCerrar=null; cerrar(true); pintarCambio(r); }
+    try{ recibir(await api('cambio_apoyos',{cambio_id:d.cambio.id,apoyos:[...ya]})); cerrar(true); }
     catch(e){ $('apoMsg').textContent=e.message; }
   });
-});
-$('btnAnularCambio').addEventListener('click',async()=>{
+}
+async function anularCambio(){
   if(!confirm('¿Anular este cambio de estilo? Lo registrado queda guardado como anulado y no entra al historial.')) return;
-  try{ await api('cambio_anular',{cambio_id:S.cambio.cambio.id}); S.cambio=null; clearInterval(S.timer); toast('Cambio anulado'); cargarLinea(); }
+  try{ await api('cambio_anular',{cambio_id:S.cambio.cambio.id}); S.cambio=null; pararRelojes(); toast('Cambio anulado'); irInicio(); }
   catch(e){ $('ccMsg').textContent=e.message; }
-});
-$('btnFin').addEventListener('click',async()=>{
+}
+async function finalizar(){
+  const msg=$('ccMsg')||$('ppMsg');
+  const M=S.cambio.maquinas||[], f=M.filter(m=>m.estado!=='OK').length, pp=S.cambio.primera_prenda;
+  if(f){ if(msg) msg.textContent='Faltan '+f+' máquina'+(f>1?'s':'')+' por quedar listas.'; return; }
+  if(!pp||!pp.aprobado_en){ if(msg) msg.textContent='Falta aprobar la 1.ª prenda.'; return; }
   if(!confirm('¿Terminar la graduación del estilo? Se guarda en el historial.')) return;
-  $('btnFin').disabled=true;
-  try{ const r=await api('cambio_fin',{cambio_id:S.cambio.cambio.id}); clearInterval(S.timer); clearInterval(S.refresco); S.cambio=null; pintarResumen(r,$('camResumen')); }
-  catch(e){ $('ccMsg').textContent=e.message; $('btnFin').disabled=false; }
-});
+  document.querySelectorAll('.btnFin').forEach(b=>b.disabled=true);
+  try{ const r=await api('cambio_fin',{cambio_id:S.cambio.cambio.id}); pararRelojes(); S.cambio=null; camIr('res'); pintarRes(r,$('cRes'),true); }
+  catch(e){ if(msg) msg.textContent=e.message; document.querySelectorAll('.btnFin').forEach(b=>b.disabled=false); }
+}
 
-/* ---------- resumen de un cambio (pantalla 8) ---------- */
-function colorCump(p){ if(p==null) return ['neutro','—']; return p>=P('CUMP_VERDE')?['','ok']:p>=P('CUMP_NARANJA')?['warn','tarde']:['alert','mal']; }
-function pintarResumen(r,cont){
-  $('camElegir').style.display='none'; $('camCurso').style.display='none'; cont.style.display='';
-  const c=r.cambio, cc=colorCump(c.cumplimiento_pct), E=r.etapas||{};
-  let h='<div class="fijo"><span class="id">'+esc(nombreLinea(c.linea_cod))+' · Estilo '+esc(c.estilo)+'</span><span class="chip">'+dmy(c.fin)+' · '+hm(c.inicio)+' a '+hm(c.fin)+'</span><span class="spacer"></span><button class="btn" type="button" id="bOtro">Siguiente cambio</button></div>'+
-    '<div class="kpis">'+
-    kpi('Cumplimiento',c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—','Objetivo ÷ tiempo real',' hero '+cc[0])+
-    kpi('Tiempo real',minTxt(c.real_min),'Inicio a FIN, sin almuerzo','neutro')+
-    kpi('Objetivo',minTxt(c.objetivo_min),'Fórmula de Ingeniería','neutro')+
-    kpi('Horas-máquina',num(r.horas_maquina,1)+' h','Suma de etapas de todas las máquinas + 1.ª prenda','neutro')+'</div>'+
-    '<div class="grid"><div class="panel col8"><span class="tira volumen"></span><div class="pt">Tiempo por etapa</div><div class="cwrap"><canvas id="cEtapa"></canvas></div></div>'+
-    '<div class="panel col4"><span class="tira resultado"></span><div class="pt">Máquinas por mecánico</div>'+((r.por_mecanico||[]).map(x=>'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--warm-light)"><b>'+esc(x.mecanico)+'</b><span>'+x.maquinas+'</span></div>').join('')||'<div class="vacio">Sin datos</div>')+
-    (r.mas_dificil?'<div class="pt" style="margin-top:16px">Operación con mayor dificultad</div><div><b>'+esc(r.mas_dificil.tipo)+'</b> ('+esc(r.mas_dificil.operacion)+') · '+num(r.mas_dificil.min,1)+' min</div>':'')+'</div></div>';
+/* ---------- una máquina (graduación, revisión, prueba, calidad, parada) ---------- */
+function abrirMaq(id){ S.maqId=id; S.desap=false; S.motSel=null; S.corr=new Set(); S.mec=null; camIr('maq'); pintarMaq(); }
+function track(m){
+  const T=m.tiempos||[], run=!m.parada_abierta; let nreg=0, lastG=-1, out='';
+  const fila=(t,cls,v)=>'<div class="trk '+cls+'"><span class="d">'+(cls.indexOf('done')>=0?'✓':'')+'</span><span class="t">'+t+'</span><span class="v"'+v+'</span></div>';
+  T.forEach((t,i)=>{ if(t.etapa==='GRAD'||t.etapa==='REGRAD') lastG=i;
+    const lab=t.etapa==='REGRAD'?'Regraduación '+(++nreg)+' (Mecánico)':TRK_TXT[t.etapa]||t.etapa, rojo=t.etapa==='REGRAD'?' rojo':'';
+    out+=t.abierta?fila(lab,'now'+rojo,' data-seg="'+t.seg+'" data-run="'+(run?1:0)+'">'):fila(lab,'done'+rojo,'>'+reloj(t.seg)); });
+  let fut=[];
+  if(m.estado==='SIN_INICIAR') fut=['GRAD','REV','ESPERA','PRUEBA','REVP'];
+  else if(m.estado==='REGRADUAR') fut=['REGRAD','PRUEBA','REVP'];
+  else if(m.estado!=='OK'&&m.estado!=='CALIDAD'){
+    const seq=nreg?['REGRAD','PRUEBA','REVP']:['GRAD','REV','ESPERA','PRUEBA','REVP'], ciclo=T.slice(Math.max(0,lastG)).map(t=>t.etapa);
+    const pos=Math.max(...ciclo.map(e=>seq.indexOf(e))); fut=seq.slice(pos+1);
+  }
+  fut.forEach(e=>{ out+=fila(e==='REGRAD'?'Regraduación '+(nreg+1)+' (Mecánico)':TRK_TXT[e],'fut'+(e==='REGRAD'?' rojo':''),'>—'); });
+  return '<div class="caja">'+out+'</div>';
+}
+function pintarMaq(){
+  const d=S.cambio, m=(d.maquinas||[]).find(x=>x.id===S.maqId); if(!m){ camIr('ops'); pintarOps(); return; }
+  const et=m.etapa_abierta&&m.etapa_abierta.etapa, col=colTipo(m.tipo), dis=puede()?'':' disabled', nreg=m.n_regraduaciones;
+  const ult=(m.regrad||[]).slice(-1)[0];
+  let tit, box, btns='';
+  const opB='<div class="caja"><div class="cap">Operación</div><div class="opBox"><span class="nm">'+esc(m.operacion)+(m.de>1?' · Máq. '+m.n_maquina:'')+'</span><span class="mqBox" style="background:'+col[0]+';color:'+col[1]+'"><small>MÁQUINA</small><b>'+esc(m.tipo)+'</b></span></div>'+
+    (ult&&(m.estado==='REGRADUAR'||m.estado==='GRADUANDO'&&et==='REGRAD')?'<div class="regM">REGRADUAR · '+esc(motRegTxt(ult.motivos)||({RETAZO:'revisión en retazo',PRENDA:'falla en prenda',CALIDAD:'observación de calidad'}[ult.origen]))+'</div>':'')+'</div>';
+  const relojB=(cls,lb,ck,sb)=>'<div class="reloj '+cls+'"><span class="lb">'+lb+'</span><span class="rk"'+ck+'</span>'+(sb?'<span class="sb">'+sb+'</span>':'')+'</div>';
+  const vivo=m.etapa_abierta?' data-seg="'+m.etapa_abierta.seg+'" data-run="'+(m.parada_abierta?0:1)+'">':'>00:00';
+  if(m.parada_abierta){
+    const pa=m.parada_abierta;
+    tit='PARADA';
+    box=relojB('parada','EN PARADA',' data-desde="'+pa.inicio+'">', esc(pa.motivo==='Otro'||!pa.motivo?(pa.otro||'Otro'):pa.motivo)+(pa.otro&&pa.motivo!=='Otro'?' · '+esc(pa.otro):'')+'<br>Responsable: '+esc(pa.resp||'—')+'<br>Desde las '+hm(pa.inicio)+' · el tiempo de graduación está detenido');
+    btns='<button class="btnG" type="button" data-p="reanudar"'+dis+'>▶ REANUDAR GRADUACIÓN</button>';
+  } else if(S.motSel!=null){
+    tit='REGISTRAR PARADA';
+    box='<div class="caja"><div class="cap" style="margin-bottom:8px">¿Por qué se detuvo?</div><div class="motL">'+(S.ini.motivos||[]).map(x=>'<button type="button" data-mot="'+x.codigo+'" class="'+(S.motSel===x.codigo?'on':'')+'">'+esc(x.motivo)+'<span>'+esc(x.area_resp||'')+'</span></button>').join('')+'</div>'+
+      ((S.ini.motivos||[]).some(x=>x.codigo===S.motSel&&x.pide_texto)?'<div class="campo" style="margin-top:10px"><input type="text" id="motTxt" maxlength="120" placeholder="Escribe el motivo"></div>':'')+'</div>';
+    btns='<div class="dos"><button class="btnG borde" type="button" id="motNo">Cancelar</button><button class="btnG rojo" type="button" id="motOk"'+(S.motSel?'':' disabled')+'>REGISTRAR PARADA</button></div>';
+  } else if(m.estado==='SIN_INICIAR'||m.estado==='REGRADUAR'){
+    tit=m.estado==='REGRADUAR'?'REGRADUACIÓN':'GRADUACIÓN EN RETAZO';
+    const Me=d.mecanicos||[];
+    if(S.mec==null){ const pref=[m.mecanico_cod].concat(Me.filter(x=>x.rol==='TITULAR').map(x=>x.codigo)).find(c=>c&&Me.some(x=>x.codigo===c&&!x.ocupado)); S.mec=pref||''; }
+    box='<div class="caja"><div class="cap">Mecánico a cargo</div><div class="mecs">'+Me.map(x=>'<button type="button" data-c="'+x.codigo+'" class="'+(S.mec===x.codigo?'on':'')+'"'+(x.ocupado?' disabled':'')+'>'+esc(x.nombre)+'<small>'+(x.ocupado?'OCUPADO':x.rol==='TITULAR'?'Titular':'Apoyo')+'</small></button>').join('')+'</div></div>'+
+      relojB('gris','LISTO PARA INICIAR','>00:00','');
+    btns='<button class="btnG" type="button" data-p="iniciar"'+(S.mec?'':' disabled')+dis+'>▶ '+(m.estado==='REGRADUAR'?'INICIO DE REGRADUACIÓN':'INICIO DE GRADUACIÓN EN RETAZO')+'</button>';
+  } else if(m.estado==='GRADUANDO'){
+    tit=et==='REGRAD'?'REGRADUACIÓN':'GRADUACIÓN EN RETAZO';
+    const std=stdTipo(m.tipo);
+    box='<div class="caja"><div class="fila2"><span>Mecánico a cargo</span><span>'+esc(m.mecanico||'—')+'</span></div></div>'+relojB('nar',et==='REGRAD'?'Regraduando':'Graduando',vivo,'Desde las '+hm(m.etapa_abierta.inicio)+(std!=null?' · estándar '+num(std)+' min':''));
+    btns='<div class="dos"><button class="btnG rojo" type="button" data-p="motivo"'+dis+'>PARADA</button><button class="btnG" type="button" data-p="termine"'+dis+'>✓ LISTO</button></div>';
+  } else if(m.estado==='GRADUADA'){
+    tit='REVISIÓN DEL SUPERVISOR';
+    const sup=lineaObjDe(d.cambio.linea_cod).supervisor;
+    if(!S.desap){
+      box=relojB('azul','Tiempo de revisión',vivo,'Revisión en retazo · Supervisor: '+esc(sup||'—'));
+      btns='<div class="dos"><button class="btnG" type="button" data-p="revisar" data-v="1"'+dis+'>✓ APROBADO</button><button class="btnG rojo" type="button" id="bDesap"'+dis+'>✕ DESAPROBADO (Regraduar)</button></div>';
+    } else {
+      box='<div class="caja"><div class="fila2"><span class="cap">¿Qué hay que corregir?</span><span>Revisión: <span'+vivo+'</span></span></div><div class="corr">'+
+        (S.ini.motivos_regrad||[]).filter(x=>x.origen==='RETAZO').map(x=>'<button type="button" data-cr="'+x.codigo+'" class="'+(S.corr.has(x.codigo)?'on':'')+'">'+esc(x.nombre)+'</button>').join('')+'</div></div>';
+      btns='<div class="dos"><button class="btnG borde" type="button" id="bDesapNo">Volver</button><button class="btnG rojo" type="button" id="bDevolver"'+dis+'>DEVOLVER AL MECÁNICO</button></div>';
+    }
+  } else if(m.estado==='PRUEBA'&&et==='ESPERA'){
+    tit='PASE DADO';
+    box=relojB('rojo','Esperando maquinista',vivo,'La máquina está lista y nadie la prueba: cuenta como espera de maquinista (Supervisor).');
+    btns='<button class="btnG" type="button" data-p="llego_maquinista"'+dis+'>▶ LLEGÓ LA MAQUINISTA</button>';
+  } else if(m.estado==='PRUEBA'&&et==='PRUEBA'){
+    tit='PRUEBA EN PRENDA';
+    box=relojB('azul','Maquinista probando',vivo,'');
+    btns='<button class="btnG" type="button" data-p="prueba_lista"'+dis+'>✓ TERMINÓ LA PRUEBA EN PRENDA</button>';
+  } else if(m.estado==='PRUEBA'&&et==='REVP'){
+    tit='REVISIÓN EN PRENDA';
+    box=relojB('verde','Supervisor revisando',vivo,'¿La costura en prenda está bien? Revisa: '+esc(lineaObjDe(d.cambio.linea_cod).supervisor||'el supervisor')+'.');
+    btns='<div class="tres"><button class="btnG" type="button" data-p="revisar_prenda" data-r="OK"'+dis+'>✓ APROBADO</button><button class="btnG morado" type="button" data-p="revisar_prenda" data-r="CALIDAD"'+dis+'>LLAMAR A CALIDAD</button><button class="btnG rojo" type="button" data-p="revisar_prenda" data-r="REGRADUAR"'+dis+'>✕ REGRADUAR</button></div>';
+  } else if(m.estado==='CALIDAD'){
+    tit='APROBACIÓN DE CALIDAD';
+    box=relojB('morado','Esperando a Calidad',vivo,'El supervisor pidió que Calidad apruebe esta máquina.');
+    btns='<div class="dos"><button class="btnG" type="button" data-p="calidad" data-v="1"'+dis+'>✓ CALIDAD APROBÓ</button><button class="btnG rojo" type="button" data-p="calidad" data-v="0"'+dis+'>✕ CALIDAD: REGRADUAR</button></div>';
+  } else {
+    tit='MÁQUINA LISTA';
+    box=relojB('verde','Graduación completa','>✓ LISTO','Tiempo total de la operación: '+reloj(m.seg_total)+(m.mecanico?' · '+esc(m.mecanico):'')+(m.aprobado_rol==='CALIDAD'?' · aprobó Calidad':''));
+    btns='<button class="btnG" type="button" data-atras="ops">✓ LISTO · VOLVER A OPERACIONES</button>';
+  }
+  $('cMaq').innerHTML=barra('ops','OPERACIONES',chipCambio(),tit)+opB+(S.motSel!=null&&!m.parada_abierta?'':track(m))+box+btns+(puede()?'':'<div class="msg">'+sinPermiso()+'</div>')+'<div class="msg" id="mMsg"></div>';
+  const R=$('cMaq');
+  R.querySelectorAll('.mecs button').forEach(b=>b.addEventListener('click',()=>{ S.mec=b.dataset.c; pintarMaq(); }));
+  R.querySelectorAll('[data-mot]').forEach(b=>b.addEventListener('click',()=>{ S.motSel=b.dataset.mot; pintarMaq(); }));
+  R.querySelectorAll('[data-cr]').forEach(b=>b.addEventListener('click',()=>{ const c=b.dataset.cr; if(S.corr.has(c)) S.corr.delete(c); else S.corr.add(c); b.classList.toggle('on'); }));
+  if($('bDesap')) $('bDesap').addEventListener('click',()=>{ S.desap=true; pintarMaq(); });
+  if($('bDesapNo')) $('bDesapNo').addEventListener('click',()=>{ S.desap=false; S.corr.clear(); pintarMaq(); });
+  if($('bDevolver')) $('bDevolver').addEventListener('click',()=>paso({maquina_id:m.id,paso:'revisar',aprobado:false,motivos:[...S.corr]},$('bDevolver')));
+  if($('motNo')) $('motNo').addEventListener('click',()=>{ S.motSel=null; pintarMaq(); });
+  if($('motOk')) $('motOk').addEventListener('click',()=>{ const t=$('motTxt'); if(t&&!t.value.trim()){ $('mMsg').textContent='Escribe el motivo.'; return; } paso({maquina_id:m.id,paso:'parada',motivo_cod:S.motSel,motivo_otro:t?t.value:''},$('motOk')); });
+  R.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
+    const ps=b.dataset.p;
+    if(ps==='motivo'){ S.motSel=''; pintarMaq(); return; }
+    const p={maquina_id:m.id,paso:ps};
+    if(ps==='iniciar') p.mecanico_cod=S.mec;
+    if(b.dataset.v!=null) p.aprobado=b.dataset.v==='1';
+    if(b.dataset.r) p.resultado=b.dataset.r;
+    paso(p,b);
+  }));
+  tic();
+}
+function lineaObjDe(c){ return (S.ini.lineas||[]).find(l=>l.codigo===c)||{}; }
+async function paso(p,b){
+  if(b) b.disabled=true; S.ocupado=true;
+  try{ recibir(await api('maquina',p)); S.desap=false; S.motSel=null; S.corr=new Set(); S.mec=null; pintarMaq(); }
+  catch(e){ $('mMsg').textContent=e.message; if(b) b.disabled=false; }
+  finally{ S.ocupado=false; }
+}
+
+/* ---------- 1.ª prenda ---------- */
+function pintarPP(){
+  const d=S.cambio, pp=d.primera_prenda, M=d.maquinas||[], falta=M.filter(m=>m.estado!=='OK').length, dis=puede()?'':' disabled';
+  const T=(pp&&pp.tiempos)||[], ok=pp&&pp.aprobado_en, et=pp&&pp.etapa_abierta&&!ok?pp.etapa_abierta.etapa:null;
+  let tr='', nc=0, usado=0;
+  const fila=(t,cls,v)=>'<div class="trk '+cls+'"><span class="d">'+(cls.indexOf('done')>=0?'✓':'')+'</span><span class="t">'+t+'</span><span class="v"'+v+'</span></div>';
+  T.forEach(t=>{ usado+=Number(t.seg); const lab=t.etapa==='CORRECCION'?'Corrección '+(++nc)+' (Supervisor)':PP_TXT[t.etapa], r=t.etapa==='CORRECCION'?' rojo':'';
+    tr+=t.abierta?fila(lab,'now'+r,' data-seg="'+t.seg+'" data-run="1">'):fila(lab,'done'+r,'>'+reloj(t.seg)); });
+  if(!pp) tr+=fila(PP_TXT.MEDICION,'fut','>—')+fila(PP_TXT.CALIDAD,'fut','>—');
+  else if(et==='MEDICION'||et==='CORRECCION') tr+=fila(PP_TXT.CALIDAD,'fut','>—');
+  const abierto=T.find(t=>t.abierta);
+  let box, btns;
+  const ck=abierto?' data-seg="'+abierto.seg+'" data-run="1">':'>00:00';
+  if(!pp){ box='<div class="reloj gris"><span class="lb">LISTO PARA INICIAR</span><span class="rk">00:00</span>'+(falta?'<span class="sb">Faltan '+falta+' máquina'+(falta>1?'s':'')+' por quedar listas</span>':'')+'</div>';
+    btns='<button class="btnG" type="button" data-pp="iniciar"'+(falta?' disabled':'')+dis+'>▶ INICIAR 1.ª PRENDA</button>'; }
+  else if(ok){ box='<div class="reloj verde"><span class="lb">1.ª PRENDA APROBADA</span><span class="rk" style="font-size:44px">✓ APROBADA</span><span class="sb">Tiempo total: '+reloj(usado)+(pp.n_rechazos?' · '+pp.n_rechazos+' rechazo(s)':'')+'</span></div>';
+    btns='<button type="button" class="btnG btnFin"'+dis+'>FIN DE LA GRADUACIÓN DEL ESTILO</button>'; }
+  else if(et==='CALIDAD'){ box='<div class="reloj morado"><span class="lb">APROBACIÓN DE CALIDAD</span><span class="rk"'+ck+'</span></div>';
+    btns='<div class="dos"><button class="btnG" type="button" data-pp="aprobar"'+dis+'>✓ CALIDAD APROBÓ</button><button class="btnG rojo" type="button" data-pp="rechazo"'+dis+'>✕ RECHAZADA (Corregir)</button></div>'; }
+  else { box='<div class="reloj azul"><span class="lb">'+(et==='CORRECCION'?'CORRIGIENDO (SUPERVISOR)':'MIDIENDO PRENDA (SUPERVISOR)')+'</span><span class="rk"'+ck+'</span></div>';
+    btns='<button class="btnG" type="button" data-pp="medicion_lista"'+dis+'>✓ MEDIDA · DAR A CALIDAD</button>'; }
+  const bomba=pp&&!ok?'<div class="bomba" id="ppBomba" data-usado="'+usado+'" data-run="'+(abierto?1:0)+'"><span></span><b></b></div>':'';
+  $('cPp').innerHTML=barra('ops','OPERACIONES',chipCambio(),'1.ª PRENDA')+bomba+'<div class="caja">'+tr+'</div>'+box+btns+(puede()?'':'<div class="msg">'+sinPermiso()+'</div>')+'<div class="msg" id="ppMsg"></div>';
+  $('cPp').querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',async()=>{
+    b.disabled=true; S.ocupado=true;
+    try{ recibir(await api('primera_prenda',{cambio_id:d.cambio.id,paso:b.dataset.pp})); pintarPP(); }
+    catch(e){ $('ppMsg').textContent=e.message; b.disabled=false; }
+    finally{ S.ocupado=false; }
+  }));
+  const f=$('cPp').querySelector('.btnFin'); if(f) f.addEventListener('click',finalizar);
+  tic();
+}
+
+/* ---------- resumen de un cambio ---------- */
+function colorCump(p){ if(p==null) return ['neutro','neu']; return p>=P('CUMP_VERDE')?['','ok']:p>=P('CUMP_NARANJA')?['warn','tarde']:['alert','mal']; }
+function pintarRes(r,cont,conBotones){
+  const c=r.cambio, E=r.etapas||{}, cc=colorCump(c.cumplimiento_pct);
+  const ET=[['GRAD','Graduación','#0F7B6C'],['REGRAD','Regraduación','#9B2C1C'],['REV','Revisión en retazo','#1E4E8C'],['ESPERA','Espera de maquinista','#D9661F'],['PRUEBA','Prueba en prenda','#5B3A8C'],['REVP','Revisión en prenda','#1E4E8C'],['CAL','Calidad','#8E2C5A'],['PARADAS','Paradas','#9B2C1C'],['PRIMERA_PRENDA','1.ª prenda','#D9661F']];
+  const mx=Math.max(1,...ET.map(x=>Number(E[x[0]]||0)));
+  let h=(conBotones?barra('inicio','NUEVO CAMBIO',nombreLinea(c.linea_cod).toUpperCase()+' · Estilo '+c.estilo,'RESUMEN DE GRADUACIÓN'):'<div class="caja"><b>'+esc(nombreLinea(c.linea_cod))+' · Estilo '+esc(c.estilo)+'</b> · '+dmy(c.fin)+'</div>')+
+    '<div class="caja resTot"><span class="cap">Horas totales de graduación</span><b>'+hhmm(Number(r.horas_maquina||0)*60)+' min</b></div>'+
+    '<div class="caja"><div class="fila2"><span>Hora de inicio</span><span>'+hm(c.inicio)+'</span></div><div class="fila2"><span>Hora fin</span><span>'+hm(c.fin)+'</span></div></div>'+
+    '<div class="caja"><span class="cap">Cumplimiento</span><div class="fila2"><span>Objetivo</span><span>'+hhmm(c.objetivo_min)+' min</span></div><div class="fila2"><span>Real (sin almuerzo)</span><span>'+hhmm(c.real_min)+' min</span></div>'+
+    '<div class="cumBox '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,0)+' %':'—')+'</div></div>'+
+    '<div class="caja"><span class="cap">Tiempo por etapa · minutos de todas las máquinas</span>'+ET.map(x=>{ const v=Number(E[x[0]]||0); return '<div class="barE"><div class="l"><span>'+x[1]+'</span><span>'+num(v,1)+' min</span></div><div class="p"><i style="width:'+(v?Math.max(3,Math.round(v/mx*100)):0)+'%;background:'+x[2]+'"></i></div></div>'; }).join('')+'</div>'+
+    '<div class="caja"><span class="cap">Operación con mayor dificultad</span>'+(r.mas_dificil?'<div class="fila2"><span>'+esc(r.mas_dificil.operacion)+' · '+esc(r.mas_dificil.tipo)+'</span><span>'+num(r.mas_dificil.min,1)+' min</span></div>':'<div>—</div>')+'</div>'+
+    '<div class="caja"><span class="cap">Máquinas por mecánico</span>'+((r.por_mecanico||[]).map(x=>'<div class="fila2"><span>'+esc(x.mecanico)+'</span><span>'+x.maquinas+' máq.</span></div>').join('')||'<div>—</div>')+'</div>';
+  if(conBotones) h+='<div class="dos"><button class="btnG borde" type="button" id="rHis">VER HISTORIAL</button><button class="btnG" type="button" id="rNuevo">NUEVO CAMBIO</button></div>';
   cont.innerHTML=h;
-  const k=Object.keys(ETAPA_TXT).filter(x=>E[x]!=null);
-  barrasH($('cEtapa'),k.map(x=>ETAPA_TXT[x]),k.map(x=>E[x]),k.map(()=>'#4E6B78'),v=>num(v,1)+' min');
-  const b=$('bOtro'); if(b) b.addEventListener('click',()=>{ cont.style.display='none'; cargarLinea(); });
+  if(conBotones){ $('rHis').addEventListener('click',()=>ir('his')); $('rNuevo').addEventListener('click',()=>irInicio()); }
 }
 function kpi(l,v,s,cls){ return '<div class="kpi '+(cls||'')+'"><span class="banda"></span><div class="cuerpo"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div></div>'; }
 
@@ -1290,13 +1576,15 @@ function calcHis(H){
   const et={}; Object.keys(ETAPA_TXT).forEach(k=>et[k]=0); H.forEach(r=>Object.keys(r.etapas||{}).forEach(k=>et[k]=(et[k]||0)+Number(r.etapas[k]||0)));
   const demora=Object.keys(et).map(k=>({k,t:ETAPA_TXT[k],v:H.length?et[k]/H.length:0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   const mot={}; H.forEach(r=>(r.paradas||[]).forEach(p=>{ const n=p.motivo_cod==='OTRO'?'Otro':p.motivo; mot[n]=(mot[n]||0)+Number(p.min||0); }));
+  const inc={}; H.forEach(r=>(r.paradas||[]).forEach(p=>{ const n=p.motivo_cod==='OTRO'?'Otro':p.motivo; const o=inc[n]||(inc[n]={mot:n,resp:p.resp||'',n:0,min:0}); o.n++; o.min+=Number(p.min||0); }));
+  const incs=Object.values(inc).sort((x,y)=>y.n-x.n||y.min-x.min);
   const totP=Object.values(mot).reduce((a,b)=>a+b,0); let acu=0;
   const pareto=Object.keys(mot).map(n=>({n,v:mot[n]})).sort((a,b)=>b.v-a.v).map(x=>{ const antes=totP?acu/totP*100:0; acu+=x.v; return Object.assign(x,{acu:totP?acu/totP*100:0,vital:antes<80}); });
   const mec={}; H.forEach(r=>(r.maquinas||[]).forEach(m=>{ if(!m.mecanico) return; const o=mec[m.mecanico]||(mec[m.mecanico]={n:0,min:0}); o.n++; o.min+=Number(m.min_grad||0); }));
   const mecs=Object.keys(mec).map(n=>({n,maq:mec[n].n,prom:mec[n].n?mec[n].min/mec[n].n:0})).sort((a,b)=>b.maq-a.maq);
   const op={}; H.forEach(r=>(r.maquinas||[]).forEach(m=>{ const k=m.tipo+' ('+m.operacion+')'; const o=op[k]||(op[k]={n:0,min:0,rg:0}); o.n++; o.min+=Number(m.min_grad||0); o.rg+=Number(m.n_regraduaciones||0); }));
   const ops=Object.keys(op).map(k=>({k,prom:op[k].min/op[k].n,rg:op[k].rg})).sort((a,b)=>b.prom-a.prom).slice(0,4);
-  return {n:H.length,conAmbos:conAmbos.length,cump:sReal?sObj/sReal*100:null,aTiempo,demora,pareto,totP,mecs,ops};
+  return {n:H.length,conAmbos:conAmbos.length,cump:sReal?sObj/sReal*100:null,aTiempo,demora,pareto,totP,mecs,ops,incs};
 }
 function pintarHis(){
   limpiarGraficos();
@@ -1311,6 +1599,7 @@ function pintarHis(){
   h+='<div class="grid">'+
     '<div class="panel col6"><span class="tira riesgo"></span><div class="pt">¿Dónde se demora? · minutos promedio por cambio</div><div class="cwrap"><canvas id="hDem"></canvas></div></div>'+
     '<div class="panel col6"><span class="tira riesgo"></span><div class="pt">Pareto de incidencias · en rojo, atacar primero</div>'+(k.pareto.length?'<div class="cwrap"><canvas id="hPar"></canvas></div>':'<div class="vacio">No hubo paradas en estos cambios.</div>')+'</div>'+
+    (k.incs.length?'<div class="panel col12"><span class="tira riesgo"></span><div class="pt">Incidencias · veces y minutos por motivo</div><div class="tscroll"><table><thead><tr><th>Motivo</th><th>Responsable</th><th style="text-align:right">Veces</th><th style="text-align:right">Minutos</th></tr></thead><tbody>'+k.incs.map(x=>'<tr><td><b>'+esc(x.mot)+'</b></td><td>'+esc(x.resp)+'</td><td style="text-align:right">'+x.n+'</td><td style="text-align:right">'+num(x.min,0)+'</td></tr>').join('')+'</tbody></table></div></div>':'')+
     '<div class="panel col6"><span class="tira volumen"></span><div class="pt">Mecánicos</div>'+tablaMecs(k.mecs)+'</div>'+
     '<div class="panel col6"><span class="tira riesgo"></span><div class="pt">Máquinas que más cuesta graduar</div>'+tablaOps(k.ops)+'</div>'+
     '<div class="panel col12"><span class="tira resultado"></span><div class="pt">Cambios guardados</div>'+tablaCambios(H)+'</div></div>';
@@ -1335,16 +1624,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   const r=(S.his||[]).find(x=>x.cambio.id===Number(b.dataset.id)); if(!r) return;
   abrir(cab('Resumen del cambio')+'<div id="resHis"></div>',true); const cont=$('resHis');
   const tmp=document.createElement('div'); cont.appendChild(tmp);
-  pintarResumenEn(r,tmp);
+  pintarRes(r,tmp,false);
 });
-function pintarResumenEn(r,cont){
-  const c=r.cambio, cc=colorCump(c.cumplimiento_pct), E=r.etapas||{};
-  cont.innerHTML='<div class="fijo"><span class="id">'+esc(nombreLinea(c.linea_cod))+' · Estilo '+esc(c.estilo)+'</span><span class="chip">'+dmy(c.fin)+' · '+hm(c.inicio)+' a '+hm(c.fin)+'</span></div><div class="kpis">'+
-    kpi('Cumplimiento',c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—','Objetivo ÷ tiempo real','hero '+cc[0])+kpi('Tiempo real',minTxt(c.real_min),'Sin almuerzo','neutro')+kpi('Objetivo',minTxt(c.objetivo_min),'Fórmula de Ingeniería','neutro')+kpi('Horas-máquina',num(r.horas_maquina,1)+' h','Suma de etapas','neutro')+'</div>'+
-    '<div class="panel"><span class="tira volumen"></span><div class="pt">Tiempo por etapa</div><div class="cwrap"><canvas id="cEtH"></canvas></div></div>';
-  const k=Object.keys(ETAPA_TXT).filter(x=>E[x]!=null);
-  barrasH($('cEtH'),k.map(x=>ETAPA_TXT[x]),k.map(x=>E[x]),k.map(()=>'#4E6B78'),v=>num(v,1)+' min');
-}
 window.LS_XLS={clase:'btn',ancla:function(){ return $('xlsAncla'); },datos:function(){
   const H=filtrados(), k=calcHis(H), col=(campo,titulo,tipo)=>({campo,titulo,tipo});
   const per=[$('hDesde').value?dmy($('hDesde').value):'inicio',$('hHasta').value?dmy($('hHasta').value):'hoy'].join(' a ');
@@ -1516,7 +1797,6 @@ function abrirQuien(){
 (async function(){
   try{
     S.ini=await api('inicio'); err('');
-    opcionesLinea($('camLinea'));
     $('libLinea').innerHTML='<option value="">Todas las líneas</option>'+(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join('');
     if(!NOMBRE_PORTAL){ const b=$('btnQuien'); b.style.display=''; b.textContent=USUARIO?('👤 '+USUARIO+' · cambiar'):'Identificarme'; b.addEventListener('click',abrirQuien); }
     const v=(QS.get('vista')||'').toLowerCase();
@@ -3220,7 +3500,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":"#btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
