@@ -1168,7 +1168,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
 <!-- ventanas -->
 <div class="fondo" id="fondo"><div class="hoja" id="hoja"></div></div>
 <div class="toast" id="toast"></div>
-<input type="file" id="balFile" accept=".xlsx,.xls" style="display:none">
+<input type="file" id="balFile" accept=".xlsx,.xls" multiple style="display:none">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -2142,26 +2142,95 @@ function tablaOpsBalance(O,T){
 /* ---------- leer el reporte de balance del sistema (RptBalance) ---------- */
 function abrirSubirBalance(alCerrar){
   if(!puede()){ toast(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.'); return; }
-  abrir(cab('Subir balance','Reporte «Balance de Operaciones» del sistema, un estilo por archivo')+
-    '<div class="drop" id="balDrop"><div class="big">Suelta aquí el Excel del balance</div><div class="sm">o toca para elegirlo (RptBalance….xlsx)</div></div><div class="prev" id="balPrev"></div>',true,alCerrar);
+  abrir(cab('Subir balance','El Excel de «Balance por estilo» con todos los estilos, o los reportes RptBalance del sistema')+
+    '<div class="drop" id="balDrop"><div class="big">Suelta aquí el Excel de los balances</div><div class="sm">o toca para elegirlo. Puedes soltar varios archivos juntos</div></div><div class="prev" id="balPrev"></div>',true,alCerrar);
   const dz=$('balDrop');
   dz.addEventListener('click',()=>{ $('balFile').value=''; $('balFile').click(); });
   dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('over'); });
   dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-  dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer.files[0]) leerBalance(e.dataTransfer.files[0]); });
+  dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); leerBalances([...e.dataTransfer.files]); });
 }
 $('btnSubirBalance').addEventListener('click',()=>abrirSubirBalance(cargarBal));
 $('btnSubirBalance2').addEventListener('click',()=>abrirSubirBalance(()=>{ ESTILOS=null; cargarLib(); }));
-$('balFile').addEventListener('change',()=>{ if($('balFile').files[0]) leerBalance($('balFile').files[0]); });
-function leerBalance(f){
-  const out=$('balPrev'); if(!out) return;
+$('balFile').addEventListener('change',()=>{ leerBalances([...$('balFile').files]); });
+/* ---------- subir muchos balances: el Excel de «Balance por estilo» (todos los estilos en un archivo) o varios RptBalance juntos ----------
+   Lee la hoja Detalle (una fila por operación) y la hoja Resumen (cabecera y cuadro de máquinas, para comprobar). Las columnas se buscan por su nombre. */
+const leerBytes=f=>new Promise((ok,mal)=>{ const fr=new FileReader(); fr.onload=()=>ok(new Uint8Array(fr.result)); fr.onerror=()=>mal(new Error('No se pudo leer el archivo.')); fr.readAsArrayBuffer(f); });
+async function leerBalances(files){
+  const out=$('balPrev'); if(!out||!files.length) return;
   if(!window.XLSX){ out.innerHTML='<div class="msg">No se pudo cargar el lector de Excel. Revisa la conexión.</div>'; return; }
-  const fr=new FileReader();
-  fr.onload=()=>{
-    try{ const b=analizarBalance(XLSX.read(new Uint8Array(fr.result),{type:'array',cellDates:true}),f.name); mostrarBalance(b); }
-    catch(e){ out.innerHTML='<div class="msg">'+esc(e.message)+'</div>'; }
-  };
-  fr.readAsArrayBuffer(f);
+  out.innerHTML='<div class="vacio">Leyendo…</div>';
+  const L=[]; let masivo=files.length>1;
+  for(const f of files){
+    try{ const d=await leerBytes(f), wb=XLSX.read(d,{type:'array'});
+      if(wb.Sheets.Detalle&&wb.Sheets.Resumen){ masivo=true; L.push(...analizarMasivo(wb,f.name)); }
+      else L.push(analizarBalance(XLSX.read(d,{type:'array',cellDates:true}),f.name)); }
+    catch(e){ L.push({estilo:'',archivo:f.name,error:e.message}); }
+  }
+  if(!$('balPrev')) return;
+  if(!masivo){ if(L[0].error) out.innerHTML='<div class="msg">'+esc(L[0].error)+'</div>'; else mostrarBalance(L[0]); return; }
+  try{ await mostrarMasivo(L); }catch(e){ out.innerHTML='<div class="msg">'+esc(e.message)+'</div>'; }
+}
+function analizarMasivo(wb,nombre){
+  const txt=v=>v==null?'':String(v).trim(), nv=v=>v==null||v===''||isNaN(v)?null:Number(v);
+  const fec=v=>{ if(typeof v!=='number') return null; const s=new Date(Math.round((v-25569)*86400)*1000).toISOString(); return s.slice(0,16)+':00-05:00'; };
+  /* tabla cuya fila de títulos trae todos los nombres pedidos; termina en la primera fila sin estilo */
+  const tabla=(hoja,pide,falla)=>{ const R=XLSX.utils.sheet_to_json(wb.Sheets[hoja],{header:1,raw:true,defval:null,blankrows:true});
+    const h=R.findIndex(r=>pide.every(p=>r.some(c=>txt(c)===p))); if(h<0) throw new Error('El archivo no trae '+falla+' (columnas '+pide.join(', ')+').');
+    const C=R[h].map(txt), F=[]; for(let i=h+1;i<R.length;i++){ const o={}; C.forEach((c,j)=>{ if(c) o[c]=R[i][j]; }); if(!txt(o.Estilo)||Object.keys(o).filter(k=>txt(o[k])!=='').length<2) break; F.push(o); } return F; };
+  const D=tabla('Detalle',['Estilo','Versión','Sección','Operación','Máquina','T STD','T MAN','Cantidad'],'las operaciones');
+  const B=tabla('Resumen',['Estilo','Versión','Fecha del balance','Tela','Operaciones'],'la lista de balances');
+  const M=tabla('Resumen',['Estilo','Máquina','#Maq real'],'el cuadro de máquinas');
+  return B.map(b=>{
+    const e=txt(b.Estilo), r={estilo:e,version:txt(b['Versión']),status:txt(b.Estado),fecha_balance:fec(b['Fecha del balance']),archivo:nombre,encabezado:{},resumen:{}};
+    [['tela','Tela'],['turno','Turno (h)'],['manuales','Manuales'],['inspectores','Inspectores'],['maquinistas','Maquinistas'],['prendas_100','Prendas al 100%']].forEach(x=>{ if(b[x[1]]!=null) r.encabezado[x[0]]=b[x[1]]; });
+    M.filter(m=>txt(m.Estilo)===e).forEach(m=>r.resumen[txt(m['Máquina']).toUpperCase()]=Number(m['#Maq real']));
+    r.ops=D.filter(o=>txt(o.Estilo)===e).map((o,i)=>({n_orden:i+1,seccion:txt(o['Sección']).toUpperCase(),operacion:txt(o['Operación']).replace(/\s+/g,' '),tipo:txt(o['Máquina']).toUpperCase(),t_std:nv(o['T STD']),t_man:nv(o['T MAN']),cantidad:Number(o.Cantidad)||0}));
+    if(r.ops.length!==Number(b.Operaciones)) r.error='Trae '+r.ops.length+' operaciones y debía traer '+num(b.Operaciones)+': el archivo se modificó. Descárgalo otra vez.';
+    else if(!Object.keys(r.resumen).length) r.error='No trae su cuadro de máquinas para comprobarlo.';
+    return r; });
+}
+const difResumen=b=>[...new Set(Object.keys(b.resumen).concat(b.ops.map(o=>o.tipo)))].filter(k=>ops_suma(b.ops,k)!==(b.resumen[k]||0));
+function opsDistintas(A,G){ /* A del archivo, G guardadas: cuántas operaciones no son iguales */
+  const k=(o,t,c)=>[o.seccion||'',o.operacion,t,o.t_std==null?'':Number(o.t_std),o.t_man==null?'':Number(o.t_man),Number(c)].join('|');
+  const a=A.map(o=>k(o,o.tipo,o.cantidad)), g=G.map(o=>k(o,o.tipo_maquina_cod,o.cantidad_maquinas)); let n=0;
+  for(let i=0;i<Math.max(a.length,g.length);i++) if(a[i]!==g[i]) n++; return n; }
+async function mostrarMasivo(L){
+  const V={}; ((await api('balances')).balances||[]).forEach(b=>V[b.estilo]=b);
+  const min=s=>s?Math.floor(new Date(s).getTime()/6e4):null, ult={};
+  L.forEach(b=>{ if(!b.error&&(!ult[b.estilo]||min(b.fecha_balance)>min(ult[b.estilo].fecha_balance))) ult[b.estilo]=b; });
+  const comparar=async b=>{
+    if(b.error) return b.sit='error';
+    const d=difResumen(b); if(d.length){ b.sit='error'; return b.error='No cuadra con su cuadro de máquinas: '+d.join(', ')+'.'; }
+    if(ult[b.estilo]!==b){ b.sit='repetido'; return b.dice='Repetido: se usa el más reciente'; }
+    const v=V[b.estilo]; if(!v){ b.sit='nuevo'; return b.dice='Nuevo'; }
+    const n=opsDistintas(b.ops,(await api('balance',{balance_id:v.id})).ops||[]), q=[];
+    if((v.version||'')!==b.version) q.push('versión '+(v.version||'—')+' → '+b.version);
+    if((v.status||'')!==b.status) q.push('estado '+(v.status||'—')+' → '+b.status);
+    if(n) q.push(n+(n===1?' operación distinta':' operaciones distintas'));
+    if(!q.length){ b.sit='igual'; return b.dice='Igual al guardado'; }
+    if(v.fecha_balance&&b.fecha_balance&&min(b.fecha_balance)<min(v.fecha_balance)){ b.sit='viejo'; return b.dice='Más antiguo que el guardado ('+dmy(v.fecha_balance)+')'; }
+    b.sit='cambio'; b.dice='Cambió: '+q.join(', '); };
+  for(let i=0;i<L.length;i+=6) await Promise.all(L.slice(i,i+6).map(comparar));
+  if(!$('balPrev')) return;
+  const ORD=['error','cambio','nuevo','viejo','repetido','igual'], CL={error:'mal',cambio:'nar',nuevo:'ok',viejo:'tarde',repetido:'neu',igual:'neu'};
+  L.sort((a,b)=>ORD.indexOf(a.sit)-ORD.indexOf(b.sit)||String(a.estilo).localeCompare(b.estilo));
+  const cta=s=>L.filter(b=>b.sit===s).length, chip=(s,t,u)=>cta(s)?'<span class="st '+CL[s]+'">'+cta(s)+' '+(cta(s)===1&&u||t)+'</span>':'';
+  $('balPrev').innerHTML='<div class="fijo"><span class="id">'+L.length+(L.length===1?' balance leído':' balances leídos')+'</span>'+chip('nuevo','nuevos','nuevo')+chip('cambio','con cambio')+chip('igual','iguales','igual')+chip('viejo','más antiguos','más antiguo')+chip('repetido','repetidos','repetido')+chip('error','con error')+'</div>'+
+    '<div class="tscroll" style="max-height:46vh;overflow-y:auto"><table><thead><tr><th></th><th>Estilo</th><th>Versión</th><th>Fecha del balance</th><th style="text-align:right">Operaciones</th><th>Situación</th></tr></thead><tbody>'+
+    L.map((b,i)=>'<tr><td>'+(['nuevo','cambio','viejo'].includes(b.sit)?'<input type="checkbox" class="ck mvCk" data-i="'+i+'" aria-label="Guardar '+esc(b.estilo)+'"'+(b.sit==='viejo'?'':' checked')+'>':'')+'</td><td><b>'+esc(b.estilo||b.archivo)+'</b></td><td>'+esc(b.version||'')+'</td><td>'+(b.fecha_balance?dmy(b.fecha_balance):'')+'</td><td style="text-align:right">'+(b.ops?b.ops.length:'')+'</td><td class="mvSit" data-i="'+i+'"><span class="st '+CL[b.sit]+'" style="white-space:normal">'+esc(b.error||b.dice)+'</span></td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="acciones"><button class="btn primary grande" type="button" id="mvOk"></button><button class="btn" type="button" id="mvNo" onclick="cerrar()">Cancelar</button></div><div class="msg" id="mvMsg"></div>';
+  const marc=()=>[...document.querySelectorAll('.mvCk:checked')], ver=()=>{ const n=marc().length; $('mvOk').disabled=!n; $('mvOk').textContent=n?'Guardar '+n+(n===1?' balance':' balances'):'No hay nada por guardar'; sinGuardar=()=>marc().length>0; };
+  document.querySelectorAll('.mvCk').forEach(c=>c.addEventListener('change',ver)); ver();
+  $('mvOk').addEventListener('click',async()=>{
+    const M=marc(), falta=new Set(); let ok=0, mal=0; $('mvOk').disabled=true; document.querySelectorAll('.mvCk').forEach(c=>c.disabled=true); $('mvMsg').textContent='';
+    for(const c of M){ const b=L[c.dataset.i], celda=document.querySelector('.mvSit[data-i="'+c.dataset.i+'"]');
+      $('mvOk').textContent='Guardando '+(ok+mal+1)+' de '+M.length+'…';
+      try{ const r=await api('subir_balance',{estilo:b.estilo,version:b.version,status:b.status,fecha_balance:b.fecha_balance,archivo:b.archivo,encabezado:b.encabezado,resumen:b.resumen,ops:b.ops}); ok++; c.checked=false; c.style.visibility='hidden'; (r.sin_grupo||[]).forEach(x=>falta.add(x)); if(celda) celda.innerHTML='<span class="st ok">✓ Guardado</span>'; }
+      catch(e){ mal++; if(celda) celda.innerHTML='<span class="st mal" style="white-space:normal">'+esc(e.message)+'</span>'; } }
+    document.querySelectorAll('.mvCk').forEach(c=>c.disabled=false); if(!$('mvOk')) return; ver(); if(!marc().length){ $('mvOk').style.display='none'; $('mvNo').textContent='Listo'; }
+    $('mvMsg').innerHTML=(ok?'<span class="ok">✓ '+ok+(ok===1?' balance guardado':' balances guardados')+'.</span> ':'')+(mal?mal+' no se guardaron: revisa la columna Situación. ':'')+(falta.size?'Falta asignar grupo a: '+[...falta].map(esc).join(', ')+'. Sin eso no se calcula el objetivo.':'');
+  });
 }
 function analizarBalance(wb,nombre){
   const ws=wb.Sheets[wb.SheetNames[0]];
@@ -2359,7 +2428,7 @@ const T={
   ['¿Qué es el Pareto de incidencias?','Las paradas ordenadas por minutos perdidos. Las rojas suman el 80 % del tiempo: son las que conviene atacar primero.'],
   ['¿Cómo descargo el Excel?','Con <b>Descargar Excel</b> (solo en computadora). Sale con los filtros puestos.']]],
  bal:['Balance y tiempos',[
-  ['¿Cómo subo un balance?','<ol><li><b>Subir balance</b>.</li><li>Elige el Excel «Balance de Operaciones del Tarifado de Costura» (un estilo por archivo).</li><li>Revisa la lista y guarda. Si no cuadra con el cuadro resumen del reporte, no deja guardar.</li></ol>'],
+  ['¿Cómo subo un balance?','<ol><li><b>Subir balance</b>.</li><li>Elige el Excel que descargaste de <b>Balance por estilo</b> (trae todos los estilos juntos) o los reportes RptBalance del sistema.</li><li>Revisa cuáles son nuevos, cuáles cambiaron y cuáles están iguales, y guarda. Lo que no cuadra con su cuadro de máquinas no se guarda.</li></ol>'],
   ['¿Qué son los minutos por grupo?','Minutos que toma graduar una máquina según su grupo: Recta 14, Remalle 17, Recubierto 20. Ingeniería los puede cambiar aquí.'],
   ['Una máquina sale «sin grupo»','Ese código de máquina no tiene grupo de minutos y el objetivo no se puede calcular. Asígnale su grupo en la lista de códigos.']]],
  personal:['Personal de las líneas',[
@@ -2367,7 +2436,8 @@ const T={
   ['¿Cómo agrego a una persona?','Abajo: nombre corto (como se verá en los botones), nombre completo y cargo, y <b>Agregar</b>.'],
   ['¿Cómo doy de baja a alguien?','<b>Editar</b>, quita la marca «Activo» y guarda. No se borra: queda inactiva. Si está asignada a una línea, primero cámbiala de su línea.']]],
  subir:['Subir balance',[
-  ['¿Qué archivo subo?','El Excel del sistema «Balance de Operaciones del Tarifado de Costura» (RptBalance…xlsx), un estilo por archivo.'],
+  ['¿Qué archivo subo?','El Excel que descargas de <b>Balance por estilo</b>, con uno o muchos estilos. También sirven los reportes RptBalance del sistema, uno o varios juntos.'],
+  ['¿Qué significa la situación?','<b>Nuevo:</b> el estilo no tenía balance. <b>Cambió:</b> dice qué cambió frente al guardado. <b>Igual:</b> no hace falta guardarlo. <b>Más antiguo:</b> no se marca solo, para no pisar uno más reciente.'],
   ['Dice que no cuadra','Las máquinas por código no suman lo mismo que el cuadro resumen T. MAQ / OPE / #Maq real del reporte. Revisa el archivo con Ingeniería.']]],
  programar:['Programar estilo',[
   ['¿Cómo programo?','Elige el estilo (sale del programa de PCP), la línea y la fecha de graduación, y guarda. Desde ahí corren los plazos de las 8 áreas.']]]
