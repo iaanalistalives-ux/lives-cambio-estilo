@@ -919,6 +919,18 @@ html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
 .sgC.vivo::after{content:"";position:absolute;right:12px;bottom:12px;width:9px;height:9px;border-radius:50%;background:#D9661F;animation:sgPulso 1.4s infinite;}
 @keyframes sgPulso{0%{box-shadow:0 0 0 0 rgba(217,102,31,.6)}100%{box-shadow:0 0 0 12px rgba(217,102,31,0)}}
 .sgD{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.sgDm{padding:4px 2px 8px;}
+.sgK.fil{cursor:pointer;transition:transform .12s,box-shadow .12s;} .sgK.fil:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(14,59,54,.12);}
+.sgK.fil.on{box-shadow:0 0 0 2px var(--c),0 4px 12px rgba(14,59,54,.10);}
+.sgFil{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
+.sgChips{display:inline-flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:5px;box-shadow:0 1px 3px rgba(14,59,54,.08);}
+.sgChips button{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:#5F726C;padding:7px 13px;border-radius:9px;}
+.sgChips button i{font-style:normal;font-size:11.5px;background:#EEF4F2;color:#33463F;border-radius:10px;padding:1px 7px;margin-left:3px;}
+.sgChips button.on{background:#0F7A5A;color:#fff;} .sgChips button.on i{background:rgba(255,255,255,.22);color:#fff;}
+#sgBus{font:inherit;font-size:13.5px;border:1px solid #DCE5E2;border-radius:10px;padding:9px 12px;min-width:220px;background:#fff;}
+.sgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start;}
+.sgCards .sgNota{grid-column:1/-1;font-size:12.5px;color:#5F726C;font-weight:700;}
+.sgCards .vacio{grid-column:1/-1;}
 .sgD .caja{margin:0;}
 .sgH{position:relative;overflow:hidden;border-radius:16px;color:#fff;padding:18px 22px;display:flex;align-items:center;gap:26px;box-shadow:0 6px 18px rgba(14,59,54,.18);}
 .sgH::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12);}
@@ -1090,8 +1102,6 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
     <svg class="flota1" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F4A26B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>
     <svg class="flota2" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#DCEFEA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="3" rx="1"/><rect x="6" y="18" width="12" height="3" rx="1"/><g class="carrete"><path d="M8 6v12M16 6v12"/><path d="M8 9l8 2M8 12l8 2M8 15l8 2"/></g></svg>
   </span>
-  <svg class="ceCost" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"><line class="hilo" x1="0" y1="11" x2="1000" y2="11" stroke="#F4A26B" stroke-width="3" stroke-linecap="round"/></svg>
-  <svg class="ceAguja" width="10" height="26" viewBox="0 0 10 26" aria-hidden="true"><g class="aguja"><path d="M5 0 L5 20" stroke="#DCEFEA" stroke-width="3" stroke-linecap="round"/><path d="M5 20 L5 24" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="5" cy="4" rx="1.2" ry="2.4" fill="#0E3B36"/></g></svg>
 </header>
 <div class="wrap">
   <div class="errBox" id="errBox"></div>
@@ -1534,8 +1544,8 @@ function repintar(){ if(S.paso==='ops') pintarOps(); else if(S.paso==='maq') pin
 document.addEventListener('pointerdown',()=>{ S.toque=Date.now(); },true);
 function tic(){
   const dt=(Date.now()-S.cargadoEn)/1000;
-  document.querySelectorAll('#vCam [data-seg]').forEach(r=>{ r.textContent=reloj(Number(r.dataset.seg)+(r.dataset.run==='1'?dt:0)); });
-  document.querySelectorAll('#vCam [data-desde]').forEach(r=>{ r.textContent=reloj((Date.now()-new Date(r.dataset.desde))/1000); });
+  document.querySelectorAll('#vCam [data-seg],#hoja [data-seg]').forEach(r=>{ r.textContent=reloj(Number(r.dataset.seg)+(r.dataset.run==='1'?dt:0)); });
+  document.querySelectorAll('#vCam [data-desde],#hoja [data-desde]').forEach(r=>{ r.textContent=reloj((Date.now()-new Date(r.dataset.desde))/1000); });
   const b=$('ppBomba'); if(b){ const usado=Number(b.dataset.usado)+(b.dataset.run==='1'?dt:0), lim=P('MIN_PRIMERA_PRENDA')*60||900, resta=lim-usado;
     b.className='bomba'+(resta<0?' paso':resta<300?' poco':''); b.querySelector('span').textContent=resta<0?'¡SE PASÓ DE LOS '+Math.round(lim/60)+' MIN!':'TIEMPO QUE QUEDA ('+Math.round(lim/60)+' MIN)';
     b.querySelector('b').textContent=(resta<0?'+':'')+reloj(Math.abs(resta)); }
@@ -1771,7 +1781,7 @@ async function abrirTablero(){
   if(!S.semSeg) S.semSeg=lunes(new Date());
   if(!$('cTablero').innerHTML) $('cTablero').innerHTML='<div class="vacio">Cargando…</div>';
   await pintarSeguimiento();
-  clearInterval(S.refTab); S.refTab=setInterval(()=>{ if(S.vista==='cam'&&S.paso==='tablero'&&!document.hidden&&!$('fondo').classList.contains('on')) pintarSeguimiento(true); },15000);
+  clearInterval(S.refTab); S.refTab=setInterval(()=>{ if(S.vista==='cam'&&S.paso==='tablero'&&!document.hidden&&(!$('fondo').classList.contains('on')||$('hoja').querySelector('#sgDet'))) pintarSeguimiento(true); },15000);
   clearInterval(S.timer); S.timer=setInterval(tic,1000);
 }
 function sgEstado(p,D){ if(D.curso[p.id]) return 'EN_CAMBIO'; if(D.term[p.id]) return 'TERMINADO'; return p.entregadas>=p.areas?'LIBERADO':'POR_LIBERAR'; }
@@ -1789,36 +1799,79 @@ async function pintarSeguimiento(auto){
   const sig=JSON.stringify([S.semSeg&&S.semSeg.getTime(),D.progs,(S.ini.lineas||[]).map(l=>[l.codigo,l.cambio_en_curso,l.supervisor,l.titular]),
     Object.values(D.curso).map(c=>[(c.cambio||{}).id,(c.maquinas||[]).map(m=>[m.id,m.estado,m.mecanico_cod,!!m.parada_abierta,m.n_regraduaciones]),(c.primera_prenda||{}).etapa||null,(c.primera_prenda||{}).aprobado_en||null]),
     Object.keys(D.term).sort()]);
-  if(auto&&sig===S.segSig&&$('cTablero').querySelector('.sgG')) return;
+  if(auto&&sig===S.segSig&&$('sgCards')) return;
   S.segSig=sig;
   const y0=scrollY;
   const P=D.progs; P.forEach(p=>p._e=sgEstado(p,D));
   const ord={EN_CAMBIO:0,LIBERADO:1,POR_LIBERAR:2,TERMINADO:3};
   P.sort((a,b)=>ord[a._e]-ord[b._e]||String(a.fecha_graduacion).localeCompare(String(b.fecha_graduacion)));
-  if(!P.some(p=>p.id===S.segSel)) S.segSel=P.length?P[0].id:null;
+  S.segD=D; S.segP=P;
   const n=k=>P.filter(p=>p._e===k).length, M=Object.values(D.curso).flatMap(c=>c.maquinas||[]), par=M.filter(m=>m.parada_abierta).length;
-  const kp=(ico,l,v,s,c)=>'<div class="sgK" style="--c:'+c+'"><span class="ic">'+ico+'</span><div><span class="l">'+l+'</span><b>'+v+'</b>'+(s?'<span class="s">'+s+'</span>':'')+'</div></div>';
-  let h=barraSeg()+'<div class="sgKs">'+kp('🧵','Estilos de la semana',P.length,'Programados en las líneas','#0F7A5A')+kp('⏳','Por liberar',n('POR_LIBERAR'),'Faltan entregas de áreas','#F59E0B')+
-    kp('✅','Liberados',n('LIBERADO'),'Listos para el cambio','#10B981')+kp('⚙️','En cambio',n('EN_CAMBIO'),M.length?M.filter(m=>m.estado==='OK').length+' de '+M.length+' máquinas listas':'Ninguna línea graduando','#D9661F')+
-    kp('🏁','Terminados',n('TERMINADO'),'Con resumen','#2F6FB5')+kp('⛔','Paradas abiertas',par,par?'Revisar ahora':'Sin paradas',par?'#DC2626':'#6B7280')+'</div>';
-  h+='<div class="sgG"><div class="sgL">';
-  h+=P.length?P.map(p=>{ const e=SG_EST[p._e], c=D.curso[p.id], ok=c?(c.maquinas||[]).filter(m=>m.estado==='OK').length:0, tot=c?(c.maquinas||[]).length:0;
-      const pr=p._e==='EN_CAMBIO'?(tot?ok/tot:0):p._e==='TERMINADO'?1:p.entregadas/p.areas;
-      return '<button type="button" class="sgC'+(p.id===S.segSel?' sel':'')+(p._e==='EN_CAMBIO'?' vivo':'')+'" data-id="'+p.id+'" style="--c:'+e[3]+';--bg:'+e[2]+'">'+
-        '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
-        '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+'</span>'+
-        '<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
-        '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · sin balance'))+'</span></button>'; }).join('')
-    :'<div class="vacio">No hay estilos programados esta semana.</div>';
-  h+='</div><div class="sgD" id="sgDet"></div></div>';
-  if(auto){ $('cTablero').classList.add('noAnim'); clearTimeout(S.noAnimT); S.noAnimT=setTimeout(()=>$('cTablero').classList.remove('noAnim'),2500); }
-  $('cTablero').innerHTML=h;
-  enlazarBarraSeg();
-  $('cTablero').querySelectorAll('.sgC').forEach(b=>b.addEventListener('click',()=>{ S.segSel=Number(b.dataset.id); $('cTablero').querySelectorAll('.sgC').forEach(x=>x.classList.toggle('sel',x===b)); detalleSeg(P.find(p=>p.id===S.segSel),D); }));
-  const sel=P.find(p=>p.id===S.segSel);
-  if(sel) await detalleSeg(sel,D); else $('sgDet').innerHTML='<div class="vacio">Programa estilos en Liberación para seguirlos aquí.</div>';
+  const kp=(ico,l,v,s,c,f)=>'<div class="sgK'+(f?' fil':'')+'"'+(f?' data-f="'+f+'" role="button" tabindex="0" title="Ver solo estos estilos"':'')+' style="--c:'+c+'"><span class="ic">'+ico+'</span><div><span class="l">'+l+'</span><b>'+v+'</b>'+(s?'<span class="s">'+s+'</span>':'')+'</div></div>';
+  let h=barraSeg()+'<div class="sgKs">'+kp('🧵','Estilos de la semana',P.length,'Programados en las líneas','#0F7A5A','TODOS')+kp('⏳','Por liberar',n('POR_LIBERAR'),'Faltan entregas de áreas','#F59E0B','POR_LIBERAR')+
+    kp('✅','Liberados',n('LIBERADO'),'Listos para el cambio','#10B981','LIBERADO')+kp('⚙️','En cambio',n('EN_CAMBIO'),M.length?M.filter(m=>m.estado==='OK').length+' de '+M.length+' máquinas listas':'Ninguna línea graduando','#D9661F','EN_CAMBIO')+
+    kp('🏁','Terminados',n('TERMINADO'),'Con resumen','#2F6FB5','TERMINADO')+kp('⛔','Paradas abiertas',par,par?'Revisar ahora':'Sin paradas',par?'#DC2626':'#6B7280')+'</div>';
+  const ch=(f,l,v)=>'<button type="button" data-f="'+f+'">'+l+' <i>'+v+'</i></button>';
+  h+='<div class="sgFil"><nav class="sgChips" id="sgChips" aria-label="Filtrar estilos">'+ch('TODOS','Todos',P.length)+ch('POR_LIBERAR','No liberados',n('POR_LIBERAR'))+ch('LIBERADO','Liberados',n('LIBERADO'))+
+    ch('EN_CAMBIO','En cambio',n('EN_CAMBIO'))+ch('TERMINADO','Terminados',n('TERMINADO'))+'</nav>'+
+    '<input type="search" id="sgBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo"></div><div class="sgCards" id="sgCards"></div>';
+  // Sin parpadeo: lo de arriba solo se vuelve a dibujar si cambió; las tarjetas igual
+  if(!(h===S.segListH&&$('sgCards'))){
+    if(auto){ $('cTablero').classList.add('noAnim'); clearTimeout(S.noAnimT); S.noAnimT=setTimeout(()=>$('cTablero').classList.remove('noAnim'),2500); }
+    S.segListH=h; S.segCardsH=null;
+    $('cTablero').innerHTML=h;
+    enlazarBarraSeg();
+    $('sgBus').value=S.segQ||'';
+    let tB=null; $('sgBus').addEventListener('input',e=>{ S.segQ=e.target.value; clearTimeout(tB); tB=setTimeout(pintarTarjetasSeg,300); });
+    $('cTablero').querySelectorAll('[data-f]').forEach(b=>{ const go=()=>{ S.segFil=b.dataset.f; marcarFilSeg(); pintarTarjetasSeg(); };
+      b.addEventListener('click',go); b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
+  }
+  marcarFilSeg();
+  await pintarTarjetasSeg();
+  // la ventana del estilo abierta también se pone al día (sin redibujar si nada cambió)
+  if($('hoja').querySelector('#sgDet')){ const p=P.find(x=>x.id===S.segSel)||(S.segVis||[]).find(x=>x.id===S.segSel); if(p){ p._e=sgEstado(p,D); await detalleSeg(p,D); } }
   if(auto) scrollTo(0,y0);
   tic();
+}
+function marcarFilSeg(){ const f=S.segFil||'TODOS'; document.querySelectorAll('#cTablero [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f)); }
+function tarjetaSeg(p,D,otraSem){
+  const e=SG_EST[p._e], c=D.curso[p.id], ok=c?(c.maquinas||[]).filter(m=>m.estado==='OK').length:0, tot=c?(c.maquinas||[]).length:0;
+  const pr=p._e==='EN_CAMBIO'?(tot?ok/tot:0):p._e==='TERMINADO'?1:(p.areas?p.entregadas/p.areas:0);
+  return '<button type="button" class="sgC'+(p._e==='EN_CAMBIO'?' vivo':'')+'" data-id="'+p.id+'" style="--c:'+e[3]+';--bg:'+e[2]+'">'+
+    '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
+    '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+(otraSem?' · semana '+semNum(lunes(new Date(p.fecha_graduacion+'T12:00:00'))):'')+'</span>'+
+    '<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
+    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · sin balance'))+'</span></button>';
+}
+// Tarjetas de estilos con filtro y buscador; si el estilo no está en la semana, se busca 8 semanas antes y después
+async function pintarTarjetasSeg(){
+  const box=$('sgCards'); if(!box||!S.segD) return;
+  const D=S.segD, q=(S.segQ||'').trim().toUpperCase(), f=S.segFil||'TODOS'; let P=S.segP||[], otra=false;
+  if(q){
+    let M=P.filter(p=>String(p.estilo).toUpperCase().includes(q));
+    if(!M.length){ const k=S.segBusK=(S.segBusK||0)+1;
+      try{ const a=new Date(S.semSeg); a.setDate(a.getDate()-56); const b=new Date(S.semSeg); b.setDate(b.getDate()+62);
+        const r=await api('semana',{desde:ymd(a),hasta:ymd(b)}); if(k!==S.segBusK) return;
+        M=(r.programas||[]).filter(p=>String(p.estilo).toUpperCase().includes(q)); M.forEach(p=>p._e=sgEstado(p,D)); otra=M.length>0;
+        M.sort((x,y)=>String(y.fecha_graduacion).localeCompare(String(x.fecha_graduacion)));
+      }catch(e){} }
+    P=M;
+  }
+  if(f!=='TODOS') P=P.filter(p=>p._e===f);
+  const h=P.length?(otra?'<div class="sgNota">No está en esta semana · se muestra de otras semanas</div>':'')+P.map(p=>tarjetaSeg(p,D,otra)).join('')
+    :'<div class="vacio">'+(q?'No se encontró el estilo «'+esc(q)+'».':(S.segP||[]).length?'No hay estilos en este filtro.':'No hay estilos programados esta semana.')+'</div>';
+  S.segVis=P;
+  if(h===S.segCardsH&&box.firstChild) return;
+  S.segCardsH=h; box.innerHTML=h;
+  box.querySelectorAll('.sgC').forEach(b=>b.addEventListener('click',()=>abrirEstiloSeg(Number(b.dataset.id))));
+}
+// Al tocar una tarjeta: el seguimiento del estilo en una ventana
+function abrirEstiloSeg(id){
+  const p=(S.segVis||[]).find(x=>x.id===id)||(S.segP||[]).find(x=>x.id===id); if(!p) return;
+  S.segSel=id; S.segDetId=null; S.segDetH=null;
+  abrir('<div class="cab"><div><div class="t">Seguimiento del estilo</div><div class="s">Liberación, máquinas, primera prenda y resumen</div></div><button class="btn x" type="button" onclick="cerrar()">✕ Cerrar</button></div>'+
+    '<div class="sgD sgDm" id="sgDet"><div class="vacio">Cargando…</div></div>',true,()=>{ S.segDetId=null; pintarSeguimiento(); });
+  detalleSeg(p,S.segD);
 }
 async function detalleSeg(p,D){
   const e=SG_EST[p._e], cur=D.curso[p.id], ter=D.term[p.id];
@@ -1841,6 +1894,8 @@ async function detalleSeg(p,D){
   if(cur) h+=sgCambio(cur);
   else if(ter){ h+='<div class="sgRes" id="sgRes"></div>'; }
   else h+=await sgPorIniciar(p);
+  if(S.segDetId===p.id&&S.segDetH===h&&$('sgDet').firstChild) return;
+  S.segDetId=p.id; S.segDetH=h;
   $('sgDet').innerHTML=h;
   if(ter&&!cur) pintarRes(ter,$('sgRes'),false);
   tic();
@@ -2416,7 +2471,9 @@ const T={
   ['¿Cómo leo el cumplimiento?','Cumplimiento = objetivo ÷ tiempo real (sin almuerzo). 100 % o más: a tiempo; menos: se demoró. Abajo ves en qué etapa se fue el tiempo.'],
   ['¿Dónde veo este cambio después?','En <b>Historial de cambios</b>, con su botón Resumen.']]],
  tablero:['Seguimiento por estilo',[
-  ['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. A la izquierda, los estilos programados; toca uno y a la derecha ves su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
+  ['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. Debajo, cada estilo en una tarjeta; tócala y se abre una ventana con su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
+  ['¿Cómo veo solo los liberados o los no liberados?','Con los botones de filtro sobre las tarjetas (<b>Liberados</b>, <b>No liberados</b>, En cambio, Terminados) o tocando el total de arriba. <b>Todos</b> vuelve a mostrar la semana completa.'],
+  ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>. Si no está en esta semana, se busca en las 8 semanas de antes y después.'],
   ['¿Qué significan los colores de los estilos?','Ámbar: por liberar · verde: liberado · naranja: en cambio (con punto que palpita) · azul: terminado.'],
   ['¿Cómo registro desde la computadora?','Con <b>＋ Registrar</b> se abre el mismo paso a paso del celular en una ventana. Al cerrarla, el seguimiento se pone al día.'],
   ['¿Cómo libero un estilo desde aquí?','Con <b>✓ Liberar</b> se abre la Liberación de estilos en una ventana (si tienes un estilo elegido, abre directo el suyo). Cada área marca su entrega; con las 8 queda <b>LIBERADO</b>. Al cerrar, el seguimiento se pone al día.'],
