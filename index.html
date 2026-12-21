@@ -892,7 +892,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 @media print{.ceBanda{display:none;}}
 /* ===== seguimiento por estilo (computadora) ===== */
 html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
-.hoja.full{max-width:1400px;height:92vh;display:flex;flex-direction:column;}
+.hoja.full{max-width:min(96vw,1900px);height:92vh;display:flex;flex-direction:column;}
 .sgFr{flex:1;width:100%;border:0;border-radius:10px;background:#F1F6F4;min-height:0;}
 .sgBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(14,59,54,.08);padding:10px 14px;margin-bottom:14px;}
 .sgSemT{font-size:14px;color:#33463F;white-space:nowrap;}
@@ -903,7 +903,7 @@ html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
 .sgK .l{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#5F726C;}
 .sgK b{display:block;font-size:30px;line-height:1.05;color:var(--c);}
 .sgK .s{display:block;font-size:11.5px;color:#5F726C;}
-.sgG{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start;}
+.sgG{display:grid;grid-template-columns:clamp(300px,24vw,440px) minmax(0,1fr);gap:14px;align-items:start;}
 .sgL{display:flex;flex-direction:column;gap:10px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:2px;}
 .sgC{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:#fff;border-radius:14px;padding:12px 14px 12px 18px;position:relative;box-shadow:0 1px 3px rgba(14,59,54,.08);transition:transform .12s,box-shadow .12s;}
 .sgC::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:14px 0 0 14px;background:var(--c);}
@@ -968,7 +968,8 @@ html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
 .btn.chico{padding:4px 10px;font-size:12px;}
 #perF{margin-top:12px;} .perFg{display:grid;grid-template-columns:1fr 1.4fr 1fr auto;gap:10px;align-items:end;margin:8px 0;}
 .perFg .chk{flex-direction:row;align-items:center;gap:6px;padding-bottom:9px;}
-@media(max-width:1300px){ .sgKs{grid-template-columns:repeat(3,1fr);} .sgA{grid-template-columns:repeat(2,1fr);} .sgG{grid-template-columns:300px 1fr;} }
+@media(max-width:1400px){ .sgKs{gap:8px;} .sgK{padding:12px 10px!important;} .sgA{grid-template-columns:repeat(2,1fr);} .sgG{grid-template-columns:280px minmax(0,1fr);} }
+@media(max-width:1150px){ .sgKs{grid-template-columns:repeat(3,1fr);} }
 #libBus{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--warm,#DCE5E2);border-radius:8px;padding:7px 12px;min-width:170px;color:inherit;background:#fff;}
 .cLibB{display:block;width:100%;margin-top:12px;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;}
 html.emb .cLibB{display:none;}
@@ -990,6 +991,8 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
   #libBarLista .semTx .rg{display:block;font-size:12.5px;font-weight:600;color:#1F2A30;}
   #libBarLista .semTx .rg i{display:none;}
 }
+#cTablero.noAnim *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;}
+#cTablero.noAnim .sgC.vivo::after,#cTablero.noAnim .vivoP{animation-duration:1.4s!important;}
 /* ===== tablero en vivo (computadora) ===== */
 .tabK{grid-template-columns:repeat(4,1fr);}
 .kRojo b{color:#9B2C1C !important;}
@@ -1018,7 +1021,8 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
 .pcOps>.pcA,.pcOps>.pcB{display:contents;}
 .pcOps .pcA>*{order:2;} .pcOps .pcB .curso{order:1;} .pcOps .pcB>.btnFin,.pcOps .pcB>.msg{order:3;}
 @media(min-width:1100px){
-  .paso,.cpaso,.cpaso.ancho{max-width:1440px;}
+  .paso,.cpaso,.cpaso.ancho{max-width:none;}
+  #cInicio{max-width:1440px;}
   .pc2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);gap:0 18px;align-items:start;}
   .pcOps>.pcA,.pcOps>.pcB{display:block;}
   .pc2>.pcB{position:sticky;top:12px;}
@@ -1766,11 +1770,11 @@ async function abrirTablero(){
   if(!S.semSeg) S.semSeg=lunes(new Date());
   if(!$('cTablero').innerHTML) $('cTablero').innerHTML='<div class="vacio">Cargando…</div>';
   await pintarSeguimiento();
-  clearInterval(S.refTab); S.refTab=setInterval(()=>{ if(S.vista==='cam'&&S.paso==='tablero'&&!document.hidden) pintarSeguimiento(); },15000);
+  clearInterval(S.refTab); S.refTab=setInterval(()=>{ if(S.vista==='cam'&&S.paso==='tablero'&&!document.hidden&&!$('fondo').classList.contains('on')) pintarSeguimiento(true); },15000);
   clearInterval(S.timer); S.timer=setInterval(tic,1000);
 }
 function sgEstado(p,D){ if(D.curso[p.id]) return 'EN_CAMBIO'; if(D.term[p.id]) return 'TERMINADO'; return p.entregadas>=p.areas?'LIBERADO':'POR_LIBERAR'; }
-async function pintarSeguimiento(){
+async function pintarSeguimiento(auto){
   let D={curso:{},term:{}};
   try{
     const [ini,sem,his]=await Promise.all([api('inicio'),api('semana',rango(S.semSeg)),api('historial',{}).catch(()=>({cambios:[]}))]);
@@ -1779,7 +1783,14 @@ async function pintarSeguimiento(){
     (await Promise.all(ids.map(id=>api('cambio',{cambio_id:id}).catch(()=>null)))).forEach(r=>{ if(r&&r.cambio) D.curso[r.cambio.programa_id]=r; });
     (his.cambios||[]).forEach(r=>{ const c=r.cambio; if(c&&c.estado!=='ANULADO'&&(!D.term[c.programa_id]||new Date(c.fin)>new Date(D.term[c.programa_id].cambio.fin))) D.term[c.programa_id]=r; });
     S.cargadoEn=Date.now(); err('');
-  }catch(e){ err(e.message); return; }
+  }catch(e){ if(!auto) err(e.message); return; }
+  // Refresco cada 15 s: solo se vuelve a dibujar si algo cambió, y sin animaciones (antes parpadeaba)
+  const sig=JSON.stringify([S.semSeg&&S.semSeg.getTime(),D.progs,(S.ini.lineas||[]).map(l=>[l.codigo,l.cambio_en_curso,l.supervisor,l.titular]),
+    Object.values(D.curso).map(c=>[(c.cambio||{}).id,(c.maquinas||[]).map(m=>[m.id,m.estado,m.mecanico_cod,!!m.parada_abierta,m.n_regraduaciones]),(c.primera_prenda||{}).etapa||null,(c.primera_prenda||{}).aprobado_en||null]),
+    Object.keys(D.term).sort()]);
+  if(auto&&sig===S.segSig&&$('cTablero').querySelector('.sgG')) return;
+  S.segSig=sig;
+  const y0=scrollY;
   const P=D.progs; P.forEach(p=>p._e=sgEstado(p,D));
   const ord={EN_CAMBIO:0,LIBERADO:1,POR_LIBERAR:2,TERMINADO:3};
   P.sort((a,b)=>ord[a._e]-ord[b._e]||String(a.fecha_graduacion).localeCompare(String(b.fecha_graduacion)));
@@ -1799,11 +1810,13 @@ async function pintarSeguimiento(){
         '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · sin balance'))+'</span></button>'; }).join('')
     :'<div class="vacio">No hay estilos programados esta semana.</div>';
   h+='</div><div class="sgD" id="sgDet"></div></div>';
+  if(auto){ $('cTablero').classList.add('noAnim'); clearTimeout(S.noAnimT); S.noAnimT=setTimeout(()=>$('cTablero').classList.remove('noAnim'),2500); }
   $('cTablero').innerHTML=h;
   enlazarBarraSeg();
   $('cTablero').querySelectorAll('.sgC').forEach(b=>b.addEventListener('click',()=>{ S.segSel=Number(b.dataset.id); $('cTablero').querySelectorAll('.sgC').forEach(x=>x.classList.toggle('sel',x===b)); detalleSeg(P.find(p=>p.id===S.segSel),D); }));
   const sel=P.find(p=>p.id===S.segSel);
   if(sel) await detalleSeg(sel,D); else $('sgDet').innerHTML='<div class="vacio">Programa estilos en Liberación para seguirlos aquí.</div>';
+  if(auto) scrollTo(0,y0);
   tic();
 }
 async function detalleSeg(p,D){
