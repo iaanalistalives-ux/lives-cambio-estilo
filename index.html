@@ -1227,7 +1227,8 @@ function ir(v){
   S.vista=v;
   if($('ceSub')) $('ceSub').textContent=v==='cam'&&esPC()&&!QS.has('registrar')?'Seguimiento por estilo':(SUBT[v]||SUBT.menu);
   document.querySelectorAll('.vista').forEach(s=>s.classList.toggle('on',s.id==='v'+v.charAt(0).toUpperCase()+v.slice(1)));
-  $('btnMenu').style.display=v==='menu'?'none':'';
+  $('btnMenu').style.display=(v==='menu'||v==='cam')?'none':'';
+  $('btnMenu').textContent=esPC()?'← Seguimiento':'← Cambio de estilo';
   clearInterval(S.refresco); S.refresco=null;
   if(v==='lib') cargarLib();
   if(v==='cam') abrirCam();
@@ -1237,7 +1238,7 @@ function ir(v){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>ir(b.dataset.ir)));
-$('btnMenu').addEventListener('click',()=>ir('menu'));
+$('btnMenu').addEventListener('click',()=>ir('cam'));
 
 /* ---------- ventana ---------- */
 let alCerrar=null, sinGuardar=()=>false;
@@ -1884,6 +1885,7 @@ async function sgPorIniciar(p){
 function barraSeg(){
   return '<div class="bar sgBar"><button class="btn primary" type="button" id="sgReg">＋ Registrar</button><button class="btn primary" type="button" id="sgLib">✓ Liberar</button>'+
     '<button class="btn" type="button" id="sgSub">Subir balance</button><button class="btn" type="button" id="sgPer">👥 Personal</button>'+
+    '<button class="btn" type="button" id="sgHis">Historial</button><button class="btn" type="button" id="sgBal">Balance y tiempos</button>'+
     '<span class="spacer"></span><button class="btn" type="button" id="sgAnt" aria-label="Semana anterior">‹</button>'+
     '<span class="sgSemT"><b>Semana '+semNum(S.semSeg)+'</b> · '+semRango(S.semSeg)+'</span><button class="btn" type="button" id="sgSig" aria-label="Semana siguiente">›</button></div>';
 }
@@ -1894,6 +1896,8 @@ function enlazarBarraSeg(){
   $('sgLib').addEventListener('click',abrirLiberarPC);
   $('sgSub').addEventListener('click',()=>abrirSubirBalance(()=>{ ESTILOS=null; pintarSeguimiento(); }));
   $('sgPer').addEventListener('click',abrirPersonal);
+  $('sgHis').addEventListener('click',()=>ir('his'));
+  $('sgBal').addEventListener('click',()=>ir('bal'));
 }
 function abrirLiberarPC(){
   const q=new URLSearchParams(); q.set('vista','lib'); q.set('emb','1');
@@ -2240,7 +2244,7 @@ function abrirQuien(){
     if(!NOMBRE_PORTAL){ const b=$('btnQuien'); b.style.display=''; b.textContent=USUARIO?('👤 '+USUARIO+' · cambiar'):'Identificarme'; b.addEventListener('click',abrirQuien); }
     const v=(QS.get('vista')||'').toLowerCase();
     if(v==='lib'){ if(QS.get('sem')){ const d=new Date(QS.get('sem')+'T12:00:00'); if(!isNaN(d)) S.semLib=lunes(d); } if(Number(QS.get('programa'))) S.libSel=Number(QS.get('programa')); }
-    if(QS.get('linea')&&!v) ir('cam'); else ir(['lib','cam','his','bal'].indexOf(v)>=0?v:'menu');
+    ir(['lib','cam','his','bal','menu'].indexOf(v)>=0?v:'cam');   // un solo link: entra directo (PC seguimiento, celular cambio de estilo)
   }catch(e){ err(e.message); ir('menu'); }
 })();
 </script>
@@ -2348,7 +2352,8 @@ const T={
   ['¿Cómo registro desde la computadora?','Con <b>＋ Registrar</b> se abre el mismo paso a paso del celular en una ventana. Al cerrarla, el seguimiento se pone al día.'],
   ['¿Cómo libero un estilo desde aquí?','Con <b>✓ Liberar</b> se abre la Liberación de estilos en una ventana (si tienes un estilo elegido, abre directo el suyo). Cada área marca su entrega; con las 8 queda <b>LIBERADO</b>. Al cerrar, el seguimiento se pone al día.'],
   ['¿Cómo cambio al supervisor o al mecánico de una línea?','Con <b>👥 Personal</b>: eliges supervisor y mecánico titular y presionas Guardar en esa línea.'],
-  ['¿Cómo veo otra semana?','Con las flechas ‹ › de la barra.']]],
+  ['¿Cómo veo otra semana?','Con las flechas ‹ › de la barra.'],
+  ['¿Dónde está el historial o el balance?','En la barra de arriba: <b>Historial</b> y <b>Balance y tiempos</b>. Para volver, toca <b>← Seguimiento</b> abajo a la izquierda.']]],
  his:['Historial de cambios',[
   ['¿Cómo se calcula el cumplimiento?','Suma de minutos objetivo ÷ suma de minutos reales de los cambios filtrados.'],
   ['¿Qué es el Pareto de incidencias?','Las paradas ordenadas por minutos perdidos. Las rojas suman el 80 % del tiempo: son las que conviene atacar primero.'],
@@ -4134,7 +4139,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
