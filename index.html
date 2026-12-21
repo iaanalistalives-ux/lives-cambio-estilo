@@ -995,7 +995,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
 .lcard.pp .ppBtn{align-self:flex-start;margin-top:2px;}
 .badge.pcp{background:#DCEFEA;color:#0B5E52;}
 @media(max-width:700px){
-  #libBarLista #libLinea,#libBarLista #libBus,#libBarLista #btnSubirBalance2,#libBarLista #btnProgramar,#libBarLista .spacer,#ppSec{display:none!important;}
+  #libBarLista #libLinea,#libBarLista #libBus,#libBarLista #btnProgramar,#libBarLista .spacer,#ppSec{display:none!important;}
   #libBarLista{flex-wrap:nowrap;}
   #libBarLista .sem{flex:1;justify-content:space-between;}
   #libBarLista .semTx{flex:1;}
@@ -1124,7 +1124,6 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
       <select id="libLinea"><option value="">Todas las líneas</option></select>
       <input type="search" id="libBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo">
       <span class="spacer"></span>
-      <button class="btn" type="button" id="btnSubirBalance2">Subir balance</button>
       <button class="btn primary" type="button" id="btnProgramar">+ Programar estilo</button>
     </div>
     <div class="bar" id="libBarDet" style="display:none">
@@ -1936,10 +1935,10 @@ async function sgPorIniciar(p){
     (cat.SIN?'<div class="msg">Hay máquinas sin grupo de minutos: el objetivo no se puede calcular.</div>':'')+'</div>';
 }
 
-/* ---------- barra del seguimiento: Registrar, Subir balance y Personal (en ventana) ---------- */
+/* ---------- barra del seguimiento: Registrar, Liberar, Personal, Historial y Balance (en ventana) ---------- */
 function barraSeg(){
   return '<div class="bar sgBar"><button class="btn primary" type="button" id="sgReg">＋ Registrar</button><button class="btn primary" type="button" id="sgLib">✓ Liberar</button>'+
-    '<button class="btn" type="button" id="sgSub">Subir balance</button><button class="btn" type="button" id="sgPer">👥 Personal</button>'+
+    '<button class="btn" type="button" id="sgPer">👥 Personal</button>'+
     '<button class="btn" type="button" id="sgHis">Historial</button><button class="btn" type="button" id="sgBal">Balance y tiempos</button>'+
     '<span class="spacer"></span><button class="btn" type="button" id="sgAnt" aria-label="Semana anterior">‹</button>'+
     '<span class="sgSemT"><b>Semana '+semNum(S.semSeg)+'</b> · '+semRango(S.semSeg)+'</span><button class="btn" type="button" id="sgSig" aria-label="Semana siguiente">›</button></div>';
@@ -1949,7 +1948,6 @@ function enlazarBarraSeg(){
   $('sgSig').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()+7); S.segSel=null; pintarSeguimiento(); });
   $('sgReg').addEventListener('click',abrirRegistrarPC);
   $('sgLib').addEventListener('click',abrirLiberarPC);
-  $('sgSub').addEventListener('click',()=>abrirSubirBalance(()=>{ ESTILOS=null; pintarSeguimiento(); }));
   $('sgPer').addEventListener('click',abrirPersonal);
   $('sgHis').addEventListener('click',()=>ir('his'));
   $('sgBal').addEventListener('click',()=>ir('bal'));
@@ -2206,7 +2204,6 @@ function abrirSubirBalance(alCerrar){
   dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); leerBalances([...e.dataTransfer.files]); });
 }
 $('btnSubirBalance').addEventListener('click',()=>abrirSubirBalance(cargarBal));
-$('btnSubirBalance2').addEventListener('click',()=>abrirSubirBalance(()=>{ ESTILOS=null; cargarLib(); }));
 $('balFile').addEventListener('change',()=>{ leerBalances([...$('balFile').files]); });
 /* ---------- subir muchos balances: el Excel de «Balance por estilo» (todos los estilos en un archivo) o varios RptBalance juntos ----------
    Lee la hoja Detalle (una fila por operación) y la hoja Resumen (cabecera y cuadro de máquinas, para comprobar). Las columnas se buscan por su nombre. */
@@ -2444,7 +2441,7 @@ const T={
   ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la entrega de PCP ya marcada. Ingeniería solo toca <b>Poner línea y fecha</b>.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
-  ['¿Cómo subo el balance?','Con <b>Subir balance</b>: eliges el Excel «Balance de Operaciones» del sistema. Solo se guarda si cuadra con su cuadro resumen de máquinas.']]],
+  ['¿Cómo subo el balance?','En la computadora, en <b>Balance y tiempos</b> → <b>Subir balance</b>: eliges el Excel de «Balance por estilo» o el «Balance de Operaciones» del sistema.']]],
  inicio:['Cambio de estilo · inicio',[
   ['¿Cómo empiezo un cambio?','<ol><li>Elige tu línea (el equipo la recuerda).</li><li>Si te ayudan otros mecánicos, tócalos en <b>Mecánicos de apoyo</b>.</li><li>Presiona <b>Continuar</b> y elige un estilo liberado.</li></ol>'],
   ['¿Para qué sirven los mecánicos de apoyo?','Con más mecánicos el tiempo objetivo baja: los minutos de las máquinas se reparten entre todos (más 15 min de 1.ª prenda).'],
@@ -4266,7 +4263,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
