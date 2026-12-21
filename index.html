@@ -975,6 +975,21 @@ html.emb .cLibB{display:none;}
 @media(max-width:700px){#libBus{flex:1 1 140px;min-width:0;}}
 #fondo.on~#algLanz .am,#fondo.on~#algLanz .ax{display:none;}
 body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
+#ppSec .ppCab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 2px 10px;}
+#ppSec .ppCab b{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#0E3B36;}
+#ppSec .ppCab span{font-size:12px;color:#5F726C;}
+.lcard.pp{background:#fff;border:2px dashed #9DBBC8;cursor:default;}
+.lcard.pp .ppBtn{align-self:flex-start;margin-top:2px;}
+.badge.pcp{background:#DCEFEA;color:#0B5E52;}
+@media(max-width:700px){
+  #libBarLista #libLinea,#libBarLista #libBus,#libBarLista #btnSubirBalance2,#libBarLista #btnProgramar,#libBarLista .spacer,#ppSec{display:none!important;}
+  #libBarLista{flex-wrap:nowrap;}
+  #libBarLista .sem{flex:1;justify-content:space-between;}
+  #libBarLista .semTx{flex:1;}
+  #libBarLista .semTx b{font-size:21px;color:#0F7A5A;line-height:1.1;}
+  #libBarLista .semTx .rg{display:block;font-size:12.5px;font-weight:600;color:#1F2A30;}
+  #libBarLista .semTx .rg i{display:none;}
+}
 /* ===== tablero en vivo (computadora) ===== */
 .tabK{grid-template-columns:repeat(4,1fr);}
 .kRojo b{color:#9B2C1C !important;}
@@ -1238,7 +1253,7 @@ const diaCorto=s=>{ if(!s) return '—'; const d=fIso(s); return DIA3[d.getDay()
 function semNum(l){ const t=new Date(l); t.setDate(t.getDate()+3); const y=new Date(t.getFullYear(),0,4); return 1+Math.round(((t-y)/864e5-3+((y.getDay()+6)%7))/7); }
 function semRango(l){ const f=new Date(l); f.setDate(f.getDate()+6); return l.getDate()+' '+MES[l.getMonth()]+' al '+f.getDate()+' '+MES[f.getMonth()]; }
 function semTag(l){ const h=lunes(new Date()), d=Math.round((l-h)/(7*864e5)); return d===0?['Esta semana','hoy']:d===1?['Próxima semana','']:d<0?['Semana pasada','']:['Más adelante','']; }
-function pintarSem(l,idNum,idTag){ $(idNum).textContent='Semana '+semNum(l)+' · '+semRango(l); const t=semTag(l); $(idTag).textContent=t[0]; $(idTag).className='tag '+t[1]; }
+function pintarSem(l,idNum,idTag){ $(idNum).innerHTML='Semana '+semNum(l)+'<span class="rg"><i> · </i>'+esc(semRango(l))+'</span>'; const t=semTag(l); $(idTag).textContent=t[0]; $(idTag).className='tag '+t[1]; }
 const sinPermiso=()=>supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.';
 
 /* =====================================================================
@@ -1257,10 +1272,14 @@ async function cargarLib(){
     if(bus!==((($('libBus')||{}).value||'').trim().toUpperCase())) return;
     const fl=$('libLinea').value, L=(d.programas||[]).filter(p=>(!fl||p.linea_cod===fl)&&(!bus||String(p.estilo||'').toUpperCase().includes(bus)))
       .sort((x,y)=>bus?String(x.fecha_graduacion).localeCompare(String(y.fecha_graduacion)):0);
-    if(!L.length){ $('libLista').innerHTML='<div class="vacio">'+(bus?'No hay estilos programados que coincidan con «'+esc(bus)+'» (se buscó 8 semanas antes y después).':'No hay estilos esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.')+'</div>'; return; }
-    $('libLista').innerHTML='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
+    let H; if(!L.length){ H='<div class="vacio">'+(bus?'No hay estilos programados que coincidan con «'+esc(bus)+'» (se buscó 8 semanas antes y después).':'No hay estilos esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.')+'</div>'; }
+    else {
+    H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
         '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span></button>'; }).join('')+'</div>';
+    }
+    $('libLista').innerHTML=H+'<div id="ppSec"></div>';
+    pintarPorProgramar(bus);
     $('libLista').querySelectorAll('.lcard').forEach(b=>b.addEventListener('click',()=>{ S.libSel=Number(b.dataset.id); verLiberacion(S.libSel); }));
   }catch(e){ $('libLista').innerHTML=''; err(e.message); }
 }
@@ -1269,6 +1288,22 @@ $('libSig').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()+7
 $('libLinea').addEventListener('change',cargarLib);
 let libBusT=null; $('libBus').addEventListener('input',()=>{ clearTimeout(libBusT); libBusT=setTimeout(cargarLib,350); });
 $('libVolver').addEventListener('click',()=>{ S.libSel=null; cargarLib(); });
+/* Ce04: estilos de la planta LIVES del programa de costura de PCP que aún no tienen línea ni fecha */
+async function pintarPorProgramar(bus){
+  if(matchMedia('(max-width:700px)').matches) return;   // celular como el prototipo: solo semana y estilos
+  let d; try{ d=await api('por_programar'); }catch(e){ return; }
+  const box=$('ppSec'); if(!box) return;
+  const E=(d.estilos||[]).filter(e=>!bus||String(e.estilo).toUpperCase().includes(bus));
+  if(!E.length) return;
+  const pu=d.publicado;
+  box.innerHTML='<div class="ppCab"><b>Del programa de PCP · por programar · '+E.length+'</b>'+(pu?'<span>Publicado por '+esc(pu.nombre||'PCP')+' el '+dmy(String(pu.fecha).slice(0,10))+'</span>':'')+'</div>'+
+    '<div class="lgrid">'+E.map(e=>'<div class="lcard pp"><span class="r1"><span class="es">'+esc(e.estilo)+'</span><span class="in">'+
+      (e.costura_desde?'Costura desde '+diaCorto(e.costura_desde):'Sin fecha de costura')+'</span></span>'+
+      '<span class="r2"><span class="gr">'+esc(e.grupo||'')+(e.cliente?' · '+esc(e.cliente):'')+' · '+num(e.prendas)+' prendas</span><span>'+
+      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge pcp">PCP ✓</span></span></span>'+
+      '<button type="button" class="btn primary ppBtn" data-e="'+esc(e.estilo)+'">Poner línea y fecha</button></div>').join('')+'</div>';
+  box.querySelectorAll('.ppBtn').forEach(b=>b.addEventListener('click',()=>formProgramar(undefined,b.dataset.e)));
+}
 async function verLiberacion(id){
   $('libBarLista').style.display='none'; $('libBarDet').style.display='';
   $('libLista').innerHTML='<div class="vacio">Cargando…</div>';
@@ -1324,7 +1359,7 @@ function pintarChecklist(d){
 }
 
 let ESTILOS=null;
-async function formProgramar(edit){
+async function formProgramar(edit,preEst){
   if(!puede()){ toast(sinPermiso()); return; }
   abrir('<div class="vacio">Cargando…</div>',false,cargarLib);
   try{ if(!ESTILOS||edit===undefined) ESTILOS=(await api('estilos')).estilos||[]; }
@@ -1345,6 +1380,7 @@ async function formProgramar(edit){
   if(!edit){
     const info=()=>{ const e=ESTILOS.find(x=>x.estilo===$('pEst').value); $('pInfo').textContent=e?('Grupos: '+(e.grupos||[]).join(', ')+' · '+num(e.prendas)+' prendas en el programa'+(e.tiene_balance?'':' · aún sin balance de Ingeniería')):''; };
     $('pEst').addEventListener('change',info);
+    if(preEst){ $('pEst').value=preEst; info(); }
     $('pBus').addEventListener('input',()=>{ const q=$('pBus').value.trim().toUpperCase(); [...$('pEst').options].forEach(o=>o.hidden=!!q&&o.value.toUpperCase().indexOf(q)<0); });
   }
   $('pOk').addEventListener('click',async()=>{
@@ -2247,6 +2283,7 @@ const T={
   ['¿Cómo marco la entrega de mi área?','<ol><li>Toca la tarjeta del estilo.</li><li>Busca tu área en la lista.</li><li>Marca la casilla: queda con la fecha de hoy.</li><li>Si entregaste otro día, corrige la fecha al lado.</li></ol>Sale <b>A TIEMPO</b> si fue dentro del plazo o <b>+N DÍAS</b> si fue tarde.'],
   ['¿Cuál es el plazo de cada área?','Se cuenta desde el día de graduación (D): PCP D-14, Desarrollo D-7, Lavandería D-6, Corte D-4; Almacén, Avíos, Ingeniería y Mecánica D-3.'],
   ['¿Cómo programo un estilo?','Con <b>+ Programar estilo</b> (Ingeniería): eliges el estilo del programa de PCP, la línea y la fecha de graduación. Solo salen los estilos que PCP programó en la planta LIVES.'],
+  ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la entrega de PCP ya marcada. Ingeniería solo toca <b>Poner línea y fecha</b>.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
   ['¿Cómo subo el balance?','Con <b>Subir balance</b>: eliges el Excel «Balance de Operaciones» del sistema. Solo se guarda si cuadra con su cuadro resumen de máquinas.']]],
@@ -4050,7 +4087,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){

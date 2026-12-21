@@ -34,3 +34,9 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - Celular: «✓ Liberación de estilos» debajo de Continuar en el inicio del cambio (se esconde dentro de la ventana de la computadora).
 - La liberación tiene «Buscar estilo…» (solo estilo): busca entre lo programado 8 semanas antes y después.
 - Mismo interruptor que la tarjeta del menú: `CEST-LIB` = `#mLib,#sgLib,#cLib` (no se creó otro).
+
+## Estilos y entrega de PCP desde el programa (Ce04, 21/12/2026, pedido de Christian)
+- Acción de lectura `por_programar`: estilos de la planta LIVES del programa DESTINO publicado por PCP que no tienen programación activa (estilo, grupo, cliente, prendas, colores, inicio de corte, `costura_desde` = SAL1_INI, balance, `pcp_fecha`). En la liberación de la computadora salen abajo como «Del programa de PCP · por programar» con «Poner línea y fecha» (abre Programar con el estilo elegido; interruptor CEST-PRG `#btnProgramar,.ppBtn`). El programa no trae línea ni fecha de graduación.
+- Al programar, la entrega de PCP se marca sola con `cest_pcp_fecha_(estilo)` (primera alerta en que el estilo entró a LIVES en `programas_cambios`; si no hay, la primera publicación DESTINO), firmada `programa:<usuario que publicó>`. Se corrige o quita como antes.
+- Celular como el prototipo: en la lista de liberación solo la semana (número grande y fechas debajo) y los estilos; línea, buscador, Subir balance, Programar y «por programar» quedan en la computadora.
+
