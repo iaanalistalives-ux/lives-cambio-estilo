@@ -28,3 +28,9 @@ Libre durante las pruebas (`cest_parametros.REGISTRO_LIBRE` = SI). Christian y s
 
 ## Por confirmar (datos)
 Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por línea; usuarios de Sistemas de mecánicos y supervisores (la lista de Costura trae nombres completos, no usuarios); Calidad; si PCP marca su entrega o sale sola del programa; responsable de Desarrollo; qué hace Andon en producción.
+
+## Botón de liberación (21/12/2026, pedido de Christian; rama `boton-liberar` hasta su «sube»)
+- Computadora: «✓ Liberar» en la barra del seguimiento abre la Liberación en una ventana (`?vista=lib&emb=1`, con `sem` y `programa` del estilo elegido); al cerrar se repinta el seguimiento.
+- Celular: «✓ Liberación de estilos» debajo de Continuar en el inicio del cambio (se esconde dentro de la ventana de la computadora).
+- La liberación tiene «Buscar estilo…» (solo estilo): busca entre lo programado 8 semanas antes y después.
+- Mismo interruptor que la tarjeta del menú: `CEST-LIB` = `#mLib,#sgLib,#cLib` (no se creó otro).
