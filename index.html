@@ -969,6 +969,12 @@ html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
 #perF{margin-top:12px;} .perFg{display:grid;grid-template-columns:1fr 1.4fr 1fr auto;gap:10px;align-items:end;margin:8px 0;}
 .perFg .chk{flex-direction:row;align-items:center;gap:6px;padding-bottom:9px;}
 @media(max-width:1300px){ .sgKs{grid-template-columns:repeat(3,1fr);} .sgA{grid-template-columns:repeat(2,1fr);} .sgG{grid-template-columns:300px 1fr;} }
+#libBus{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--warm,#DCE5E2);border-radius:8px;padding:7px 12px;min-width:170px;color:inherit;background:#fff;}
+.cLibB{display:block;width:100%;margin-top:12px;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;}
+html.emb .cLibB{display:none;}
+@media(max-width:700px){#libBus{flex:1 1 140px;min-width:0;}}
+#fondo.on~#algLanz .am,#fondo.on~#algLanz .ax{display:none;}
+body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
 /* ===== tablero en vivo (computadora) ===== */
 .tabK{grid-template-columns:repeat(4,1fr);}
 .kRojo b{color:#9B2C1C !important;}
@@ -1087,6 +1093,7 @@ html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
     <div class="bar" id="libBarLista">
       <span class="sem"><button class="btn" type="button" id="libAnt" aria-label="Semana anterior">‹</button><span class="semTx"><b id="libSem"></b><span class="tag" id="libTag"></span></span><button class="btn" type="button" id="libSig" aria-label="Semana siguiente">›</button></span>
       <select id="libLinea"><option value="">Todas las líneas</option></select>
+      <input type="search" id="libBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo">
       <span class="spacer"></span>
       <button class="btn" type="button" id="btnSubirBalance2">Subir balance</button>
       <button class="btn primary" type="button" id="btnProgramar">+ Programar estilo</button>
@@ -1243,9 +1250,14 @@ async function cargarLib(){
   pintarSem(S.semLib,'libSem','libTag');
   $('libLista').innerHTML='<div class="vacio">Cargando…</div>';
   try{
-    const d=await api('semana',rango(S.semLib)); err('');
-    const fl=$('libLinea').value, L=(d.programas||[]).filter(p=>!fl||p.linea_cod===fl);
-    if(!L.length){ $('libLista').innerHTML='<div class="vacio">No hay estilos esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.</div>'; return; }
+    const bus=(($('libBus')||{}).value||'').trim().toUpperCase();
+    let rg=rango(S.semLib);
+    if(bus){ const a=new Date(S.semLib); a.setDate(a.getDate()-56); const b=new Date(S.semLib); b.setDate(b.getDate()+62); rg={desde:ymd(a),hasta:ymd(b)}; }
+    const d=await api('semana',rg); err('');
+    if(bus!==((($('libBus')||{}).value||'').trim().toUpperCase())) return;
+    const fl=$('libLinea').value, L=(d.programas||[]).filter(p=>(!fl||p.linea_cod===fl)&&(!bus||String(p.estilo||'').toUpperCase().includes(bus)))
+      .sort((x,y)=>bus?String(x.fecha_graduacion).localeCompare(String(y.fecha_graduacion)):0);
+    if(!L.length){ $('libLista').innerHTML='<div class="vacio">'+(bus?'No hay estilos programados que coincidan con «'+esc(bus)+'» (se buscó 8 semanas antes y después).':'No hay estilos esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.')+'</div>'; return; }
     $('libLista').innerHTML='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
         '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span></button>'; }).join('')+'</div>';
@@ -1255,6 +1267,7 @@ async function cargarLib(){
 $('libAnt').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()-7); cargarLib(); });
 $('libSig').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()+7); cargarLib(); });
 $('libLinea').addEventListener('change',cargarLib);
+let libBusT=null; $('libBus').addEventListener('input',()=>{ clearTimeout(libBusT); libBusT=setTimeout(cargarLib,350); });
 $('libVolver').addEventListener('click',()=>{ S.libSel=null; cargarLib(); });
 async function verLiberacion(id){
   $('libBarLista').style.display='none'; $('libBarDet').style.display='';
@@ -1406,7 +1419,9 @@ function pintarInicio(){
   else h+='<div class="caja"><div class="fila2"><span>Mecánicos de apoyo</span><span id="apTxt"></span></div><div class="apo">'+
       (ap.map(m=>'<button type="button" data-c="'+m.codigo+'" class="'+(S.apoyos.has(m.codigo)?'on':'')+'">'+esc(m.nombre)+'</button>').join('')||'<span class="chip">No hay mecánicos en el catálogo</span>')+'</div></div>'+
       '<button type="button" class="btnG" id="cSeguir">Continuar</button>';
+  h+='<button type="button" class="btn cLibB" id="cLib">✓ Liberación de estilos</button>';
   $('cInicio').innerHTML=h;
+  $('cLib').addEventListener('click',()=>ir('lib'));
   const apTxt=()=>{ const n=S.apoyos.size; if($('apTxt')) $('apTxt').textContent=n?n+(n===1?' elegido':' elegidos'):'Sin elegir'; }; apTxt();
   $('cInicio').querySelectorAll('.bigSel').forEach(b=>b.addEventListener('click',()=>{ S.linea=b.dataset.l; try{localStorage.setItem(LINEA_KEY,S.linea);}catch(e){} S.progSel=null; pintarInicio(); }));
   $('cInicio').querySelectorAll('.apo button[data-c]').forEach(b=>b.addEventListener('click',()=>{ const c=b.dataset.c; if(S.apoyos.has(c)) S.apoyos.delete(c); else S.apoyos.add(c); b.classList.toggle('on'); apTxt(); }));
@@ -1818,7 +1833,7 @@ async function sgPorIniciar(p){
 
 /* ---------- barra del seguimiento: Registrar, Subir balance y Personal (en ventana) ---------- */
 function barraSeg(){
-  return '<div class="bar sgBar"><button class="btn primary" type="button" id="sgReg">＋ Registrar</button>'+
+  return '<div class="bar sgBar"><button class="btn primary" type="button" id="sgReg">＋ Registrar</button><button class="btn primary" type="button" id="sgLib">✓ Liberar</button>'+
     '<button class="btn" type="button" id="sgSub">Subir balance</button><button class="btn" type="button" id="sgPer">👥 Personal</button>'+
     '<span class="spacer"></span><button class="btn" type="button" id="sgAnt" aria-label="Semana anterior">‹</button>'+
     '<span class="sgSemT"><b>Semana '+semNum(S.semSeg)+'</b> · '+semRango(S.semSeg)+'</span><button class="btn" type="button" id="sgSig" aria-label="Semana siguiente">›</button></div>';
@@ -1827,8 +1842,18 @@ function enlazarBarraSeg(){
   $('sgAnt').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()-7); S.segSel=null; pintarSeguimiento(); });
   $('sgSig').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()+7); S.segSel=null; pintarSeguimiento(); });
   $('sgReg').addEventListener('click',abrirRegistrarPC);
+  $('sgLib').addEventListener('click',abrirLiberarPC);
   $('sgSub').addEventListener('click',()=>abrirSubirBalance(()=>{ ESTILOS=null; pintarSeguimiento(); }));
   $('sgPer').addEventListener('click',abrirPersonal);
+}
+function abrirLiberarPC(){
+  const q=new URLSearchParams(); q.set('vista','lib'); q.set('emb','1');
+  const f=S.semSeg; q.set('sem',f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0'));
+  if(S.segSel) q.set('programa',S.segSel);
+  if(QS.get('usuario')) q.set('usuario',QS.get('usuario'));
+  abrir('<div class="cab"><div><div class="t">Liberación de estilos</div><div class="s">Cada área marca su entrega; con las 8 el estilo queda liberado</div></div><button class="btn x" type="button" onclick="cerrar()">✕ Cerrar</button></div>'+
+    '<iframe class="sgFr" title="Liberación de estilos" src="'+location.pathname+'?'+q.toString()+'"></iframe>',true,()=>pintarSeguimiento());
+  $('hoja').classList.add('full');
 }
 function abrirRegistrarPC(){
   const q=new URLSearchParams(); q.set('vista','cam'); q.set('registrar',''); q.set('emb','1');
@@ -2165,6 +2190,7 @@ function abrirQuien(){
     $('libLinea').innerHTML='<option value="">Todas las líneas</option>'+(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join('');
     if(!NOMBRE_PORTAL){ const b=$('btnQuien'); b.style.display=''; b.textContent=USUARIO?('👤 '+USUARIO+' · cambiar'):'Identificarme'; b.addEventListener('click',abrirQuien); }
     const v=(QS.get('vista')||'').toLowerCase();
+    if(v==='lib'){ if(QS.get('sem')){ const d=new Date(QS.get('sem')+'T12:00:00'); if(!isNaN(d)) S.semLib=lunes(d); } if(Number(QS.get('programa'))) S.libSel=Number(QS.get('programa')); }
     if(QS.get('linea')&&!v) ir('cam'); else ir(['lib','cam','his','bal'].indexOf(v)>=0?v:'menu');
   }catch(e){ err(e.message); ir('menu'); }
 })();
@@ -2221,11 +2247,13 @@ const T={
   ['¿Cómo marco la entrega de mi área?','<ol><li>Toca la tarjeta del estilo.</li><li>Busca tu área en la lista.</li><li>Marca la casilla: queda con la fecha de hoy.</li><li>Si entregaste otro día, corrige la fecha al lado.</li></ol>Sale <b>A TIEMPO</b> si fue dentro del plazo o <b>+N DÍAS</b> si fue tarde.'],
   ['¿Cuál es el plazo de cada área?','Se cuenta desde el día de graduación (D): PCP D-14, Desarrollo D-7, Lavandería D-6, Corte D-4; Almacén, Avíos, Ingeniería y Mecánica D-3.'],
   ['¿Cómo programo un estilo?','Con <b>+ Programar estilo</b> (Ingeniería): eliges el estilo del programa de PCP, la línea y la fecha de graduación. Solo salen los estilos que PCP programó en la planta LIVES.'],
-  ['No aparece mi estilo','Revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
+  ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
+  ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
   ['¿Cómo subo el balance?','Con <b>Subir balance</b>: eliges el Excel «Balance de Operaciones» del sistema. Solo se guarda si cuadra con su cuadro resumen de máquinas.']]],
  inicio:['Cambio de estilo · inicio',[
   ['¿Cómo empiezo un cambio?','<ol><li>Elige tu línea (el equipo la recuerda).</li><li>Si te ayudan otros mecánicos, tócalos en <b>Mecánicos de apoyo</b>.</li><li>Presiona <b>Continuar</b> y elige un estilo liberado.</li></ol>'],
   ['¿Para qué sirven los mecánicos de apoyo?','Con más mecánicos el tiempo objetivo baja: los minutos de las máquinas se reparten entre todos (más 15 min de 1.ª prenda).'],
+  ['¿Dónde libero un estilo?','Con <b>✓ Liberación de estilos</b>, debajo de Continuar: buscas el estilo o lo eliges de los programados y cada área marca su entrega.'],
   ['El supervisor o el mecánico titular no es el correcto','Lo cambia quien maneja el personal, desde la computadora en <b>👥 Personal</b>.']]],
  estilos:['Elegir el estilo',[
   ['No sale el estilo que voy a graduar','Solo salen los estilos <b>liberados</b> (8/8 entregas) de esta semana para tu línea y que tienen balance. Si falta, revisa Liberación de estilos.'],
@@ -2251,6 +2279,7 @@ const T={
   ['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. A la izquierda, los estilos programados; toca uno y a la derecha ves su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
   ['¿Qué significan los colores de los estilos?','Ámbar: por liberar · verde: liberado · naranja: en cambio (con punto que palpita) · azul: terminado.'],
   ['¿Cómo registro desde la computadora?','Con <b>＋ Registrar</b> se abre el mismo paso a paso del celular en una ventana. Al cerrarla, el seguimiento se pone al día.'],
+  ['¿Cómo libero un estilo desde aquí?','Con <b>✓ Liberar</b> se abre la Liberación de estilos en una ventana (si tienes un estilo elegido, abre directo el suyo). Cada área marca su entrega; con las 8 queda <b>LIBERADO</b>. Al cerrar, el seguimiento se pone al día.'],
   ['¿Cómo cambio al supervisor o al mecánico de una línea?','Con <b>👥 Personal</b>: eliges supervisor y mecánico titular y presionas Guardar en esa línea.'],
   ['¿Cómo veo otra semana?','Con las flechas ‹ › de la barra.']]],
  his:['Historial de cambios',[
@@ -2274,7 +2303,7 @@ const T={
 const $=id=>document.getElementById(id);
 function ctx(){
   const f=$('fondo'), t=(document.querySelector('#hoja .cab .t')||{}).textContent||'';
-  if(f&&f.classList.contains('on')){ if(/Personal/i.test(t)) return 'personal'; if(/balance/i.test(t)) return 'subir'; if(/Programar/i.test(t)) return 'programar'; }
+  if(f&&f.classList.contains('on')){ if(/Personal/i.test(t)) return 'personal'; if(/Liberación/i.test(t)) return 'lib'; if(/Registrar/i.test(t)) return 'inicio'; if(/balance/i.test(t)) return 'subir'; if(/Programar/i.test(t)) return 'programar'; }
   const s=(typeof S!=='undefined'?S:{});
   if(s.vista==='cam') return T[s.paso]?s.paso:'inicio';
   return T[s.vista]?s.vista:'menu';
@@ -4021,7 +4050,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis","CEST-BAL":"#mBal","CEST-PRG":"#btnProgramar","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance,#btnSubirBalance2,#sgSub","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
