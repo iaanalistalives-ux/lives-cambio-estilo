@@ -2195,7 +2195,7 @@ function tablaOpsBalance(O,T){
 /* ---------- leer el reporte de balance del sistema (RptBalance) ---------- */
 function abrirSubirBalance(alCerrar){
   if(!puede()){ toast(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.'); return; }
-  abrir(cab('Subir balance','El Excel de «Balance por estilo» con todos los estilos, o los reportes RptBalance del sistema')+
+  abrir(cab('Subir balance','El Excel «Tarifado balance» del sistema, tal como se descarga')+
     '<div class="drop" id="balDrop"><div class="big">Suelta aquí el Excel de los balances</div><div class="sm">o toca para elegirlo. Puedes soltar varios archivos juntos</div></div><div class="prev" id="balPrev"></div>',true,alCerrar);
   const dz=$('balDrop');
   dz.addEventListener('click',()=>{ $('balFile').value=''; $('balFile').click(); });
@@ -2212,16 +2212,19 @@ async function leerBalances(files){
   const out=$('balPrev'); if(!out||!files.length) return;
   if(!window.XLSX){ out.innerHTML='<div class="msg">No se pudo cargar el lector de Excel. Revisa la conexión.</div>'; return; }
   out.innerHTML='<div class="vacio">Leyendo…</div>';
-  const L=[]; let masivo=files.length>1;
+  await new Promise(ok=>setTimeout(ok,60));   // deja pintar «Leyendo…»: el Tarifado completo tarda unos segundos
+  const L=[], falta=new Set(); let masivo=files.length>1, avisar=false;
   for(const f of files){
-    try{ const d=await leerBytes(f), wb=XLSX.read(d,{type:'array'});
-      if(wb.Sheets.Detalle&&wb.Sheets.Resumen){ masivo=true; L.push(...analizarMasivo(wb,f.name)); }
+    try{ const d=await leerBytes(f), wb=XLSX.read(d,{type:'array',dense:true}), tar=hojaTarifado(wb);
+      if(tar){ masivo=avisar=true; const t=await analizarTarifado(tar,f.name); L.push(...t.balances); t.faltan.forEach(e=>falta.add(e)); }
+      else if(wb.Sheets.Detalle&&wb.Sheets.Resumen){ masivo=true; L.push(...analizarMasivo(wb,f.name)); }
       else L.push(analizarBalance(XLSX.read(d,{type:'array',cellDates:true}),f.name)); }
     catch(e){ L.push({estilo:'',archivo:f.name,error:e.message}); }
   }
   if(!$('balPrev')) return;
   if(!masivo){ if(L[0].error) out.innerHTML='<div class="msg">'+esc(L[0].error)+'</div>'; else mostrarBalance(L[0]); return; }
-  try{ await mostrarMasivo(L); }catch(e){ out.innerHTML='<div class="msg">'+esc(e.message)+'</div>'; }
+  L.forEach(b=>falta.delete(b.estilo));
+  try{ await mostrarMasivo(L,avisar?[...falta].sort():[]); }catch(e){ out.innerHTML='<div class="msg">'+esc(e.message)+'</div>'; }
 }
 function analizarMasivo(wb,nombre){
   const txt=v=>v==null?'':String(v).trim(), nv=v=>v==null||v===''||isNaN(v)?null:Number(v);
@@ -2242,12 +2245,47 @@ function analizarMasivo(wb,nombre){
     else if(!Object.keys(r.resumen).length) r.error='No trae su cuadro de máquinas para comprobarlo.';
     return r; });
 }
+/* ---------- el Excel «Tarifado balance» del sistema (22/12/2026): una fila por operación, todos los estilos y todas sus revisiones ----------
+   Se queda con la revisión más reciente de cada estilo y solo con los estilos del programa de PCP y los que ya tienen balance guardado.
+   Cantidad de máquinas = «hasta» (acumulado por código) menos el de la operación anterior; se comprueba contra Fam_Maq_Real. */
+const TAR_COLS=['Status','Tela','Estilo','Version','Fecha_Revision','Cod_Tarifado','sec','id','Desc_Bloque','Des_Variante','Tie_Estandar_Ope','cod_fammaq_costura','Tipo_Operacion','Nro_Maquinista','Minutos_Diarios','hasta','Fam_Maq_Real'];
+function hojaTarifado(wb){
+  for(const n of wb.SheetNames){ const h=(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,range:{s:{r:0,c:0},e:{r:0,c:120}}})[0]||[]).map(c=>c==null?'':String(c).trim());
+    if(h.includes('Cod_Tarifado')&&h.includes('Tie_Estandar_Ope')){ const no=TAR_COLS.filter(c=>!h.includes(c)); if(no.length) throw new Error('Al «Tarifado balance» le faltan columnas: '+no.join(', ')+'.');
+      const C={}; h.forEach((c,i)=>{ if(c&&!(c in C)) C[c]=i; }); return {ws:wb.Sheets[n],C}; } }
+  return null;
+}
+async function analizarTarifado(t,nombre){
+  const C=t.C, txt=v=>v==null?'':String(v).trim(), nv=v=>v==null||v===''||isNaN(v)?null:Number(v);
+  const fec=v=>typeof v==='number'?new Date(Math.round((v-25569)*86400)*1000).toISOString().slice(0,16)+':00-05:00':null;
+  const [pr,gu]=await Promise.all([api('estilos'),api('balances')]);
+  const prog=new Set((pr.estilos||[]).map(e=>txt(e.estilo))), quiero=new Set([...prog,...(gu.balances||[]).map(b=>txt(b.estilo))]);
+  const R=XLSX.utils.sheet_to_json(t.ws,{header:1,raw:true,defval:null,blankrows:false}), U={};
+  for(let i=1;i<R.length;i++){ const r=R[i], e=txt(r[C.Cod_Tarifado])||txt(r[C.Estilo]); if(!quiero.has(e)) continue;
+    const f=Number(r[C.Fecha_Revision])||0, k=f+'|'+r[C.sec], u=U[e];
+    if(!u||f>u.f||(f===u.f&&Number(r[C.sec])>u.sec)) U[e]={f,k,sec:Number(r[C.sec]),filas:[r]}; else if(u.k===k) u.filas.push(r); }
+  const balances=Object.keys(U).map(e=>{
+    const F=U[e].filas.sort((a,b)=>a[C.id]-b[C.id]), r0=F[0], ac={}, res={}, enc={}; let error='';
+    const ops=F.map((r,i)=>{ const m=txt(r[C.cod_fammaq_costura]).toUpperCase(), h=Number(r[C.hasta])||0, q=h-(ac[m]||0), cost=txt(r[C.Tipo_Operacion]).toUpperCase()==='COSTURA', t=nv(r[C.Tie_Estandar_Ope]);
+      if(q<0) error='Las máquinas de '+m+' no van en orden en el archivo.'; ac[m]=h; res[m]=Number(r[C.Fam_Maq_Real])||0;
+      return {n_orden:i+1,seccion:txt(r[C.Desc_Bloque]).toUpperCase(),operacion:txt(r[C.Des_Variante]).replace(/\s+/g,' '),tipo:m,t_std:cost?t:null,t_man:cost?null:t,cantidad:q}; });
+    const de=(tipo,col)=>{ const r=C[col]==null?null:F.find(x=>txt(x[C.Tipo_Operacion]).toUpperCase()===tipo&&nv(x[C[col]])!=null); return r?nv(r[C[col]]):null; };
+    const pone=(k,v)=>{ if(v!=null&&v!=='') enc[k]=v; };
+    pone('tela',txt(r0[C.Tela])); pone('turno',nv(r0[C.Minutos_Diarios])==null?null:nv(r0[C.Minutos_Diarios])/60); pone('maquinistas',nv(r0[C.Nro_Maquinista]));
+    pone('manuales',de('MANUAL','Op4_Maq')); pone('inspectores',de('INSPECTOR','Op4_Maq'));
+    const p=de('MANUAL','Op5_CantidadPrendas')??de('INSPECTOR','Op5_CantidadPrendas'); pone('prendas_100',p==null?null:Math.floor(p));
+    const b={estilo:e,version:txt(r0[C.Version]),status:txt(r0[C.Status]),fecha_balance:fec(r0[C.Fecha_Revision]),archivo:nombre,encabezado:enc,resumen:res,ops}; if(error) b.error=error; return b; });
+  if(!balances.length) throw new Error('El archivo no trae ningún estilo del programa de PCP.');
+  return {balances,faltan:[...prog].filter(e=>!U[e])};
+}
+/* máquinas que se gradúan y todavía no tienen grupo: sin eso no sale el objetivo */
+const sinGrupo=b=>[...new Set((b.ops||[]).filter(o=>o.cantidad>0).map(o=>o.tipo))].filter(k=>{ const t=(S.ini.tipos||[]).find(x=>x.codigo===k); return !t||(t.graduable&&!t.categoria_cod); }).sort();
 const difResumen=b=>[...new Set(Object.keys(b.resumen).concat(b.ops.map(o=>o.tipo)))].filter(k=>ops_suma(b.ops,k)!==(b.resumen[k]||0));
 function opsDistintas(A,G){ /* A del archivo, G guardadas: cuántas operaciones no son iguales */
   const k=(o,t,c)=>[o.seccion||'',o.operacion,t,o.t_std==null?'':Number(o.t_std),o.t_man==null?'':Number(o.t_man),Number(c)].join('|');
   const a=A.map(o=>k(o,o.tipo,o.cantidad)), g=G.map(o=>k(o,o.tipo_maquina_cod,o.cantidad_maquinas)); let n=0;
   for(let i=0;i<Math.max(a.length,g.length);i++) if(a[i]!==g[i]) n++; return n; }
-async function mostrarMasivo(L){
+async function mostrarMasivo(L,faltan){
   const V={}; ((await api('balances')).balances||[]).forEach(b=>V[b.estilo]=b);
   const min=s=>s?Math.floor(new Date(s).getTime()/6e4):null, ult={};
   L.forEach(b=>{ if(!b.error&&(!ult[b.estilo]||min(b.fecha_balance)>min(ult[b.estilo].fecha_balance))) ult[b.estilo]=b; });
@@ -2269,8 +2307,9 @@ async function mostrarMasivo(L){
   L.sort((a,b)=>ORD.indexOf(a.sit)-ORD.indexOf(b.sit)||String(a.estilo).localeCompare(b.estilo));
   const cta=s=>L.filter(b=>b.sit===s).length, chip=(s,t,u)=>cta(s)?'<span class="st '+CL[s]+'">'+cta(s)+' '+(cta(s)===1&&u||t)+'</span>':'';
   $('balPrev').innerHTML='<div class="fijo"><span class="id">'+L.length+(L.length===1?' balance leído':' balances leídos')+'</span>'+chip('nuevo','nuevos','nuevo')+chip('cambio','con cambio')+chip('igual','iguales','igual')+chip('viejo','más antiguos','más antiguo')+chip('repetido','repetidos','repetido')+chip('error','con error')+'</div>'+
-    '<div class="tscroll" style="max-height:46vh;overflow-y:auto"><table><thead><tr><th></th><th>Estilo</th><th>Versión</th><th>Fecha del balance</th><th style="text-align:right">Operaciones</th><th>Situación</th></tr></thead><tbody>'+
-    L.map((b,i)=>'<tr><td>'+(['nuevo','cambio','viejo'].includes(b.sit)?'<input type="checkbox" class="ck mvCk" data-i="'+i+'" aria-label="Guardar '+esc(b.estilo)+'"'+(b.sit==='viejo'?'':' checked')+'>':'')+'</td><td><b>'+esc(b.estilo||b.archivo)+'</b></td><td>'+esc(b.version||'')+'</td><td>'+(b.fecha_balance?dmy(b.fecha_balance):'')+'</td><td style="text-align:right">'+(b.ops?b.ops.length:'')+'</td><td class="mvSit" data-i="'+i+'"><span class="st '+CL[b.sit]+'" style="white-space:normal">'+esc(b.error||b.dice)+'</span></td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="tscroll" style="max-height:46vh;overflow-y:auto"><table><thead><tr><th></th><th>Estilo</th><th>Versión</th><th>Fecha del balance</th><th style="text-align:right">Operaciones</th><th>Situación</th><th>Máquinas sin grupo</th></tr></thead><tbody>'+
+    L.map((b,i)=>'<tr><td>'+(['nuevo','cambio','viejo'].includes(b.sit)?'<input type="checkbox" class="ck mvCk" data-i="'+i+'" aria-label="Guardar '+esc(b.estilo)+'"'+(b.sit==='viejo'?'':' checked')+'>':'')+'</td><td><b>'+esc(b.estilo||b.archivo)+'</b></td><td>'+esc(b.version||'')+'</td><td>'+(b.fecha_balance?dmy(b.fecha_balance):'')+'</td><td style="text-align:right">'+(b.ops?b.ops.length:'')+'</td><td class="mvSit" data-i="'+i+'"><span class="st '+CL[b.sit]+'" style="white-space:normal">'+esc(b.error||b.dice)+'</span></td><td>'+(b.error?'':sinGrupo(b).map(k=>'<span class="st tarde">'+esc(k)+'</span>').join(' '))+'</td></tr>').join('')+'</tbody></table></div>'+
+    ((faltan||[]).length?'<div class="msg">'+(faltan.length===1?'1 estilo del programa de PCP no viene':faltan.length+' estilos del programa de PCP no vienen')+' en el archivo: '+faltan.map(esc).join(', ')+'.</div>':'')+
     '<div class="acciones"><button class="btn primary grande" type="button" id="mvOk"></button><button class="btn" type="button" id="mvNo" onclick="cerrar()">Cancelar</button></div><div class="msg" id="mvMsg"></div>';
   const marc=()=>[...document.querySelectorAll('.mvCk:checked')], ver=()=>{ const n=marc().length; $('mvOk').disabled=!n; $('mvOk').textContent=n?'Guardar '+n+(n===1?' balance':' balances'):'No hay nada por guardar'; sinGuardar=()=>marc().length>0; };
   document.querySelectorAll('.mvCk').forEach(c=>c.addEventListener('change',ver)); ver();
@@ -2441,7 +2480,7 @@ const T={
   ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la entrega de PCP ya marcada. Ingeniería solo toca <b>Poner línea y fecha</b>.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
-  ['¿Cómo subo el balance?','En la computadora, en <b>Balance y tiempos</b> → <b>Subir balance</b>: eliges el Excel de «Balance por estilo» o el «Balance de Operaciones» del sistema.']]],
+  ['¿Cómo subo el balance?','En la computadora, en <b>Balance y tiempos</b> → <b>Subir balance</b>: eliges el Excel «Tarifado balance» del sistema, tal como se descarga.']]],
  inicio:['Cambio de estilo · inicio',[
   ['¿Cómo empiezo un cambio?','<ol><li>Elige tu línea (el equipo la recuerda).</li><li>Si te ayudan otros mecánicos, tócalos en <b>Mecánicos de apoyo</b>.</li><li>Presiona <b>Continuar</b> y elige un estilo liberado.</li></ol>'],
   ['¿Para qué sirven los mecánicos de apoyo?','Con más mecánicos el tiempo objetivo baja: los minutos de las máquinas se reparten entre todos (más 15 min de 1.ª prenda).'],
@@ -2482,7 +2521,7 @@ const T={
   ['¿Qué es el Pareto de incidencias?','Las paradas ordenadas por minutos perdidos. Las rojas suman el 80 % del tiempo: son las que conviene atacar primero.'],
   ['¿Cómo descargo el Excel?','Con <b>Descargar Excel</b> (solo en computadora). Sale con los filtros puestos.']]],
  bal:['Balance y tiempos',[
-  ['¿Cómo subo un balance?','<ol><li><b>Subir balance</b>.</li><li>Elige el Excel que descargaste de <b>Balance por estilo</b> (trae todos los estilos juntos) o los reportes RptBalance del sistema.</li><li>Revisa cuáles son nuevos, cuáles cambiaron y cuáles están iguales, y guarda. Lo que no cuadra con su cuadro de máquinas no se guarda.</li></ol>'],
+  ['¿Cómo subo un balance?','<ol><li><b>Subir balance</b>.</li><li>Elige el Excel <b>Tarifado balance</b> del sistema, tal como se descarga. Demora unos segundos en leerse.</li><li>Revisa cuáles son nuevos, cuáles cambiaron y cuáles están iguales, y guarda. Lo que no cuadra con su cuadro de máquinas no se guarda.</li></ol>'],
   ['¿Qué son los minutos por grupo?','Minutos que toma graduar una máquina según su grupo: Recta 14, Remalle 17, Recubierto 20. Ingeniería los puede cambiar aquí.'],
   ['Una máquina sale «sin grupo»','Ese código de máquina no tiene grupo de minutos y el objetivo no se puede calcular. Asígnale su grupo en la lista de códigos.']]],
  personal:['Personal de las líneas',[
@@ -2490,7 +2529,7 @@ const T={
   ['¿Cómo agrego a una persona?','Abajo: nombre corto (como se verá en los botones), nombre completo y cargo, y <b>Agregar</b>.'],
   ['¿Cómo doy de baja a alguien?','<b>Editar</b>, quita la marca «Activo» y guarda. No se borra: queda inactiva. Si está asignada a una línea, primero cámbiala de su línea.']]],
  subir:['Subir balance',[
-  ['¿Qué archivo subo?','El Excel que descargas de <b>Balance por estilo</b>, con uno o muchos estilos. También sirven los reportes RptBalance del sistema, uno o varios juntos.'],
+  ['¿Qué archivo subo?','El Excel <b>Tarifado balance</b> del sistema. Toma lo más reciente de cada estilo del programa de PCP y te dice cuáles no vienen. También sirven el Excel de Balance por estilo y los reportes RptBalance.'],
   ['¿Qué significa la situación?','<b>Nuevo:</b> el estilo no tenía balance. <b>Cambió:</b> dice qué cambió frente al guardado. <b>Igual:</b> no hace falta guardarlo. <b>Más antiguo:</b> no se marca solo, para no pisar uno más reciente.'],
   ['Dice que no cuadra','Las máquinas por código no suman lo mismo que el cuadro resumen T. MAQ / OPE / #Maq real del reporte. Revisa el archivo con Ingeniería.']]],
  programar:['Programar estilo',[

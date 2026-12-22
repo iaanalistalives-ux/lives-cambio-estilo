@@ -48,3 +48,8 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - Seguimiento en tarjetas (21/12/2026, pedido de Christian): en computadora los estilos de la semana van en tarjetas (`#sgCards`), con filtros Todos / No liberados / Liberados / En cambio / Terminados (también tocando los totales de arriba) y «Buscar estilo…» (si no está en la semana, busca 8 semanas antes y después). Al tocar una tarjeta se abre una ventana con el seguimiento del estilo (`abrirEstiloSeg`), que se pone al día sola cada 15 s. Nada se vuelve a dibujar si no cambió. Se quitó de la franja la línea punteada que corría y la aguja.
 - Un solo «Subir balance» (21/12/2026, pedido de Christian): queda solo en Balance y tiempos (`#btnSubirBalance`); se quitó de la barra del seguimiento y de la Liberación. Interruptor CEST-SUB `#btnSubirBalance`.
 
+
+## Excel «Tarifado balance» del sistema (22/12/2026, pedido de Christian; rama `tarifado-balance` hasta su «sube»)
+- «Subir balance» lee `Tarifado_balance_*.xlsx` tal como se descarga (`hojaTarifado`, `analizarTarifado`): una fila por operación, todos los estilos y todas sus revisiones. Toma la `Fecha_Revision` más reciente de cada estilo (`Cod_Tarifado`) y solo los estilos del programa de PCP y los que ya tienen balance. Los otros formatos (Balance por estilo y RptBalance) siguen sirviendo.
+- Cantidad de máquinas = `hasta` menos el anterior del mismo `cod_fammaq_costura` (en mayúsculas); se comprueba contra `Fam_Maq_Real`. El tiempo va a T STD si `Tipo_Operacion` es COSTURA; si no, a T MAN.
+- Dice qué estilos del programa no vienen y, por estilo, qué máquinas no tienen grupo (sin eso no sale el objetivo). La base no cambió.
