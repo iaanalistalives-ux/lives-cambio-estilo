@@ -50,6 +50,6 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 
 
 ## Excel «Tarifado balance» del sistema (22/12/2026, pedido de Christian; rama `tarifado-balance` hasta su «sube»)
-- «Subir balance» lee `Tarifado_balance_*.xlsx` tal como se descarga (`hojaTarifado`, `analizarTarifado`): una fila por operación, todos los estilos y todas sus revisiones. Toma la `Fecha_Revision` más reciente de cada estilo (`Cod_Tarifado`) y solo los estilos del programa de PCP y los que ya tienen balance. Los otros formatos (Balance por estilo y RptBalance) siguen sirviendo.
+- «Subir balance» lee `Tarifado_balance_*.xlsx` tal como se descarga (`hojaTarifado`, `analizarTarifado`): una fila por operación, todos los estilos y todas sus revisiones. De cada estilo (`Cod_Tarifado`) elige en este orden: el balance principal (el que trae `Estilo`; las variantes vienen sin estilo, versión ni tela), «Revisado» antes que «Provisional» (los provisionales vienen desde el 23/12/2026; la lista muestra el Estado) y la `Fecha_Revision` más reciente. Toma solo los estilos del programa de PCP y los que ya tienen balance. Los otros formatos (Balance por estilo y RptBalance) siguen sirviendo.
 - Cantidad de máquinas = `hasta` menos el anterior del mismo `cod_fammaq_costura` (en mayúsculas); se comprueba contra `Fam_Maq_Real`. El tiempo va a T STD si `Tipo_Operacion` es COSTURA; si no, a T MAN.
 - Dice qué estilos del programa no vienen y, por estilo, qué máquinas no tienen grupo (sin eso no sale el objetivo). La base no cambió.
