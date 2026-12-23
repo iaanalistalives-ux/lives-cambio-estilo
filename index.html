@@ -633,6 +633,7 @@ select,input[type=date],input[type=number],input[type=text],input[type=search]{f
 .vacio{color:var(--stone);text-align:center;padding:26px 12px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);}
 .chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:20px;background:var(--warm-light);color:var(--stone);}
 .st{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block;}
+.pOpsT .tscroll{max-height:30vh;overflow:auto;} .pOpsT{margin:8px 0 12px;}
 .st.ok{background:#E7F4EF;color:var(--sage-dark);} .st.tarde{background:#FEF3E2;color:var(--taupe);}
 .st.mal{background:#FCEBEB;color:var(--rose);} .st.neu{background:var(--warm-light);color:var(--stone);}
 .st.az{background:#E6EEF5;color:#2F6FB5;} .st.nar{background:#FEF3E2;color:#E07B00;}
@@ -1150,6 +1151,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
       <input type="date" id="hDesde" title="Desde"><input type="date" id="hHasta" title="Hasta">
       <select id="hLinea"><option value="">Todas las líneas</option></select>
       <select id="hEstilo"><option value="">Todos los estilos</option></select>
+      <select id="hVar"><option value="">Todas las variantes</option></select>
       <select id="hMec"><option value="">Todos los mecánicos</option></select>
       <button class="btn" type="button" id="hLimpiar">Limpiar</button>
       <span class="spacer"></span>
@@ -1161,7 +1163,6 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
   <!-- ================= BALANCE Y TIEMPOS ================= -->
   <section class="vista" id="vBal">
     <div class="bar">
-      <button class="btn primary" type="button" id="btnSubirBalance">Subir balance</button>
       <span class="spacer"></span>
     </div>
     <div class="grid">
@@ -1270,6 +1271,9 @@ function semTag(l){ const h=lunes(new Date()), d=Math.round((l-h)/(7*864e5)); re
 function pintarSem(l,idNum,idTag){ $(idNum).innerHTML='Semana '+semNum(l)+'<span class="rg"><i> · </i>'+esc(semRango(l))+'</span>'; const t=semTag(l); $(idTag).textContent=t[0]; $(idTag).className='tag '+t[1]; }
 const sinPermiso=()=>supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.';
 
+/* sin balance: o no está en el Tarifado, o el estilo tiene varias variantes y nadie eligió cuál */
+const faltaVar=p=>!p.balance_id&&Number(p.n_variantes)>1;
+const sinBalTxt=p=>faltaVar(p)?'Falta elegir variante':'Sin balance';
 /* =====================================================================
    LIBERACIÓN
    ===================================================================== */
@@ -1290,7 +1294,7 @@ async function cargarLib(){
     else {
     H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
-        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span></button>'; }).join('')+'</div>';
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span></button>'; }).join('')+'</div>';
     }
     $('libLista').innerHTML=H+'<div id="ppSec"></div>';
     pintarPorProgramar(bus);
@@ -1330,7 +1334,7 @@ function pintarChecklist(d){
   const ev=ent+venc, pct=ev?Math.round(aT/ev*100):null;
   const sem=pct==null?['Sin registros','']:pct>=P('LIB_VERDE')?['CUMPLE','ok']:pct>=P('LIB_AMBAR')?['REGULAR','tarde']:['NO CUMPLE','mal'];
   const dem=A.filter(a=>a.estado==='TARDE'||a.estado==='VENCIDO').map(a=>esc(a.nombre)+' +'+a.dias+' d');
-  $('libChip').textContent='Estilo '+p.estilo+' · '+(p.grupo||'')+' · '+nombreLinea(p.linea_cod)+' · Grad. '+diaCorto(p.fecha_graduacion);
+  $('libChip').textContent='Estilo '+p.estilo+(p.variante&&p.variante!=='1'?' · Variante '+p.variante:'')+' · '+(p.grupo||'')+' · '+nombreLinea(p.linea_cod)+' · Grad. '+diaCorto(p.fecha_graduacion);
   const colPct=todas?(sem[1]==='ok'?'background:#0F7B6C;color:#fff':sem[1]==='tarde'?'background:#FBE7C2;color:#7A4B00':'background:#F8DEDA;color:#9B2C1C'):'';
   const colSem=!todas?'#9B2C1C':sem[1]==='ok'?'#0F7B6C':sem[1]==='tarde'?'#9A4510':'#9B2C1C';
   let h='<div class="caja libHead"><div class="libPct" style="'+colPct+'">'+(todas?pct+'%':ent+'/'+A.length)+'</div><div><div class="cap">'+(todas?'Cumplimiento':'Entregados')+'</div>'+
@@ -1351,7 +1355,7 @@ function pintarChecklist(d){
   h+='</div>';
   h+=todas?'<div class="pieLib ok">ESTILO LIBERADO ✓ · LISTO PARA EL CAMBIO</div>':'<div class="pieLib">BLOQUEADO · FALTA'+(A.length-ent>1?'N ':' ')+(A.length-ent)+'</div>';
   if(!puede()) h+='<div class="msg">'+sinPermiso()+'</div>';
-  else h+='<div class="acciones"><button class="btn" type="button" id="bEditProg">Cambiar línea o fecha</button><button class="btn peligro" type="button" id="bAnuProg">Quitar de la programación</button></div><div class="msg" id="ckMsg"></div>';
+  else h+='<div class="acciones"><button class="btn" type="button" id="bEditProg">Cambiar línea, fecha o variante</button><button class="btn peligro" type="button" id="bAnuProg">Quitar de la programación</button></div><div class="msg" id="ckMsg"></div>';
   $('libLista').innerHTML=h;
   const pid=p.id;
   $('libLista').querySelectorAll('input.ent').forEach(c=>c.addEventListener('change',async()=>{
@@ -1375,38 +1379,54 @@ function pintarChecklist(d){
 let ESTILOS=null;
 async function formProgramar(edit,preEst){
   if(!puede()){ toast(sinPermiso()); return; }
-  abrir('<div class="vacio">Cargando…</div>',false,cargarLib);
-  try{ if(!ESTILOS||edit===undefined) ESTILOS=(await api('estilos')).estilos||[]; }
+  abrir('<div class="vacio">Cargando…</div>',true,cargarLib);
+  try{ if(!ESTILOS||!edit||!ESTILOS.some(e=>e.estilo===edit.estilo)) ESTILOS=(await api('estilos')).estilos||[]; }
   catch(e){ $('hoja').innerHTML=cab('Programar estilo')+'<div class="msg">'+esc(e.message)+'</div>'; return; }
   const lin=(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join('');
-  let h=cab(edit?'Cambiar línea o fecha · '+esc(edit.estilo):'Programar estilo',edit?'':'Estilos de la planta en el programa de PCP');
+  let h=cab(edit?'Cambiar línea, fecha o variante · '+esc(edit.estilo):'Programar estilo',edit?'':'Estilos de la planta en el programa de PCP');
   if(!edit){
     h+='<div class="campo"><label>Estilo</label><input type="search" id="pBus" inputmode="numeric" placeholder="Buscar estilo…" autocomplete="off" data-ls-fijo>'+
        '<select id="pEst" size="7" style="margin-top:6px;height:auto">'+ESTILOS.map(e=>'<option value="'+esc(e.estilo)+'">'+esc(e.estilo)+' · '+esc(e.grupo||'')+' · '+esc(e.cliente||'')+(e.tiene_balance?' · balance ✓':'')+'</option>').join('')+'</select>'+
        '<div class="ayuda" id="pInfo"></div></div>';
   }
+  h+='<div id="pVarBox"></div>';
   h+='<div class="campo"><label>Línea</label><select id="pLin"><option value="">Elige la línea…</option>'+lin+'</select></div>'+
      '<div class="campo"><label>Fecha de inicio de graduación</label><input type="date" id="pFec"><div class="ayuda">Los plazos de cada área se cuentan desde esta fecha.</div></div>'+
      '<div class="msg" id="pMsg"></div><div class="acciones"><button class="btn primary grande" type="button" id="pOk">Guardar</button><button class="btn" type="button" onclick="cerrar()">Cancelar</button></div>';
   $('hoja').innerHTML=h;
   if(edit){ $('pLin').value=edit.linea_cod; $('pFec').value=edit.fecha_graduacion; }
   sinGuardar=()=>!edit&&(!!($('pEst')&&$('pEst').value)||!!$('pFec').value);
+  const variantes=()=>{ const e=ESTILOS.find(x=>x.estilo===(edit?edit.estilo:$('pEst').value)); return (e&&e.variantes)||[]; };
+  /* estilo + variante: con esos dos la base ya da el último balance, provisional o revisado (Ingeniería, 23/12/2026) */
+  const verVariante=async()=>{ const v=variantes().find(x=>x.variante===($('pVar')||{}).value), box=$('pOps'); if(!box) return;
+    if(!v){ box.innerHTML=''; return; } box.innerHTML='<div class="vacio">Cargando…</div>';
+    try{ const d=await api('balance',{balance_id:v.balance_id}); if($('pOps')!==box||$('pVar').value!==v.variante) return;
+      const b=d.balance, T={}; (S.ini.tipos||[]).forEach(t=>T[t.codigo]=t); const O=(d.ops||[]).map(o=>({seccion:o.seccion,operacion:o.operacion,tipo:o.tipo_maquina_cod,t_std:o.t_std,t_man:o.t_man,cantidad:o.cantidad_maquinas}));
+      const std=O.reduce((a,o)=>a+Number(o.t_std||0),0), man=O.reduce((a,o)=>a+Number(o.t_man||0),0), enc=b.encabezado||{};
+      box.innerHTML='<div class="fijo" style="flex-wrap:wrap"><span class="st '+(/^provisional$/i.test(b.status||'')?'nar':'ok')+'">'+esc(b.status||'')+'</span>'+(b.version?'<span class="chip">Versión '+esc(b.version)+'</span>':'')+'<span class="chip">'+dmy(b.fecha_balance)+'</span><span class="chip">'+O.length+' operaciones</span><span class="chip">Costura '+num(std,2)+' min</span><span class="chip">Manual e inspección '+num(man,2)+' min</span>'+(enc.tela?'<span class="chip">'+esc(enc.tela)+'</span>':'')+'</div><div class="pOpsT">'+tablaOpsBalance(O,T)+'</div>';
+    }catch(e){ if($('pOps')===box) box.innerHTML='<div class="msg">'+esc(e.message)+'</div>'; } };
+  const pintaVar=act=>{ const e=edit?edit.estilo:$('pEst').value, V=variantes(), box=$('pVarBox'); if(!e){ box.innerHTML=''; return; }
+    if(!V.length){ box.innerHTML='<div class="campo"><label>Variante</label><div class="ayuda">Este estilo todavía no tiene balance cargado.</div></div>'; return; }
+    box.innerHTML='<div class="campo"><label>Variante</label><select id="pVar">'+(V.length>1?'<option value="">Elige la variante…</option>':'')+V.map(v=>'<option value="'+esc(v.variante)+'">Variante '+esc(v.variante)+(v.version?' · versión '+esc(v.version):'')+' · '+esc(v.status||'')+' '+dmy(v.fecha_balance)+' · '+num(v.operaciones)+' operaciones</option>').join('')+'</select></div><div id="pOps"></div>';
+    if(act&&V.some(v=>v.variante===act)) $('pVar').value=act; $('pVar').addEventListener('change',verVariante); verVariante(); };
+  if(edit) pintaVar(edit.variante);
   if(!edit){
-    const info=()=>{ const e=ESTILOS.find(x=>x.estilo===$('pEst').value); $('pInfo').textContent=e?('Grupos: '+(e.grupos||[]).join(', ')+' · '+num(e.prendas)+' prendas en el programa'+(e.tiene_balance?'':' · aún sin balance de Ingeniería')):''; };
+    const info=()=>{ pintaVar(); const e=ESTILOS.find(x=>x.estilo===$('pEst').value); $('pInfo').textContent=e?('Grupos: '+(e.grupos||[]).join(', ')+' · '+num(e.prendas)+' prendas en el programa'):''; };
     $('pEst').addEventListener('change',info);
     if(preEst){ $('pEst').value=preEst; info(); }
     $('pBus').addEventListener('input',()=>{ const q=$('pBus').value.trim().toUpperCase(); [...$('pEst').options].forEach(o=>o.hidden=!!q&&o.value.toUpperCase().indexOf(q)<0); });
   }
   $('pOk').addEventListener('click',async()=>{
-    const est=edit?edit.estilo:$('pEst').value, li=$('pLin').value, fe=$('pFec').value;
+    const va=$('pVar')?$('pVar').value:'', est=edit?edit.estilo:$('pEst').value, li=$('pLin').value, fe=$('pFec').value;
     if(!est){ $('pMsg').textContent='Elige el estilo.'; return; }
+    if($('pVar')&&!$('pVar').value){ $('pMsg').textContent='Elige la variante.'; return; }
     if(!li){ $('pMsg').textContent='Elige la línea.'; return; }
     if(!fe){ $('pMsg').textContent='Elige la fecha de inicio de graduación.'; return; }
     $('pOk').disabled=true;
     try{
       let d;
-      if(edit) d=await api('programa_editar',{programa_id:edit.id,linea_cod:li,fecha_graduacion:fe});
-      else { const e=ESTILOS.find(x=>x.estilo===est); d=await api('programar',{estilo:est,grupo:e?e.grupo:'',linea_cod:li,fecha_graduacion:fe}); }
+      if(edit) d=await api('programa_editar',{programa_id:edit.id,linea_cod:li,fecha_graduacion:fe,variante:va});
+      else { const e=ESTILOS.find(x=>x.estilo===est); d=await api('programar',{estilo:est,grupo:e?e.grupo:'',linea_cod:li,fecha_graduacion:fe,variante:va}); }
       S.semLib=lunes(new Date(fe+'T12:00:00'));
       if(d&&d.programa) S.libSel=d.programa.id;
       sinGuardar=()=>false; cerrar(true); toast('Guardado');
@@ -1495,13 +1515,13 @@ async function cargarEstilos(){
     if(S.progSel&&!Pr.some(p=>p.id===S.progSel)) S.progSel=null;
     $('eLista').innerHTML=Pr.length?Pr.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="scard'+(lib?' lib':'')+(S.progSel===p.id?' sel':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">Inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
-        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+
         '<span class="r3"><span>Prendas<b>'+(p.prendas!=null?num(p.prendas):'—')+'</b></span><span>T-STD<b>'+(p.t_std!=null?num(p.t_std,2)+' min':'—')+'</b></span></span></button>'; }).join('')
       :'<div class="vacio">No hay estilos programados para esta semana.</div>';
     $('eLista').querySelectorAll('.scard').forEach(b=>b.addEventListener('click',()=>{
       const p=Pr.find(x=>x.id===Number(b.dataset.id));
       if(p.entregadas<p.areas){ $('camMsg').textContent='Ese estilo no está liberado: faltan entregas de áreas.'; return; }
-      if(!p.balance_id){ $('camMsg').textContent='Ingeniería aún no subió el balance de este estilo.'; return; }
+      if(!p.balance_id){ $('camMsg').textContent=faltaVar(p)?'Este estilo tiene varias variantes: Ingeniería debe elegir cuál se va a coser (Liberación → Cambiar línea, fecha o variante).':'El balance de este estilo todavía no está cargado. Avisa a Ingeniería.'; return; }
       S.progSel=p.id; $('camMsg').textContent='';
       $('eLista').querySelectorAll('.scard').forEach(x=>x.classList.toggle('sel',x===b)); botonIniciar();
     }));
@@ -1840,7 +1860,7 @@ function tarjetaSeg(p,D,otraSem){
     '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
     '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+(otraSem?' · semana '+semNum(lunes(new Date(p.fecha_graduacion+'T12:00:00'))):'')+'</span>'+
     '<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
-    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · sin balance'))+'</span></button>';
+    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span></button>';
 }
 // Tarjetas de estilos con filtro y buscador; si el estilo no está en la semana, se busca 8 semanas antes y después
 async function pintarTarjetasSeg(){
@@ -1921,6 +1941,7 @@ function sgCambio(d){
   return h;
 }
 async function sgPorIniciar(p){
+  if(faltaVar(p)) return '<div class="caja sgEsp"><span class="big">📄</span><div><b>Falta elegir la variante</b><span>Este estilo tiene '+p.n_variantes+' variantes en el Tarifado. Ingeniería la elige en Liberar → Cambiar línea, fecha o variante.</span></div></div>';
   if(!p.balance_id) return '<div class="caja sgEsp"><span class="big">📄</span><div><b>Falta el balance de Ingeniería</b><span>Sin balance no se puede iniciar el cambio ni calcular el objetivo.</span></div></div>';
   let b=SG_BAL[p.balance_id];
   if(!b){ try{ b=SG_BAL[p.balance_id]=await api('balance',{balance_id:p.balance_id}); }catch(x){ b=null; } }
@@ -2054,14 +2075,15 @@ function llenarFiltrosHis(){
   const H=S.his, keep=(id,vals,txt)=>{ const s=$(id), v=s.value; s.innerHTML='<option value="">'+txt+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join(''); s.value=vals.some(x=>x[0]===v)?v:''; };
   keep('hLinea',[...new Set(H.map(c=>c.cambio.linea_cod))].sort().map(c=>[c,nombreLinea(c)]),'Todas las líneas');
   keep('hEstilo',[...new Set(H.map(c=>c.cambio.estilo))].sort().map(c=>[c,c]),'Todos los estilos');
+  keep('hVar',[...new Set(H.map(c=>c.cambio.variante).filter(Boolean))].sort().map(c=>[c,'Variante '+c]),'Todas las variantes');
   keep('hMec',[...new Set(H.flatMap(c=>(c.maquinas||[]).map(m=>m.mecanico).filter(Boolean)))].sort().map(c=>[c,c]),'Todos los mecánicos');
 }
-['hDesde','hHasta','hLinea','hEstilo','hMec'].forEach(id=>$(id).addEventListener('change',pintarHis));
-$('hLimpiar').addEventListener('click',()=>{ ['hDesde','hHasta','hLinea','hEstilo','hMec'].forEach(id=>$(id).value=''); pintarHis(); });
+['hDesde','hHasta','hLinea','hEstilo','hVar','hMec'].forEach(id=>$(id).addEventListener('change',pintarHis));
+$('hLimpiar').addEventListener('click',()=>{ ['hDesde','hHasta','hLinea','hEstilo','hVar','hMec'].forEach(id=>$(id).value=''); pintarHis(); });
 function filtrados(){
-  const de=$('hDesde').value, ha=$('hHasta').value, li=$('hLinea').value, es=$('hEstilo').value, me=$('hMec').value;
+  const de=$('hDesde').value, ha=$('hHasta').value, li=$('hLinea').value, es=$('hEstilo').value, va=$('hVar').value, me=$('hMec').value;
   return (S.his||[]).filter(r=>{ const c=r.cambio, f=String(c.fin||'').slice(0,10);
-    return (!de||f>=de)&&(!ha||f<=ha)&&(!li||c.linea_cod===li)&&(!es||c.estilo===es)&&(!me||(r.maquinas||[]).some(m=>m.mecanico===me)); });
+    return (!de||f>=de)&&(!ha||f<=ha)&&(!li||c.linea_cod===li)&&(!es||c.estilo===es)&&(!va||c.variante===va)&&(!me||(r.maquinas||[]).some(m=>m.mecanico===me)); });
 }
 function calcHis(H){
   const conAmbos=H.filter(r=>r.cambio.objetivo_min!=null&&r.cambio.real_min>0);
@@ -2080,6 +2102,16 @@ function calcHis(H){
   const ops=Object.keys(op).map(k=>({k,prom:op[k].min/op[k].n,rg:op[k].rg})).sort((a,b)=>b.prom-a.prom).slice(0,4);
   return {n:H.length,conAmbos:conAmbos.length,cump:sReal?sObj/sReal*100:null,aTiempo,demora,pareto,totP,mecs,ops,incs};
 }
+/* cómo le fue a cada línea con cada estilo y variante; cumplimiento ponderado: Σ objetivo ÷ Σ real de los cambios con objetivo */
+function porLineaEstilo(H){
+  const G={}; H.forEach(r=>{ const c=r.cambio, k=[c.linea_cod,c.estilo,c.variante||''].join('|'), o=G[k]||(G[k]={linea:nombreLinea(c.linea_cod),estilo:c.estilo,variante:c.variante||'',n:0,real:0,nr:0,so:0,sr:0,rg:0,par:0,ult:''});
+    o.n++; if(c.real_min!=null){ o.real+=Number(c.real_min); o.nr++; } if(c.objetivo_min!=null&&c.real_min>0){ o.so+=Number(c.objetivo_min); o.sr+=Number(c.real_min); }
+    (r.maquinas||[]).forEach(m=>o.rg+=Number(m.n_regraduaciones||0)); (r.paradas||[]).forEach(x=>o.par+=Number(x.min||0)); if(String(c.fin)>o.ult) o.ult=String(c.fin); });
+  return Object.values(G).map(o=>Object.assign(o,{prom:o.nr?o.real/o.nr:null,cump:o.sr?o.so/o.sr*100:null})).sort((a,b)=>a.linea.localeCompare(b.linea)||a.estilo.localeCompare(b.estilo)||a.variante.localeCompare(b.variante));
+}
+function tablaLineaEstilo(L){ const n='<th style="text-align:right">', t='<td style="text-align:right">';
+  return '<div class="tscroll" style="max-height:60vh;overflow:auto"><table><thead><tr><th>Línea</th><th>Estilo</th><th>Variante</th>'+n+'Cambios</th>'+n+'Tiempo real promedio</th>'+n+'Cumplimiento</th>'+n+'Regraduaciones</th>'+n+'Min en paradas</th><th>Último</th></tr></thead><tbody>'+
+    L.map(x=>'<tr><td><b>'+esc(x.linea)+'</b></td><td><b>'+esc(x.estilo)+'</b></td><td>'+esc(x.variante||'—')+'</td>'+t+x.n+'</td>'+t+minTxt(x.prom)+'</td>'+t+'<span class="st '+colorCump(x.cump)[1]+'">'+(x.cump!=null?num(x.cump,1)+'%':'—')+'</span></td>'+t+x.rg+'</td>'+t+num(x.par,0)+'</td><td>'+dmy(x.ult)+'</td></tr>').join('')+'</tbody></table></div>'; }
 function pintarHis(){
   limpiarGraficos();
   const H=filtrados().sort((a,b)=>String(b.cambio.fin).localeCompare(String(a.cambio.fin)));
@@ -2096,6 +2128,7 @@ function pintarHis(){
     (k.incs.length?'<div class="panel col12"><span class="tira riesgo"></span><div class="pt">Incidencias · veces y minutos por motivo</div><div class="tscroll"><table><thead><tr><th>Motivo</th><th>Responsable</th><th style="text-align:right">Veces</th><th style="text-align:right">Minutos</th></tr></thead><tbody>'+k.incs.map(x=>'<tr><td><b>'+esc(x.mot)+'</b></td><td>'+esc(x.resp)+'</td><td style="text-align:right">'+x.n+'</td><td style="text-align:right">'+num(x.min,0)+'</td></tr>').join('')+'</tbody></table></div></div>':'')+
     '<div class="panel col6"><span class="tira volumen"></span><div class="pt">Mecánicos</div>'+tablaMecs(k.mecs)+'</div>'+
     '<div class="panel col6"><span class="tira riesgo"></span><div class="pt">Máquinas que más cuesta graduar</div>'+tablaOps(k.ops)+'</div>'+
+    '<div class="panel col12"><span class="tira resultado"></span><div class="pt">Cómo le fue a cada línea con cada estilo · cumplimiento = Σ objetivo ÷ Σ tiempo real</div>'+tablaLineaEstilo(porLineaEstilo(H))+'</div>'+
     '<div class="panel col12"><span class="tira resultado"></span><div class="pt">Cambios guardados</div>'+tablaCambios(H)+'</div></div>';
   $('hCuerpo').innerHTML=h;
   const dmx=k.demora.length?k.demora[0].v:0;
@@ -2109,9 +2142,9 @@ function pintarHis(){
 function tablaMecs(L){ if(!L.length) return '<div class="vacio">Sin mecánicos registrados.</div>'; return '<div class="tscroll"><table><thead><tr><th>Mecánico</th><th style="text-align:right">Máquinas</th><th style="text-align:right">Min por máquina</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+esc(x.n)+'</b></td><td style="text-align:right">'+x.maq+'</td><td style="text-align:right">'+num(x.prom,1)+'</td></tr>').join('')+'</tbody></table></div>'; }
 function tablaOps(L){ if(!L.length) return '<div class="vacio">Sin datos.</div>'; return '<div class="tscroll"><table><thead><tr><th>Máquina (operación)</th><th style="text-align:right">Min promedio</th><th style="text-align:right">Regraduaciones</th></tr></thead><tbody>'+L.map(x=>'<tr><td>'+esc(x.k)+'</td><td style="text-align:right">'+num(x.prom,1)+'</td><td style="text-align:right">'+x.rg+'</td></tr>').join('')+'</tbody></table></div>'; }
 function tablaCambios(H){
-  const filtro=['hDesde','hHasta','hLinea','hEstilo','hMec'].some(id=>$(id).value), V=filtro?H:H.slice(0,500);
-  return '<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Grupo</th><th>Fecha</th><th>Línea</th><th>Inicio</th><th>Fin</th><th style="text-align:right">Tiempo real</th><th style="text-align:right">Objetivo</th><th style="text-align:right">Cumplimiento</th><th></th></tr></thead><tbody>'+
-    V.map(r=>{ const c=r.cambio, cc=colorCump(c.cumplimiento_pct); return '<tr><td><b>'+esc(c.estilo)+'</b></td><td>'+esc(c.grupo||'')+'</td><td>'+dmy(c.fin)+'</td><td>'+esc(nombreLinea(c.linea_cod))+'</td><td>'+hm(c.inicio)+'</td><td>'+hm(c.fin)+'</td><td style="text-align:right">'+minTxt(c.real_min)+'</td><td style="text-align:right">'+minTxt(c.objetivo_min)+'</td><td style="text-align:right"><span class="st '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—')+'</span></td><td><button class="btn det" type="button" data-id="'+c.id+'">Resumen</button></td></tr>'; }).join('')+
+  const filtro=['hDesde','hHasta','hLinea','hEstilo','hVar','hMec'].some(id=>$(id).value), V=filtro?H:H.slice(0,500);
+  return '<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Variante</th><th>Grupo</th><th>Fecha</th><th>Línea</th><th>Inicio</th><th>Fin</th><th style="text-align:right">Tiempo real</th><th style="text-align:right">Objetivo</th><th style="text-align:right">Cumplimiento</th><th></th></tr></thead><tbody>'+
+    V.map(r=>{ const c=r.cambio, cc=colorCump(c.cumplimiento_pct); return '<tr><td><b>'+esc(c.estilo)+'</b></td><td>'+esc(c.variante||'—')+'</td><td>'+esc(c.grupo||'')+'</td><td>'+dmy(c.fin)+'</td><td>'+esc(nombreLinea(c.linea_cod))+'</td><td>'+hm(c.inicio)+'</td><td>'+hm(c.fin)+'</td><td style="text-align:right">'+minTxt(c.real_min)+'</td><td style="text-align:right">'+minTxt(c.objetivo_min)+'</td><td style="text-align:right"><span class="st '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—')+'</span></td><td><button class="btn det" type="button" data-id="'+c.id+'">Resumen</button></td></tr>'; }).join('')+
     '</tbody></table></div>'+(!filtro&&H.length>500?'<div class="lsTope500">Se muestran los 500 registros más recientes de '+num(H.length)+'. Usa los filtros para ver los demás.</div>':'');
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#hCuerpo button.det'); if(!b) return;
@@ -2123,17 +2156,18 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 window.LS_XLS={clase:'btn',ancla:function(){ return $('xlsAncla'); },datos:function(){
   const H=filtrados(), k=calcHis(H), col=(campo,titulo,tipo)=>({campo,titulo,tipo});
   const per=[$('hDesde').value?dmy($('hDesde').value):'inicio',$('hHasta').value?dmy($('hHasta').value):'hoy'].join(' a ');
-  return {titulo:'Historial de cambios de estilo',sub:'Período: '+per+($('hLinea').value?' · '+nombreLinea($('hLinea').value):'')+($('hEstilo').value?' · Estilo '+$('hEstilo').value:'')+($('hMec').value?' · '+$('hMec').value:''),
+  return {titulo:'Historial de cambios de estilo',sub:'Período: '+per+($('hLinea').value?' · '+nombreLinea($('hLinea').value):'')+($('hEstilo').value?' · Estilo '+$('hEstilo').value:'')+($('hVar').value?' · Variante '+$('hVar').value:'')+($('hMec').value?' · '+$('hMec').value:''),
     resumen:[
       {titulo:'Resumen',nota:'Cumplimiento = Σ objetivo ÷ Σ tiempo real de los cambios con objetivo. A tiempo = cumplimiento de 100% o más.',
        columnas:[col('n','Cambios','entero'),col('cump','Cumplimiento','porcentaje'),col('at','Cambios a tiempo','entero'),col('par','Minutos en paradas','decimal')],
        filas:[{n:k.n,cump:k.cump!=null?k.cump/100:null,at:k.aTiempo,par:k.totP}]},
       {titulo:'¿Dónde se demora?',nota:'Minutos promedio por etapa en cada cambio.',columnas:[col('t','Etapa','texto'),col('v','Min promedio por cambio','decimal')],filas:k.demora},
       {titulo:'Pareto de incidencias',nota:'Vital = motivos que suman el 80% del tiempo perdido.',columnas:[col('n','Motivo','texto'),col('v','Minutos','decimal'),col('acu','% acumulado','porcentaje'),col('vt','Atacar primero','texto')],filas:k.pareto.map(x=>({n:x.n,v:x.v,acu:x.acu/100,vt:x.vital?'Sí':''}))},
-      {titulo:'Mecánicos',nota:'Minutos promedio por máquina = graduación + regraduación.',columnas:[col('n','Mecánico','texto'),col('maq','Máquinas','entero'),col('prom','Min por máquina','decimal')],filas:k.mecs}],
+      {titulo:'Mecánicos',nota:'Minutos promedio por máquina = graduación + regraduación.',columnas:[col('n','Mecánico','texto'),col('maq','Máquinas','entero'),col('prom','Min por máquina','decimal')],filas:k.mecs},
+      {titulo:'Cómo le fue a cada línea con cada estilo',nota:'Cumplimiento = Σ objetivo ÷ Σ tiempo real de los cambios con objetivo.',columnas:[col('linea','Línea','texto'),col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('n','Cambios','entero'),col('prom','Tiempo real promedio (min)','decimal'),col('cu','Cumplimiento','porcentaje'),col('rg','Regraduaciones','entero'),col('par','Minutos en paradas','decimal')],filas:porLineaEstilo(H).map(x=>Object.assign({},x,{cu:x.cump!=null?x.cump/100:null}))}],
     detalle:{nota:'Una fila por cambio de estilo terminado.',
-      columnas:[col('estilo','Estilo','texto'),col('grupo','Grupo','texto'),col('linea','Línea','texto'),col('fecha','Fecha','fecha'),col('ini','Inicio','texto'),col('fin','Fin','texto'),col('real','Tiempo real (min)','decimal'),col('obj','Objetivo (min)','decimal'),col('cump','Cumplimiento','porcentaje'),col('hmaq','Horas-máquina','decimal')].concat(Object.keys(ETAPA_TXT).map(e=>col('e_'+e,ETAPA_TXT[e]+' (min)','decimal'))),
-      filas:H.map(r=>{ const c=r.cambio, o={estilo:c.estilo,grupo:c.grupo,linea:nombreLinea(c.linea_cod),fecha:String(c.fin).slice(0,10),ini:hm(c.inicio),fin:hm(c.fin),real:c.real_min,obj:c.objetivo_min,cump:c.cumplimiento_pct!=null?c.cumplimiento_pct/100:null,hmaq:r.horas_maquina};
+      columnas:[col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('balv','Versión del balance','texto'),col('bals','Estado del balance','texto'),col('balf','Fecha del balance','fecha'),col('grupo','Grupo','texto'),col('linea','Línea','texto'),col('fecha','Fecha','fecha'),col('ini','Inicio','texto'),col('fin','Fin','texto'),col('real','Tiempo real (min)','decimal'),col('obj','Objetivo (min)','decimal'),col('cump','Cumplimiento','porcentaje'),col('hmaq','Horas-máquina','decimal')].concat(Object.keys(ETAPA_TXT).map(e=>col('e_'+e,ETAPA_TXT[e]+' (min)','decimal'))),
+      filas:H.map(r=>{ const c=r.cambio, o={estilo:c.estilo,variante:c.variante||'',balv:c.balance_version||'',bals:c.balance_status||'',balf:c.fecha_balance?String(c.fecha_balance).slice(0,10):null,grupo:c.grupo,linea:nombreLinea(c.linea_cod),fecha:String(c.fin).slice(0,10),ini:hm(c.inicio),fin:hm(c.fin),real:c.real_min,obj:c.objetivo_min,cump:c.cumplimiento_pct!=null?c.cumplimiento_pct/100:null,hmaq:r.horas_maquina};
         Object.keys(ETAPA_TXT).forEach(e=>o['e_'+e]=(r.etapas||{})[e]||0); return o; })}};
 }};
 
@@ -2145,9 +2179,9 @@ async function cargarBal(){
   try{
     S.ini=await api('inicio'); const d=await api('balances'); err('');
     const B=d.balances||[];
-    $('balLista').innerHTML=B.length?'<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Versión</th><th>Estado</th><th>Fecha del balance</th><th style="text-align:right">Máquinas</th><th>Subido</th><th></th></tr></thead><tbody>'+
-      B.map(b=>'<tr><td><b>'+esc(b.estilo)+'</b></td><td>'+esc(b.version||'')+'</td><td>'+esc(b.status||'')+'</td><td>'+dmy(b.fecha_balance)+'</td><td style="text-align:right">'+num(b.maquinas)+'</td><td>'+dmy(b.subido_en)+' · '+esc(b.subido_por||'')+'</td><td><button class="btn verBal" type="button" data-id="'+b.id+'">Ver</button></td></tr>').join('')+'</tbody></table></div>'
-      :'<div class="vacio">Aún no hay balances. Usa «Subir balance».</div>';
+    $('balLista').innerHTML=B.length?'<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Variante</th><th>Versión</th><th>Estado</th><th>Fecha del balance</th><th style="text-align:right">Máquinas</th><th>Subido</th><th></th></tr></thead><tbody>'+
+      B.map(b=>'<tr><td><b>'+esc(b.estilo)+'</b></td><td>'+esc(b.variante||'1')+'</td><td>'+esc(b.version||'')+'</td><td>'+esc(b.status||'')+'</td><td>'+dmy(b.fecha_balance)+'</td><td style="text-align:right">'+num(b.maquinas)+'</td><td>'+dmy(b.subido_en)+' · '+esc(b.subido_por||'')+'</td><td><button class="btn verBal" type="button" data-id="'+b.id+'">Ver</button></td></tr>').join('')+'</tbody></table></div>'
+      :'<div class="vacio">Aún no hay balances.</div>';
     $('balLista').querySelectorAll('.verBal').forEach(x=>x.addEventListener('click',()=>verBalance(Number(x.dataset.id))));
     pintarMinutos(); pintarTipos();
   }catch(e){ $('balLista').innerHTML=''; err(e.message); }
@@ -2177,7 +2211,7 @@ async function verBalance(id){
   abrir('<div class="vacio">Cargando…</div>',true);
   try{
     const d=await api('balance',{balance_id:id}), b=d.balance, O=d.ops||[], T={}; (S.ini.tipos||[]).forEach(t=>T[t.codigo]=t);
-    let h=cab('Balance · estilo '+esc(b.estilo),'Versión '+esc(b.version||'')+' · '+esc(b.status||'')+' · '+dmy(b.fecha_balance));
+    let h=cab('Balance · estilo '+esc(b.estilo),'Variante '+esc(b.variante||'1')+(b.version?' · Versión '+esc(b.version):'')+' · '+esc(b.status||'')+' · '+dmy(b.fecha_balance));
     h+=tablaOpsBalance(O.map(o=>({seccion:o.seccion,operacion:o.operacion,tipo:o.tipo_maquina_cod,t_std:o.t_std,t_man:o.t_man,cantidad:o.cantidad_maquinas})),T);
     if(puede()) h+='<div class="acciones"><button class="btn peligro" type="button" id="bAnuBal">Anular este balance</button></div><div class="msg" id="vbMsg"></div>';
     $('hoja').innerHTML=h;
@@ -2193,6 +2227,7 @@ function tablaOpsBalance(O,T){
 }
 
 /* ---------- leer el reporte de balance del sistema (RptBalance) ---------- */
+/* Sin botón en la pantalla (decisión de Christian, 23/12/2026): esta ventana la abre solo carga/cargar_balances.py, con «actualiza reportes» */
 function abrirSubirBalance(alCerrar){
   if(!puede()){ toast(supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.'); return; }
   abrir(cab('Subir balance','El Excel «Tarifado balance» del sistema, tal como se descarga')+
@@ -2203,7 +2238,6 @@ function abrirSubirBalance(alCerrar){
   dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
   dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); leerBalances([...e.dataTransfer.files]); });
 }
-$('btnSubirBalance').addEventListener('click',()=>abrirSubirBalance(cargarBal));
 $('balFile').addEventListener('change',()=>{ leerBalances([...$('balFile').files]); });
 /* ---------- subir muchos balances: el Excel de «Balance por estilo» (todos los estilos en un archivo) o varios RptBalance juntos ----------
    Lee la hoja Detalle (una fila por operación) y la hoja Resumen (cabecera y cuadro de máquinas, para comprobar). Las columnas se buscan por su nombre. */
@@ -2246,10 +2280,10 @@ function analizarMasivo(wb,nombre){
     return r; });
 }
 /* ---------- el Excel «Tarifado balance» del sistema (22/12/2026): una fila por operación, todos los estilos y todas sus revisiones ----------
-   De cada estilo se queda con el balance principal (el que trae Estilo; las variantes vienen sin estilo ni versión), Revisado antes que
-   Provisional (vienen desde el 23/12/2026) y, de esos, el más reciente. Solo toma los estilos del programa de PCP y los que ya tienen balance guardado.
+   De cada estilo y VARIANTE (Cod_Variante_Tarifado) se queda con la última revisión, sea Provisional o Revisado (regla de Ingeniería, 23/12/2026).
+   Solo toma los estilos del programa de PCP y los que ya tienen balance guardado.
    Cantidad de máquinas = «hasta» (acumulado por código) menos el de la operación anterior; se comprueba contra Fam_Maq_Real. */
-const TAR_COLS=['Status','Tela','Estilo','Version','Fecha_Revision','Cod_Tarifado','sec','id','Desc_Bloque','Des_Variante','Tie_Estandar_Ope','cod_fammaq_costura','Tipo_Operacion','Nro_Maquinista','Minutos_Diarios','hasta','Fam_Maq_Real'];
+const TAR_COLS=['Status','Tela','Estilo','Version','Fecha_Revision','Cod_Tarifado','Cod_Variante_Tarifado','sec','id','Desc_Bloque','Des_Variante','Tie_Estandar_Ope','cod_fammaq_costura','Tipo_Operacion','Nro_Maquinista','Minutos_Diarios','hasta','Fam_Maq_Real'];
 function hojaTarifado(wb){
   for(const n of wb.SheetNames){ const h=(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,range:{s:{r:0,c:0},e:{r:0,c:120}}})[0]||[]).map(c=>c==null?'':String(c).trim());
     if(h.includes('Cod_Tarifado')&&h.includes('Tie_Estandar_Ope')){ const no=TAR_COLS.filter(c=>!h.includes(c)); if(no.length) throw new Error('Al «Tarifado balance» le faltan columnas: '+no.join(', ')+'.');
@@ -2263,10 +2297,10 @@ async function analizarTarifado(t,nombre){
   const prog=new Set((pr.estilos||[]).map(e=>txt(e.estilo))), quiero=new Set([...prog,...(gu.balances||[]).map(b=>txt(b.estilo))]);
   const R=XLSX.utils.sheet_to_json(t.ws,{header:1,raw:true,defval:null,blankrows:false}), U={};
   for(let i=1;i<R.length;i++){ const r=R[i], e=txt(r[C.Cod_Tarifado])||txt(r[C.Estilo]); if(!quiero.has(e)) continue;
-    const f=Number(r[C.Fecha_Revision])||0, k=f+'|'+r[C.sec], u=U[e], p=(txt(r[C.Estilo])?2:0)+(txt(r[C.Status]).toUpperCase()==='REVISADO'?1:0);
-    if(!u||p>u.p||(p===u.p&&(f>u.f||(f===u.f&&Number(r[C.sec])>u.sec)))) U[e]={p,f,k,sec:Number(r[C.sec]),filas:[r]}; else if(u.k===k) u.filas.push(r); }
-  const balances=Object.keys(U).map(e=>{
-    const F=U[e].filas.sort((a,b)=>a[C.id]-b[C.id]), r0=F[0], ac={}, res={}, enc={}; let error='';
+    const v=txt(r[C.Cod_Variante_Tarifado]).toUpperCase()||'1', c=e+'|'+v, f=Number(r[C.Fecha_Revision])||0, k=f+'|'+r[C.sec], u=U[c];
+    if(!u||f>u.f||(f===u.f&&Number(r[C.sec])>u.sec)) U[c]={e,v,f,k,sec:Number(r[C.sec]),filas:[r]}; else if(u.k===k) u.filas.push(r); }
+  const balances=Object.keys(U).map(c=>{
+    const e=U[c].e, F=U[c].filas.sort((a,b)=>a[C.id]-b[C.id]), r0=F[0], ac={}, res={}, enc={}; let error='';
     const ops=F.map((r,i)=>{ const m=txt(r[C.cod_fammaq_costura]).toUpperCase(), h=Number(r[C.hasta])||0, q=h-(ac[m]||0), cost=txt(r[C.Tipo_Operacion]).toUpperCase()==='COSTURA', t=nv(r[C.Tie_Estandar_Ope]);
       if(q<0) error='Las máquinas de '+m+' no van en orden en el archivo.'; ac[m]=h; res[m]=Number(r[C.Fam_Maq_Real])||0;
       return {n_orden:i+1,seccion:txt(r[C.Desc_Bloque]).toUpperCase(),operacion:txt(r[C.Des_Variante]).replace(/\s+/g,' '),tipo:m,t_std:cost?t:null,t_man:cost?null:t,cantidad:q}; });
@@ -2275,10 +2309,12 @@ async function analizarTarifado(t,nombre){
     pone('tela',txt(r0[C.Tela])); pone('turno',nv(r0[C.Minutos_Diarios])==null?null:nv(r0[C.Minutos_Diarios])/60); pone('maquinistas',nv(r0[C.Nro_Maquinista]));
     pone('manuales',de('MANUAL','Op4_Maq')); pone('inspectores',de('INSPECTOR','Op4_Maq'));
     const p=de('MANUAL','Op5_CantidadPrendas')??de('INSPECTOR','Op5_CantidadPrendas'); pone('prendas_100',p==null?null:Math.floor(p));
-    const b={estilo:e,version:txt(r0[C.Version]),status:txt(r0[C.Status]),fecha_balance:fec(r0[C.Fecha_Revision]),archivo:nombre,encabezado:enc,resumen:res,ops}; if(error) b.error=error; return b; });
+    const b={estilo:e,variante:U[c].v,version:txt(r0[C.Version]),status:txt(r0[C.Status]),fecha_balance:fec(r0[C.Fecha_Revision]),archivo:nombre,encabezado:enc,resumen:res,ops}; if(error) b.error=error; return b; });
   if(!balances.length) throw new Error('El archivo no trae ningún estilo del programa de PCP.');
-  return {balances,faltan:[...prog].filter(e=>!U[e])};
+  const hay=new Set(balances.map(b=>b.estilo));
+  return {balances,faltan:[...prog].filter(e=>!hay.has(e))};
 }
+const claveBal=b=>b.estilo+'|'+(b.variante||'1');
 /* máquinas que se gradúan y todavía no tienen grupo: sin eso no sale el objetivo */
 const sinGrupo=b=>[...new Set((b.ops||[]).filter(o=>o.cantidad>0).map(o=>o.tipo))].filter(k=>{ const t=(S.ini.tipos||[]).find(x=>x.codigo===k); return !t||(t.graduable&&!t.categoria_cod); }).sort();
 const difResumen=b=>[...new Set(Object.keys(b.resumen).concat(b.ops.map(o=>o.tipo)))].filter(k=>ops_suma(b.ops,k)!==(b.resumen[k]||0));
@@ -2287,14 +2323,14 @@ function opsDistintas(A,G){ /* A del archivo, G guardadas: cuántas operaciones 
   const a=A.map(o=>k(o,o.tipo,o.cantidad)), g=G.map(o=>k(o,o.tipo_maquina_cod,o.cantidad_maquinas)); let n=0;
   for(let i=0;i<Math.max(a.length,g.length);i++) if(a[i]!==g[i]) n++; return n; }
 async function mostrarMasivo(L,faltan){
-  const V={}; ((await api('balances')).balances||[]).forEach(b=>V[b.estilo]=b);
+  const V={}; ((await api('balances')).balances||[]).forEach(b=>V[claveBal(b)]=b);
   const min=s=>s?Math.floor(new Date(s).getTime()/6e4):null, ult={};
-  L.forEach(b=>{ if(!b.error&&(!ult[b.estilo]||min(b.fecha_balance)>min(ult[b.estilo].fecha_balance))) ult[b.estilo]=b; });
+  L.forEach(b=>{ const c=claveBal(b); if(!b.error&&(!ult[c]||min(b.fecha_balance)>min(ult[c].fecha_balance))) ult[c]=b; });
   const comparar=async b=>{
     if(b.error) return b.sit='error';
     const d=difResumen(b); if(d.length){ b.sit='error'; return b.error='No cuadra con su cuadro de máquinas: '+d.join(', ')+'.'; }
-    if(ult[b.estilo]!==b){ b.sit='repetido'; return b.dice='Repetido: se usa el más reciente'; }
-    const v=V[b.estilo]; if(!v){ b.sit='nuevo'; return b.dice='Nuevo'; }
+    if(ult[claveBal(b)]!==b){ b.sit='repetido'; return b.dice='Repetido: se usa el más reciente'; }
+    const v=V[claveBal(b)]; if(!v){ b.sit='nuevo'; return b.dice='Nuevo'; }
     const n=opsDistintas(b.ops,(await api('balance',{balance_id:v.id})).ops||[]), q=[];
     if((v.version||'')!==b.version) q.push('versión '+(v.version||'—')+' → '+b.version);
     if((v.status||'')!==b.status) q.push('estado '+(v.status||'—')+' → '+b.status);
@@ -2305,11 +2341,11 @@ async function mostrarMasivo(L,faltan){
   for(let i=0;i<L.length;i+=6) await Promise.all(L.slice(i,i+6).map(comparar));
   if(!$('balPrev')) return;
   const ORD=['error','cambio','nuevo','viejo','repetido','igual'], CL={error:'mal',cambio:'nar',nuevo:'ok',viejo:'tarde',repetido:'neu',igual:'neu'};
-  L.sort((a,b)=>ORD.indexOf(a.sit)-ORD.indexOf(b.sit)||String(a.estilo).localeCompare(b.estilo));
+  L.sort((a,b)=>ORD.indexOf(a.sit)-ORD.indexOf(b.sit)||claveBal(a).localeCompare(claveBal(b)));
   const cta=s=>L.filter(b=>b.sit===s).length, chip=(s,t,u)=>cta(s)?'<span class="st '+CL[s]+'">'+cta(s)+' '+(cta(s)===1&&u||t)+'</span>':'';
   $('balPrev').innerHTML='<div class="fijo"><span class="id">'+L.length+(L.length===1?' balance leído':' balances leídos')+'</span>'+chip('nuevo','nuevos','nuevo')+chip('cambio','con cambio')+chip('igual','iguales','igual')+chip('viejo','más antiguos','más antiguo')+chip('repetido','repetidos','repetido')+chip('error','con error')+'</div>'+
-    '<div class="tscroll" style="max-height:46vh;overflow-y:auto"><table><thead><tr><th></th><th>Estilo</th><th>Versión</th><th>Estado</th><th>Fecha del balance</th><th style="text-align:right">Operaciones</th><th>Situación</th><th>Máquinas sin grupo</th></tr></thead><tbody>'+
-    L.map((b,i)=>'<tr><td>'+(['nuevo','cambio','viejo'].includes(b.sit)?'<input type="checkbox" class="ck mvCk" data-i="'+i+'" aria-label="Guardar '+esc(b.estilo)+'"'+(b.sit==='viejo'?'':' checked')+'>':'')+'</td><td><b>'+esc(b.estilo||b.archivo)+'</b></td><td>'+esc(b.version||'')+'</td><td>'+(b.error?'':/^provisional$/i.test(b.status||'')?'<span class="st nar">Provisional</span>':esc(b.status||''))+'</td><td>'+(b.fecha_balance?dmy(b.fecha_balance):'')+'</td><td style="text-align:right">'+(b.ops?b.ops.length:'')+'</td><td class="mvSit" data-i="'+i+'"><span class="st '+CL[b.sit]+'" style="white-space:normal">'+esc(b.error||b.dice)+'</span></td><td>'+(b.error?'':sinGrupo(b).map(k=>'<span class="st tarde">'+esc(k)+'</span>').join(' '))+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="tscroll" style="max-height:46vh;overflow-y:auto"><table><thead><tr><th></th><th>Estilo</th><th>Variante</th><th>Versión</th><th>Estado</th><th>Fecha del balance</th><th style="text-align:right">Operaciones</th><th>Situación</th><th>Máquinas sin grupo</th></tr></thead><tbody>'+
+    L.map((b,i)=>'<tr><td>'+(['nuevo','cambio','viejo'].includes(b.sit)?'<input type="checkbox" class="ck mvCk" data-i="'+i+'" aria-label="Guardar '+esc(b.estilo)+'"'+(b.sit==='viejo'?'':' checked')+'>':'')+'</td><td><b>'+esc(b.estilo||b.archivo)+'</b></td><td>'+esc(b.variante||'1')+'</td><td>'+esc(b.version||'')+'</td><td>'+(b.error?'':/^provisional$/i.test(b.status||'')?'<span class="st nar">Provisional</span>':esc(b.status||''))+'</td><td>'+(b.fecha_balance?dmy(b.fecha_balance):'')+'</td><td style="text-align:right">'+(b.ops?b.ops.length:'')+'</td><td class="mvSit" data-i="'+i+'"><span class="st '+CL[b.sit]+'" style="white-space:normal">'+esc(b.error||b.dice)+'</span></td><td>'+(b.error?'':sinGrupo(b).map(k=>'<span class="st tarde">'+esc(k)+'</span>').join(' '))+'</td></tr>').join('')+'</tbody></table></div>'+
     ((faltan||[]).length?'<div class="msg">'+(faltan.length===1?'1 estilo del programa de PCP no viene':faltan.length+' estilos del programa de PCP no vienen')+' en el archivo: '+faltan.map(esc).join(', ')+'.</div>':'')+
     '<div class="acciones"><button class="btn primary grande" type="button" id="mvOk"></button><button class="btn" type="button" id="mvNo" onclick="cerrar()">Cancelar</button></div><div class="msg" id="mvMsg"></div>';
   const marc=()=>[...document.querySelectorAll('.mvCk:checked')], ver=()=>{ const n=marc().length; $('mvOk').disabled=!n; $('mvOk').textContent=n?'Guardar '+n+(n===1?' balance':' balances'):'No hay nada por guardar'; sinGuardar=()=>marc().length>0; };
@@ -2318,7 +2354,7 @@ async function mostrarMasivo(L,faltan){
     const M=marc(), falta=new Set(); let ok=0, mal=0; $('mvOk').disabled=true; document.querySelectorAll('.mvCk').forEach(c=>c.disabled=true); $('mvMsg').textContent='';
     for(const c of M){ const b=L[c.dataset.i], celda=document.querySelector('.mvSit[data-i="'+c.dataset.i+'"]');
       $('mvOk').textContent='Guardando '+(ok+mal+1)+' de '+M.length+'…';
-      try{ const r=await api('subir_balance',{estilo:b.estilo,version:b.version,status:b.status,fecha_balance:b.fecha_balance,archivo:b.archivo,encabezado:b.encabezado,resumen:b.resumen,ops:b.ops}); ok++; c.checked=false; c.style.visibility='hidden'; (r.sin_grupo||[]).forEach(x=>falta.add(x)); if(celda) celda.innerHTML='<span class="st ok">✓ Guardado</span>'; }
+      try{ const r=await api('subir_balance',{estilo:b.estilo,variante:b.variante||'1',version:b.version,status:b.status,fecha_balance:b.fecha_balance,archivo:b.archivo,encabezado:b.encabezado,resumen:b.resumen,ops:b.ops}); ok++; c.checked=false; c.style.visibility='hidden'; (r.sin_grupo||[]).forEach(x=>falta.add(x)); if(celda) celda.innerHTML='<span class="st ok">✓ Guardado</span>'; }
       catch(e){ mal++; if(celda) celda.innerHTML='<span class="st mal" style="white-space:normal">'+esc(e.message)+'</span>'; } }
     document.querySelectorAll('.mvCk').forEach(c=>c.disabled=false); if(!$('mvOk')) return; ver(); if(!marc().length){ $('mvOk').style.display='none'; $('mvNo').textContent='Listo'; }
     $('mvMsg').innerHTML=(ok?'<span class="ok">✓ '+ok+(ok===1?' balance guardado':' balances guardados')+'.</span> ':'')+(mal?mal+' no se guardaron: revisa la columna Situación. ':'')+(falta.size?'Falta asignar grupo a: '+[...falta].map(esc).join(', ')+'. Sin eso no se calcula el objetivo.':'');
@@ -2481,7 +2517,7 @@ const T={
   ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la entrega de PCP ya marcada. Ingeniería solo toca <b>Poner línea y fecha</b>.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
-  ['¿Cómo subo el balance?','En la computadora, en <b>Balance y tiempos</b> → <b>Subir balance</b>: eliges el Excel «Tarifado balance» del sistema, tal como se descarga.']]],
+  ['¿De dónde sale el balance?','Del Tarifado de Costura del sistema. Se pone al día junto con los demás reportes: aquí no se sube ningún archivo. Si un estilo dice <b>Sin balance</b>, su balance todavía no está en el Tarifado: avisa a Ingeniería.']]],
  inicio:['Cambio de estilo · inicio',[
   ['¿Cómo empiezo un cambio?','<ol><li>Elige tu línea (el equipo la recuerda).</li><li>Si te ayudan otros mecánicos, tócalos en <b>Mecánicos de apoyo</b>.</li><li>Presiona <b>Continuar</b> y elige un estilo liberado.</li></ol>'],
   ['¿Para qué sirven los mecánicos de apoyo?','Con más mecánicos el tiempo objetivo baja: los minutos de las máquinas se reparten entre todos (más 15 min de 1.ª prenda).'],
@@ -2522,24 +2558,21 @@ const T={
   ['¿Qué es el Pareto de incidencias?','Las paradas ordenadas por minutos perdidos. Las rojas suman el 80 % del tiempo: son las que conviene atacar primero.'],
   ['¿Cómo descargo el Excel?','Con <b>Descargar Excel</b> (solo en computadora). Sale con los filtros puestos.']]],
  bal:['Balance y tiempos',[
-  ['¿Cómo subo un balance?','<ol><li><b>Subir balance</b>.</li><li>Elige el Excel <b>Tarifado balance</b> del sistema, tal como se descarga. Demora unos segundos en leerse.</li><li>Revisa cuáles son nuevos, cuáles cambiaron y cuáles están iguales, y guarda. Lo que no cuadra con su cuadro de máquinas no se guarda.</li></ol>'],
+  ['¿De dónde salen los balances?','Del Tarifado de Costura del sistema, solo de los estilos del programa de PCP. De cada estilo y variante se toma el último, sea provisional o revisado. Aquí no se sube ningún archivo.'],
   ['¿Qué son los minutos por grupo?','Minutos que toma graduar una máquina según su grupo: Recta 14, Remalle 17, Recubierto 20. Ingeniería los puede cambiar aquí.'],
   ['Una máquina sale «sin grupo»','Ese código de máquina no tiene grupo de minutos y el objetivo no se puede calcular. Asígnale su grupo en la lista de códigos.']]],
  personal:['Personal de las líneas',[
   ['¿Cómo cambio al supervisor o mecánico de una línea?','Elige en las listas de esa línea y presiona <b>Guardar</b> en su fila. El cambio sale en el celular la próxima vez que se abra.'],
   ['¿Cómo agrego a una persona?','Abajo: nombre corto (como se verá en los botones), nombre completo y cargo, y <b>Agregar</b>.'],
   ['¿Cómo doy de baja a alguien?','<b>Editar</b>, quita la marca «Activo» y guarda. No se borra: queda inactiva. Si está asignada a una línea, primero cámbiala de su línea.']]],
- subir:['Subir balance',[
-  ['¿Qué archivo subo?','El Excel <b>Tarifado balance</b> del sistema. De cada estilo del programa de PCP toma el balance revisado más reciente; si todavía no hay uno revisado, el provisional. Te dice cuáles no vienen. También sirven el Excel de Balance por estilo y los reportes RptBalance.'],
-  ['¿Qué significa la situación?','<b>Nuevo:</b> el estilo no tenía balance. <b>Cambió:</b> dice qué cambió frente al guardado. <b>Igual:</b> no hace falta guardarlo. <b>Más antiguo:</b> no se marca solo, para no pisar uno más reciente.'],
-  ['Dice que no cuadra','Las máquinas por código no suman lo mismo que el cuadro resumen T. MAQ / OPE / #Maq real del reporte. Revisa el archivo con Ingeniería.']]],
  programar:['Programar estilo',[
-  ['¿Cómo programo?','Elige el estilo (sale del programa de PCP), la línea y la fecha de graduación, y guarda. Desde ahí corren los plazos de las 8 áreas.']]]
+  ['¿Cómo programo?','Elige el estilo (sale del programa de PCP), la variante, la línea y la fecha de graduación, y guarda. Desde ahí corren los plazos de las 8 áreas.'],
+  ['¿Qué es la variante?','Un mismo estilo puede tener más de una forma de coserse en el Tarifado. Con el estilo y la variante sale solo su último balance, provisional o revisado, con sus operaciones, máquinas y tiempos. Si el estilo tiene una sola, ya viene elegida.']]]
 };
 const $=id=>document.getElementById(id);
 function ctx(){
   const f=$('fondo'), t=(document.querySelector('#hoja .cab .t')||{}).textContent||'';
-  if(f&&f.classList.contains('on')){ if(/Personal/i.test(t)) return 'personal'; if(/Liberación/i.test(t)) return 'lib'; if(/Registrar/i.test(t)) return 'inicio'; if(/balance/i.test(t)) return 'subir'; if(/Programar/i.test(t)) return 'programar'; }
+  if(f&&f.classList.contains('on')){ if(/Personal/i.test(t)) return 'personal'; if(/Liberación/i.test(t)) return 'lib'; if(/Registrar/i.test(t)) return 'inicio'; if(/Programar/i.test(t)) return 'programar'; }
   const s=(typeof S!=='undefined'?S:{});
   if(s.vista==='cam') return T[s.paso]?s.paso:'inicio';
   return T[s.vista]?s.vista:'menu';
@@ -4303,7 +4336,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-SUB":"#btnSubirBalance","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":"#btnProgramar,.ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
