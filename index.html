@@ -633,6 +633,7 @@ select,input[type=date],input[type=number],input[type=text],input[type=search]{f
 .vacio{color:var(--stone);text-align:center;padding:26px 12px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);}
 .chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:20px;background:var(--warm-light);color:var(--stone);}
 .st{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block;}
+.finT{font-weight:700;margin:12px 0 4px;} .finL{margin:0 0 6px;padding-left:18px;max-height:26vh;overflow:auto;}
 .pOpsT .tscroll{max-height:30vh;overflow:auto;} .pOpsT{margin:8px 0 12px;}
 .st.ok{background:#E7F4EF;color:var(--sage-dark);} .st.tarde{background:#FEF3E2;color:var(--taupe);}
 .st.mal{background:#FCEBEB;color:var(--rose);} .st.neu{background:var(--warm-light);color:var(--stone);}
@@ -1578,7 +1579,7 @@ const hhmm=m=>{ if(m==null||isNaN(m)) return '—'; m=Math.round(m); return Math
 /* ---------- operaciones ---------- */
 function pintarOps(){
   const d=S.cambio, c=d.cambio, M=d.maquinas||[], pp=d.primera_prenda, dis=puede()?'':' disabled';
-  const listas=M.filter(m=>m.estado==='OK').length, todas=M.length&&listas===M.length, ppOk=pp&&pp.aprobado_en;
+  const listas=M.filter(m=>m.estado==='OK').length, ppOk=pp&&pp.aprobado_en;
   let h=barra('inicio','INICIO',nombreLinea(c.linea_cod)+' · Semana '+semNum(lunes(new Date(c.inicio||Date.now()))),'',
       '<button class="btn" type="button" id="btnApoyos"'+dis+'>Mecánicos</button><button class="btn peligro" type="button" id="btnAnularCambio"'+dis+'>Anular cambio</button>')+
     '<div class="caja" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="ptit">Estilo '+esc(c.estilo)+'</span><span style="color:var(--stone);font-weight:700">'+esc(c.grupo||'')+'</span></div>'+
@@ -1607,7 +1608,7 @@ function pintarOps(){
   if(!M.length) h+='<div class="vacio">El balance de este estilo no trae máquinas para graduar.</div>';
   const ppS=ppOk?['#0F7B6C','#FFFFFF','#0F7B6C','✓']:pp?['#D9661F','#FFFFFF','#D9661F','…']:['#FBE6D7','#9A4510','#9A4510','1P'];
   h+='<div class="secT">1.ª prenda</div><div class="opF'+(ppOk?' ok':'')+'"><span class="bd" style="background:#FBE6D7;color:#9A4510">1P</span><span class="nm">Primera prenda</span><span class="circs"><button type="button" class="circ'+(pp&&!ppOk?' pulso':'')+'" data-pp="1" style="background:'+ppS[0]+';color:'+ppS[1]+';border-color:'+ppS[2]+'">'+ppS[3]+'</button></span></div>';
-  h+='</div><div class="pcB">'+curH+'<button type="button" class="btnG btnFin '+(todas&&ppOk?'':'gris')+'"'+dis+'>FIN DE LA GRADUACIÓN DEL ESTILO</button><div class="msg" id="ccMsg">'+(puede()?'':sinPermiso())+'</div></div></div>';
+  h+='</div><div class="pcB">'+curH+'<button type="button" class="btnG btnFin '+(listas?'':'gris')+'"'+dis+'>FIN DE LA GRADUACIÓN DEL ESTILO</button><div class="msg" id="ccMsg">'+(puede()?'':sinPermiso())+'</div></div></div>';
   $('cOps').innerHTML=h;
   $('cOps').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>abrirMaq(Number(b.dataset.m))));
   $('cOps').querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',()=>{ camIr('pp'); pintarPP(); }));
@@ -1632,15 +1633,23 @@ async function anularCambio(){
   try{ await api('cambio_anular',{cambio_id:S.cambio.cambio.id}); S.cambio=null; pararRelojes(); toast('Cambio anulado'); irInicio(); }
   catch(e){ $('ccMsg').textContent=e.message; }
 }
-async function finalizar(){
-  const msg=$('ccMsg')||$('ppMsg');
-  const M=S.cambio.maquinas||[], f=M.filter(m=>m.estado!=='OK').length, pp=S.cambio.primera_prenda;
-  if(f){ if(msg) msg.textContent='Faltan '+f+' máquina'+(f>1?'s':'')+' por quedar listas.'; return; }
-  if(!pp||!pp.aprobado_en){ if(msg) msg.textContent='Falta aprobar la 1.ª prenda.'; return; }
-  if(!confirm('¿Terminar la graduación del estilo? Se guarda en el historial.')) return;
-  document.querySelectorAll('.btnFin').forEach(b=>b.disabled=true);
-  try{ const r=await api('cambio_fin',{cambio_id:S.cambio.cambio.id}); pararRelojes(); S.cambio=null; camIr('res'); pintarRes(r,$('cRes'),true); }
-  catch(e){ if(await revisarCerrado()) return; if(msg) msg.textContent=e.message; document.querySelectorAll('.btnFin').forEach(b=>b.disabled=false); }
+/* Se puede terminar aunque no se usen todas las máquinas del balance (Ingeniería, 23/12/2026): las que nadie inició quedan «no se usó»
+   y no cuentan en el objetivo; las que están a medias quedan «sin terminar»: su tiempo se guarda, pero tampoco suman al objetivo. */
+function finalizar(){
+  const msg=$('ccMsg')||$('ppMsg'), d=S.cambio, M=d.maquinas||[], ok=M.filter(m=>m.estado==='OK'), no=M.filter(m=>m.estado==='SIN_INICIAR'), med=M.filter(m=>m.estado!=='OK'&&m.estado!=='SIN_INICIAR'), pp=d.primera_prenda, ppOk=pp&&pp.aprobado_en;
+  if(!ok.length){ if(msg) msg.textContent='Todavía no hay ninguna máquina lista. Si el cambio no se va a hacer, usa «Anular cambio».'; return; }
+  const li=L=>'<ul class="finL">'+L.map(m=>'<li><b>'+esc(m.tipo)+'</b> '+esc(m.operacion)+(m.de>1?' · '+m.n_maquina+'M':'')+'</li>').join('')+'</ul>';
+  let h=cab('Terminar el cambio · estilo '+esc(d.cambio.estilo),'Se guarda con lo que se hizo y entra al historial')+
+    '<div class="fijo" style="flex-wrap:wrap"><span class="st ok">'+ok.length+' de '+M.length+' máquinas listas</span>'+(no.length?'<span class="st neu">'+no.length+(no.length===1?' no se usó':' no se usaron')+'</span>':'')+(med.length?'<span class="st tarde">'+med.length+' a medias</span>':'')+'<span class="st '+(ppOk?'ok':'tarde')+'">'+(ppOk?'1.ª prenda aprobada':'Sin 1.ª prenda aprobada')+'</span></div>';
+  if(med.length) h+='<div class="finT">A medias: su tiempo se guarda, pero no suman al objetivo</div>'+li(med);
+  if(no.length) h+='<div class="finT">No se usaron: no cuentan en el objetivo</div>'+li(no);
+  h+='<div class="acciones"><button class="btn primary grande" type="button" id="finOk">Guardar y terminar</button><button class="btn" type="button" onclick="cerrar()">Seguir registrando</button></div><div class="msg" id="finMsg"></div>';
+  abrir(h);
+  $('finOk').addEventListener('click',async()=>{
+    $('finOk').disabled=true;
+    try{ const x=await api('cambio_fin',{cambio_id:d.cambio.id,parcial:true}); cerrar(true); pararRelojes(); S.cambio=null; camIr('res'); pintarRes(x,$('cRes'),true); }
+    catch(e){ if(await revisarCerrado()){ cerrar(true); return; } if($('finMsg')){ $('finMsg').textContent=e.message; $('finOk').disabled=false; } }
+  });
 }
 
 /* ---------- una máquina (graduación, revisión, prueba, calidad, parada) ---------- */
@@ -1755,7 +1764,7 @@ async function paso(p,b){
 
 /* ---------- 1.ª prenda ---------- */
 function pintarPP(){
-  const d=S.cambio, pp=d.primera_prenda, M=d.maquinas||[], falta=M.filter(m=>m.estado!=='OK').length, dis=puede()?'':' disabled';
+  const d=S.cambio, pp=d.primera_prenda, M=d.maquinas||[], falta=M.filter(m=>m.estado!=='OK').length, listas=M.length-falta, dis=puede()?'':' disabled';
   const T=(pp&&pp.tiempos)||[], ok=pp&&pp.aprobado_en, et=pp&&pp.etapa_abierta&&!ok?pp.etapa_abierta.etapa:null;
   let tr='', nc=0, usado=0;
   const fila=(t,cls,v)=>'<div class="trk '+cls+'"><span class="d">'+(cls.indexOf('done')>=0?'✓':'')+'</span><span class="t">'+t+'</span><span class="v"'+v+'</span></div>';
@@ -1766,8 +1775,8 @@ function pintarPP(){
   const abierto=T.find(t=>t.abierta);
   let box, btns;
   const ck=abierto?' data-seg="'+abierto.seg+'" data-run="1">':'>00:00';
-  if(!pp){ box='<div class="reloj gris"><span class="lb">LISTO PARA INICIAR</span><span class="rk">00:00</span>'+(falta?'<span class="sb">Faltan '+falta+' máquina'+(falta>1?'s':'')+' por quedar listas</span>':'')+'</div>';
-    btns='<button class="btnG" type="button" data-pp="iniciar"'+(falta?' disabled':'')+dis+'>▶ INICIAR 1.ª PRENDA</button>'; }
+  if(!pp){ box='<div class="reloj gris"><span class="lb">LISTO PARA INICIAR</span><span class="rk">00:00</span>'+(!listas?'<span class="sb">Primero deja lista al menos una máquina</span>':falta?'<span class="sb">'+falta+' máquina'+(falta>1?'s':'')+' sin quedar lista'+(falta>1?'s':'')+'</span>':'')+'</div>';
+    btns='<button class="btnG" type="button" data-pp="iniciar"'+(listas?'':' disabled')+dis+'>▶ INICIAR 1.ª PRENDA</button>'; }
   else if(ok){ box='<div class="reloj verde"><span class="lb">1.ª PRENDA APROBADA</span><span class="rk" style="font-size:44px">✓ APROBADA</span><span class="sb">Tiempo total: '+reloj(usado)+(pp.n_rechazos?' · '+pp.n_rechazos+' rechazo(s)':'')+'</span></div>';
     btns='<button type="button" class="btnG btnFin"'+dis+'>FIN DE LA GRADUACIÓN DEL ESTILO</button>'; }
   else if(et==='CALIDAD'){ box='<div class="reloj morado"><span class="lb">APROBACIÓN DE CALIDAD</span><span class="rk"'+ck+'</span></div>';
@@ -1791,7 +1800,7 @@ function pintarPP(){
    COMPUTADORA: SEGUIMIENTO POR ESTILO (solo mirar; se registra desde el celular)
    ===================================================================== */
 const esPC=()=>{ try{ return matchMedia('(min-width:1100px)').matches&&matchMedia('(hover:hover)').matches; }catch(e){ return window.innerWidth>=1100; } };
-const EST_TXT={SIN_INICIAR:'Sin iniciar',GRADUANDO:'Graduando',GRADUADA:'Revisión',PRUEBA:'Prueba en prenda',CALIDAD:'Calidad',REGRADUAR:'Regraduar',OK:'Lista'};
+const EST_TXT={SIN_INICIAR:'Sin iniciar',GRADUANDO:'Graduando',GRADUADA:'Revisión',PRUEBA:'Prueba en prenda',CALIDAD:'Calidad',REGRADUAR:'Regraduar',OK:'Lista',NO_USADA:'No se usó',SIN_TERMINAR:'Sin terminar'};
 const SG_EST={POR_LIBERAR:['Por liberar','#B45309','#FEF3E2','#F59E0B'],LIBERADO:['Liberado','#0B5E52','#E3F4EE','#0F7A5A'],EN_CAMBIO:['En cambio','#9A4510','#FBE6D7','#D9661F'],TERMINADO:['Terminado','#1E4E8C','#DDE8F7','#2F6FB5']};
 const SG_GRAD={POR_LIBERAR:'linear-gradient(120deg,#7A4B00,#D98A0B 60%,#F5B544)',LIBERADO:'linear-gradient(120deg,#0E3B36,#0F7A5A 55%,#19B386)',EN_CAMBIO:'linear-gradient(120deg,#7A2E0B,#D9661F 55%,#F4A26B)',TERMINADO:'linear-gradient(120deg,#123563,#2F6FB5 55%,#6FA3DE)'};
 const SG_BAL={};
@@ -2039,7 +2048,7 @@ function pintarRes(r,cont,conBotones){
   const mx=Math.max(1,...ET.map(x=>Number(E[x[0]]||0)));
   let h=(conBotones?barra('inicio','NUEVO CAMBIO',nombreLinea(c.linea_cod).toUpperCase()+' · Estilo '+c.estilo,'RESUMEN DE GRADUACIÓN'):'<div class="caja"><b>'+esc(nombreLinea(c.linea_cod))+' · Estilo '+esc(c.estilo)+'</b> · '+dmy(c.fin)+'</div>')+
     '<div class="resG"><div class="caja resTot"><span class="cap">Horas totales de graduación</span><b>'+hhmm(Number(r.horas_maquina||0)*60)+' min</b></div>'+
-    '<div class="caja"><div class="fila2"><span>Hora de inicio</span><span>'+hm(c.inicio)+'</span></div><div class="fila2"><span>Hora fin</span><span>'+hm(c.fin)+'</span></div></div>'+
+    '<div class="caja"><div class="fila2"><span>Hora de inicio</span><span>'+hm(c.inicio)+'</span></div><div class="fila2"><span>Hora fin</span><span>'+hm(c.fin)+'</span></div>'+(c.maquinas!=null?'<div class="fila2"><span>Máquinas listas</span><span>'+c.listas+' de '+c.maquinas+'</span></div>':'')+(c.no_usadas?'<div class="fila2"><span>No se usaron</span><span>'+c.no_usadas+'</span></div>':'')+(c.sin_terminar?'<div class="fila2"><span>Quedaron sin terminar</span><span>'+c.sin_terminar+'</span></div>':'')+(c.con_primera_prenda===false?'<div class="fila2"><span>1.ª prenda</span><span>Sin aprobar</span></div>':'')+'</div>'+
     '<div class="caja"><span class="cap">Cumplimiento</span><div class="fila2"><span>Objetivo</span><span>'+hhmm(c.objetivo_min)+' min</span></div><div class="fila2"><span>Real (sin almuerzo)</span><span>'+hhmm(c.real_min)+' min</span></div>'+
     '<div class="cumBox '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,0)+' %':'—')+'</div></div>'+
     '<div class="caja resEt"><span class="cap">Tiempo por etapa · minutos de todas las máquinas</span>'+ET.map(x=>{ const v=Number(E[x[0]]||0); return '<div class="barE"><div class="l"><span>'+x[1]+'</span><span>'+num(v,1)+' min</span></div><div class="p"><i style="width:'+(v?Math.max(3,Math.round(v/mx*100)):0)+'%;background:'+x[2]+'"></i></div></div>'; }).join('')+'</div>'+
@@ -2143,8 +2152,8 @@ function tablaMecs(L){ if(!L.length) return '<div class="vacio">Sin mecánicos r
 function tablaOps(L){ if(!L.length) return '<div class="vacio">Sin datos.</div>'; return '<div class="tscroll"><table><thead><tr><th>Máquina (operación)</th><th style="text-align:right">Min promedio</th><th style="text-align:right">Regraduaciones</th></tr></thead><tbody>'+L.map(x=>'<tr><td>'+esc(x.k)+'</td><td style="text-align:right">'+num(x.prom,1)+'</td><td style="text-align:right">'+x.rg+'</td></tr>').join('')+'</tbody></table></div>'; }
 function tablaCambios(H){
   const filtro=['hDesde','hHasta','hLinea','hEstilo','hVar','hMec'].some(id=>$(id).value), V=filtro?H:H.slice(0,500);
-  return '<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Variante</th><th>Grupo</th><th>Fecha</th><th>Línea</th><th>Inicio</th><th>Fin</th><th style="text-align:right">Tiempo real</th><th style="text-align:right">Objetivo</th><th style="text-align:right">Cumplimiento</th><th></th></tr></thead><tbody>'+
-    V.map(r=>{ const c=r.cambio, cc=colorCump(c.cumplimiento_pct); return '<tr><td><b>'+esc(c.estilo)+'</b></td><td>'+esc(c.variante||'—')+'</td><td>'+esc(c.grupo||'')+'</td><td>'+dmy(c.fin)+'</td><td>'+esc(nombreLinea(c.linea_cod))+'</td><td>'+hm(c.inicio)+'</td><td>'+hm(c.fin)+'</td><td style="text-align:right">'+minTxt(c.real_min)+'</td><td style="text-align:right">'+minTxt(c.objetivo_min)+'</td><td style="text-align:right"><span class="st '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—')+'</span></td><td><button class="btn det" type="button" data-id="'+c.id+'">Resumen</button></td></tr>'; }).join('')+
+  return '<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Variante</th><th>Grupo</th><th>Fecha</th><th>Línea</th><th>Inicio</th><th>Fin</th><th style="text-align:right">Máquinas listas</th><th>1.ª prenda</th><th style="text-align:right">Tiempo real</th><th style="text-align:right">Objetivo</th><th style="text-align:right">Cumplimiento</th><th></th></tr></thead><tbody>'+
+    V.map(r=>{ const c=r.cambio, cc=colorCump(c.cumplimiento_pct); return '<tr><td><b>'+esc(c.estilo)+'</b></td><td>'+esc(c.variante||'—')+'</td><td>'+esc(c.grupo||'')+'</td><td>'+dmy(c.fin)+'</td><td>'+esc(nombreLinea(c.linea_cod))+'</td><td>'+hm(c.inicio)+'</td><td>'+hm(c.fin)+'</td><td style="text-align:right">'+(c.maquinas!=null?c.listas+' de '+c.maquinas:'—')+'</td><td>'+(c.con_primera_prenda===false?'<span class="st tarde">Sin aprobar</span>':'Aprobada')+'</td><td style="text-align:right">'+minTxt(c.real_min)+'</td><td style="text-align:right">'+minTxt(c.objetivo_min)+'</td><td style="text-align:right"><span class="st '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—')+'</span></td><td><button class="btn det" type="button" data-id="'+c.id+'">Resumen</button></td></tr>'; }).join('')+
     '</tbody></table></div>'+(!filtro&&H.length>500?'<div class="lsTope500">Se muestran los 500 registros más recientes de '+num(H.length)+'. Usa los filtros para ver los demás.</div>':'');
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#hCuerpo button.det'); if(!b) return;
@@ -2166,8 +2175,8 @@ window.LS_XLS={clase:'btn',ancla:function(){ return $('xlsAncla'); },datos:funct
       {titulo:'Mecánicos',nota:'Minutos promedio por máquina = graduación + regraduación.',columnas:[col('n','Mecánico','texto'),col('maq','Máquinas','entero'),col('prom','Min por máquina','decimal')],filas:k.mecs},
       {titulo:'Cómo le fue a cada línea con cada estilo',nota:'Cumplimiento = Σ objetivo ÷ Σ tiempo real de los cambios con objetivo.',columnas:[col('linea','Línea','texto'),col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('n','Cambios','entero'),col('prom','Tiempo real promedio (min)','decimal'),col('cu','Cumplimiento','porcentaje'),col('rg','Regraduaciones','entero'),col('par','Minutos en paradas','decimal')],filas:porLineaEstilo(H).map(x=>Object.assign({},x,{cu:x.cump!=null?x.cump/100:null}))}],
     detalle:{nota:'Una fila por cambio de estilo terminado.',
-      columnas:[col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('balv','Versión del balance','texto'),col('bals','Estado del balance','texto'),col('balf','Fecha del balance','fecha'),col('grupo','Grupo','texto'),col('linea','Línea','texto'),col('fecha','Fecha','fecha'),col('ini','Inicio','texto'),col('fin','Fin','texto'),col('real','Tiempo real (min)','decimal'),col('obj','Objetivo (min)','decimal'),col('cump','Cumplimiento','porcentaje'),col('hmaq','Horas-máquina','decimal')].concat(Object.keys(ETAPA_TXT).map(e=>col('e_'+e,ETAPA_TXT[e]+' (min)','decimal'))),
-      filas:H.map(r=>{ const c=r.cambio, o={estilo:c.estilo,variante:c.variante||'',balv:c.balance_version||'',bals:c.balance_status||'',balf:c.fecha_balance?String(c.fecha_balance).slice(0,10):null,grupo:c.grupo,linea:nombreLinea(c.linea_cod),fecha:String(c.fin).slice(0,10),ini:hm(c.inicio),fin:hm(c.fin),real:c.real_min,obj:c.objetivo_min,cump:c.cumplimiento_pct!=null?c.cumplimiento_pct/100:null,hmaq:r.horas_maquina};
+      columnas:[col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('balv','Versión del balance','texto'),col('bals','Estado del balance','texto'),col('balf','Fecha del balance','fecha'),col('grupo','Grupo','texto'),col('linea','Línea','texto'),col('fecha','Fecha','fecha'),col('ini','Inicio','texto'),col('fin','Fin','texto'),col('ml','Máquinas listas','entero'),col('mt','Máquinas del balance','entero'),col('mn','No se usaron','entero'),col('ms','Sin terminar','entero'),col('pp','1.ª prenda','texto'),col('real','Tiempo real (min)','decimal'),col('obj','Objetivo (min)','decimal'),col('cump','Cumplimiento','porcentaje'),col('hmaq','Horas-máquina','decimal')].concat(Object.keys(ETAPA_TXT).map(e=>col('e_'+e,ETAPA_TXT[e]+' (min)','decimal'))),
+      filas:H.map(r=>{ const c=r.cambio, o={estilo:c.estilo,variante:c.variante||'',balv:c.balance_version||'',bals:c.balance_status||'',balf:c.fecha_balance?String(c.fecha_balance).slice(0,10):null,grupo:c.grupo,linea:nombreLinea(c.linea_cod),fecha:String(c.fin).slice(0,10),ini:hm(c.inicio),fin:hm(c.fin),ml:c.listas,mt:c.maquinas,mn:c.no_usadas||0,ms:c.sin_terminar||0,pp:c.con_primera_prenda===false?'Sin aprobar':'Aprobada',real:c.real_min,obj:c.objetivo_min,cump:c.cumplimiento_pct!=null?c.cumplimiento_pct/100:null,hmaq:r.horas_maquina};
         Object.keys(ETAPA_TXT).forEach(e=>o['e_'+e]=(r.etapas||{})[e]||0); return o; })}};
 }};
 
@@ -2529,7 +2538,8 @@ const T={
  ops:['Operaciones del estilo',[
   ['¿Qué hago aquí?','Cada fila es una operación del balance y cada círculo una máquina (1M, 2M…). Toca el círculo de la máquina que vas a graduar. Arriba ves cuántas están listas, el objetivo y a qué hora debe terminar.'],
   ['¿Qué significan los colores?','Naranja: graduando · rojo: en parada o regraduar · verde con ✓: lista. El cuadro oscuro de arriba muestra lo que está en curso con su reloj.'],
-  ['¿Cuándo hago la 1.ª prenda?','Cuando todas las máquinas estén en ✓. Ahí se activa la fila <b>1.ª prenda</b>.'],
+  ['¿Cuándo hago la 1.ª prenda?','Cuando las máquinas que se van a usar estén en ✓. Se puede iniciar con al menos una máquina lista.'],
+  ['No usamos todas las máquinas, ¿cómo termino?','Presiona <b>FIN DE LA GRADUACIÓN DEL ESTILO</b>. Te muestra qué quedó listo, qué no se usó y qué quedó a medias. Con <b>Guardar y terminar</b> se guarda lo que se hizo, sale el resumen y entra al historial. Lo que no se usó no cuenta en el objetivo.'],
   ['Me equivoqué de estilo','Con <b>Anular cambio</b> (si tienes permiso) se anula y puedes empezar de nuevo. No se borra: queda anulado.'],
   ['¿Cómo agrego un mecánico de apoyo?','Con el botón <b>Mecánicos</b> arriba. El objetivo se recalcula solo.']]],
  maq:['Graduación de la máquina',[
@@ -2538,7 +2548,7 @@ const T={
   ['¿Cuándo uso REGRADUAR?','Cuando la costura no sale bien en el retazo, en la prenda o Calidad la observa. Eliges el motivo (pestaña, tensión, medida, puntada…) y la máquina vuelve al mecánico.'],
   ['¿Quién es el mecánico de esta máquina?','Se elige al iniciar la graduación, entre el titular y los de apoyo del cambio.']]],
  pp:['1.ª prenda',[
-  ['¿Cómo va la 1.ª prenda?','<ol><li><b>▶ INICIAR 1.ª PRENDA</b> (con todas las máquinas listas).</li><li>El supervisor mide: <b>✓ MEDIDA · DAR A CALIDAD</b>.</li><li>Calidad: <b>✓ CALIDAD APROBÓ</b> o <b>✕ RECHAZADA (Corregir)</b>.</li><li>Aprobada: <b>FIN DE LA GRADUACIÓN DEL ESTILO</b>.</li></ol>'],
+  ['¿Cómo va la 1.ª prenda?','<ol><li><b>▶ INICIAR 1.ª PRENDA</b> (con las máquinas que se usan ya listas).</li><li>El supervisor mide: <b>✓ MEDIDA · DAR A CALIDAD</b>.</li><li>Calidad: <b>✓ CALIDAD APROBÓ</b> o <b>✕ RECHAZADA (Corregir)</b>.</li><li>Aprobada: <b>FIN DE LA GRADUACIÓN DEL ESTILO</b>.</li></ol>'],
   ['La rechazaron, ¿y ahora?','Se corrige y vuelve a medición. Cada rechazo queda contado en el resumen.']]],
  res:['Resumen del cambio',[
   ['¿Cómo leo el cumplimiento?','Cumplimiento = objetivo ÷ tiempo real (sin almuerzo). 100 % o más: a tiempo; menos: se demoró. Abajo ves en qué etapa se fue el tiempo.'],

@@ -56,3 +56,8 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - Al programar se elige estilo y variante (si tiene una sola, sale elegida) y se ven su balance, operaciones, máquinas y tiempos. Con varias variantes y ninguna elegida, sale «Falta elegir variante» y no se puede iniciar el cambio.
 - El cambio graba línea, estilo, variante y balance usado (`cest_cambios.variante`, `balance_id`); una revisión nueva no cambia lo ya hecho. El historial tiene el filtro Variante y el cuadro «Cómo le fue a cada línea con cada estilo» (también en el Excel).
 - Siguiente: ingreso de Layouts por estilo y variante, y que el cambio grabe también cuál se usó.
+
+## Terminar con lo que se hizo (23/12/2026, pedido de Ingeniería; registro `Ce07`)
+- «FIN DE LA GRADUACIÓN DEL ESTILO» ya no exige todas las máquinas ni la 1.ª prenda: pide al menos una máquina lista y abre una ventana con lo listo, lo que no se usó y lo que quedó a medias («Guardar y terminar» → `cambio_fin` con `parcial:true`).
+- Al terminar, las que nadie inició quedan `NO_USADA` y las que estaban a medias `SIN_TERMINAR` (su tiempo se guarda). El objetivo sale solo de las máquinas listas; los 15 min de 1.ª prenda se suman solo si se aprobó.
+- La 1.ª prenda se puede iniciar con al menos una máquina lista. Resumen, historial y Excel dicen máquinas listas, no usadas, sin terminar y si hubo 1.ª prenda; las no usadas no entran a los promedios por máquina.
