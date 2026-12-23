@@ -49,7 +49,7 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - Un solo «Subir balance» (21/12/2026, pedido de Christian): queda solo en Balance y tiempos (`#btnSubirBalance`); se quitó de la barra del seguimiento y de la Liberación. Interruptor CEST-SUB `#btnSubirBalance`.
 
 
-## Balance desde el «Tarifado balance», por estilo y variante (23/12/2026, pedido de Christian e Ingeniería; rama `tarifado-balance` hasta su «sube»; registro `Ce06`)
+## Balance desde el «Tarifado balance», por estilo y variante (23/12/2026, pedido de Christian e Ingeniería; registro `Ce06`)
 - Ya no hay botón «Subir balance» (interruptor CEST-SUB oculto, `BT37`): lo carga Claude con `carga/cargar_balances.py`, que toma `Tarifado_balance_*.xlsx` de Descargas. Usa la ventana `abrirSubirBalance` de esta pantalla (sin botón) en un navegador oculto, para no duplicar reglas: si se cambia el lector, cambia la carga. Reemplaza lo que dicen las notas de arriba sobre subir balances en la pantalla.
 - Solo entran los estilos del programa de PCP y los que ya tienen balance. De cada estilo y VARIANTE (`Cod_Variante_Tarifado`) se toma la última `Fecha_Revision`, sea Provisional o Revisado. Las variantes suelen venir sin versión ni tela.
 - Cantidad de máquinas = `hasta` menos el anterior del mismo `cod_fammaq_costura`; se comprueba contra `Fam_Maq_Real`. Va a T STD si `Tipo_Operacion` es COSTURA; si no, a T MAN.
