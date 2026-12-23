@@ -1869,7 +1869,7 @@ function tarjetaSeg(p,D,otraSem){
     '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
     '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+(otraSem?' · semana '+semNum(lunes(new Date(p.fecha_graduacion+'T12:00:00'))):'')+'</span>'+
     '<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
-    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span></button>';
+    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&muyCorto(D.term[p.id].cambio)?'sin evaluar (tiempo muy corto)':D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span></button>';
 }
 // Tarjetas de estilos con filtro y buscador; si el estilo no está en la semana, se busca 8 semanas antes y después
 async function pintarTarjetasSeg(){
@@ -2041,16 +2041,21 @@ async function pintarPersonal(){
 }
 
 /* ---------- resumen de un cambio ---------- */
+/* Tiempo muy corto (Christian, 23/12/2026): si el real es menor que CORTO_PCT % del objetivo, el cambio se guarda pero no se evalúa
+   (ej. todo marcado al final: 54 s contra 14 min daba 1573 %). No entra al cumplimiento ni a «a tiempo». */
+const muyCorto=c=>c.objetivo_min!=null&&c.real_min!=null&&Number(c.real_min)<Number(c.objetivo_min)*(P('CORTO_PCT')||25)/100;
+const evaluable=c=>c.objetivo_min!=null&&c.real_min>0&&!muyCorto(c);
+const cumpDe=c=>muyCorto(c)?null:c.cumplimiento_pct;
 function colorCump(p){ if(p==null) return ['neutro','neu']; return p>=P('CUMP_VERDE')?['','ok']:p>=P('CUMP_NARANJA')?['warn','tarde']:['alert','mal']; }
 function pintarRes(r,cont,conBotones){
-  const c=r.cambio, E=r.etapas||{}, cc=colorCump(c.cumplimiento_pct);
+  const c=r.cambio, E=r.etapas||{}, cc=colorCump(cumpDe(c));
   const ET=[['GRAD','Graduación','#0F7B6C'],['REGRAD','Regraduación','#9B2C1C'],['REV','Revisión en retazo','#1E4E8C'],['ESPERA','Espera de maquinista','#D9661F'],['PRUEBA','Prueba en prenda','#5B3A8C'],['REVP','Revisión en prenda','#1E4E8C'],['CAL','Calidad','#8E2C5A'],['PARADAS','Paradas','#9B2C1C'],['PRIMERA_PRENDA','1.ª prenda','#D9661F']];
   const mx=Math.max(1,...ET.map(x=>Number(E[x[0]]||0)));
   let h=(conBotones?barra('inicio','NUEVO CAMBIO',nombreLinea(c.linea_cod).toUpperCase()+' · Estilo '+c.estilo,'RESUMEN DE GRADUACIÓN'):'<div class="caja"><b>'+esc(nombreLinea(c.linea_cod))+' · Estilo '+esc(c.estilo)+'</b> · '+dmy(c.fin)+'</div>')+
     '<div class="resG"><div class="caja resTot"><span class="cap">Horas totales de graduación</span><b>'+hhmm(Number(r.horas_maquina||0)*60)+' min</b></div>'+
     '<div class="caja"><div class="fila2"><span>Hora de inicio</span><span>'+hm(c.inicio)+'</span></div><div class="fila2"><span>Hora fin</span><span>'+hm(c.fin)+'</span></div>'+(c.maquinas!=null?'<div class="fila2"><span>Máquinas listas</span><span>'+c.listas+' de '+c.maquinas+'</span></div>':'')+(c.no_usadas?'<div class="fila2"><span>No se usaron</span><span>'+c.no_usadas+'</span></div>':'')+(c.sin_terminar?'<div class="fila2"><span>Quedaron sin terminar</span><span>'+c.sin_terminar+'</span></div>':'')+(c.con_primera_prenda===false?'<div class="fila2"><span>1.ª prenda</span><span>Sin aprobar</span></div>':'')+'</div>'+
     '<div class="caja"><span class="cap">Cumplimiento</span><div class="fila2"><span>Objetivo</span><span>'+hhmm(c.objetivo_min)+' min</span></div><div class="fila2"><span>Real (sin almuerzo)</span><span>'+hhmm(c.real_min)+' min</span></div>'+
-    '<div class="cumBox '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,0)+' %':'—')+'</div></div>'+
+    '<div class="cumBox '+cc[1]+'">'+(muyCorto(c)?'<span style="font-size:20px;line-height:1.25;display:block">Tiempo muy corto,<br>no se evalúa</span>':c.cumplimiento_pct!=null?num(c.cumplimiento_pct,0)+' %':'—')+'</div></div>'+
     '<div class="caja resEt"><span class="cap">Tiempo por etapa · minutos de todas las máquinas</span>'+ET.map(x=>{ const v=Number(E[x[0]]||0); return '<div class="barE"><div class="l"><span>'+x[1]+'</span><span>'+num(v,1)+' min</span></div><div class="p"><i style="width:'+(v?Math.max(3,Math.round(v/mx*100)):0)+'%;background:'+x[2]+'"></i></div></div>'; }).join('')+'</div>'+
     '<div class="caja"><span class="cap">Operación con mayor dificultad</span>'+(r.mas_dificil?'<div class="fila2"><span>'+esc(r.mas_dificil.operacion)+' · '+esc(r.mas_dificil.tipo)+'</span><span>'+num(r.mas_dificil.min,1)+' min</span></div>':'<div>—</div>')+'</div>'+
     '<div class="caja"><span class="cap">Máquinas por mecánico</span>'+((r.por_mecanico||[]).map(x=>'<div class="fila2"><span>'+esc(x.mecanico)+'</span><span>'+x.maquinas+' máq.</span></div>').join('')||'<div>—</div>')+'</div></div>';
@@ -2095,7 +2100,7 @@ function filtrados(){
     return (!de||f>=de)&&(!ha||f<=ha)&&(!li||c.linea_cod===li)&&(!es||c.estilo===es)&&(!va||c.variante===va)&&(!me||(r.maquinas||[]).some(m=>m.mecanico===me)); });
 }
 function calcHis(H){
-  const conAmbos=H.filter(r=>r.cambio.objetivo_min!=null&&r.cambio.real_min>0);
+  const conAmbos=H.filter(r=>evaluable(r.cambio)), cortos=H.filter(r=>muyCorto(r.cambio)).length;
   const sObj=conAmbos.reduce((s,r)=>s+Number(r.cambio.objetivo_min),0), sReal=conAmbos.reduce((s,r)=>s+Number(r.cambio.real_min),0);
   const aTiempo=conAmbos.filter(r=>Number(r.cambio.cumplimiento_pct)>=P('CUMP_VERDE')).length;
   const et={}; Object.keys(ETAPA_TXT).forEach(k=>et[k]=0); H.forEach(r=>Object.keys(r.etapas||{}).forEach(k=>et[k]=(et[k]||0)+Number(r.etapas[k]||0)));
@@ -2109,12 +2114,12 @@ function calcHis(H){
   const mecs=Object.keys(mec).map(n=>({n,maq:mec[n].n,prom:mec[n].n?mec[n].min/mec[n].n:0})).sort((a,b)=>b.maq-a.maq);
   const op={}; H.forEach(r=>(r.maquinas||[]).forEach(m=>{ const k=m.tipo+' ('+m.operacion+')'; const o=op[k]||(op[k]={n:0,min:0,rg:0}); o.n++; o.min+=Number(m.min_grad||0); o.rg+=Number(m.n_regraduaciones||0); }));
   const ops=Object.keys(op).map(k=>({k,prom:op[k].min/op[k].n,rg:op[k].rg})).sort((a,b)=>b.prom-a.prom).slice(0,4);
-  return {n:H.length,conAmbos:conAmbos.length,cump:sReal?sObj/sReal*100:null,aTiempo,demora,pareto,totP,mecs,ops,incs};
+  return {n:H.length,conAmbos:conAmbos.length,cortos,cump:sReal?sObj/sReal*100:null,aTiempo,demora,pareto,totP,mecs,ops,incs};
 }
 /* cómo le fue a cada línea con cada estilo y variante; cumplimiento ponderado: Σ objetivo ÷ Σ real de los cambios con objetivo */
 function porLineaEstilo(H){
   const G={}; H.forEach(r=>{ const c=r.cambio, k=[c.linea_cod,c.estilo,c.variante||''].join('|'), o=G[k]||(G[k]={linea:nombreLinea(c.linea_cod),estilo:c.estilo,variante:c.variante||'',n:0,real:0,nr:0,so:0,sr:0,rg:0,par:0,ult:''});
-    o.n++; if(c.real_min!=null){ o.real+=Number(c.real_min); o.nr++; } if(c.objetivo_min!=null&&c.real_min>0){ o.so+=Number(c.objetivo_min); o.sr+=Number(c.real_min); }
+    o.n++; if(c.real_min!=null){ o.real+=Number(c.real_min); o.nr++; } if(evaluable(c)){ o.so+=Number(c.objetivo_min); o.sr+=Number(c.real_min); }
     (r.maquinas||[]).forEach(m=>o.rg+=Number(m.n_regraduaciones||0)); (r.paradas||[]).forEach(x=>o.par+=Number(x.min||0)); if(String(c.fin)>o.ult) o.ult=String(c.fin); });
   return Object.values(G).map(o=>Object.assign(o,{prom:o.nr?o.real/o.nr:null,cump:o.sr?o.so/o.sr*100:null})).sort((a,b)=>a.linea.localeCompare(b.linea)||a.estilo.localeCompare(b.estilo)||a.variante.localeCompare(b.variante));
 }
@@ -2127,8 +2132,8 @@ function pintarHis(){
   if(!H.length){ $('hCuerpo').innerHTML='<div class="vacio">'+((S.his||[]).length?'No hay cambios de estilo con estos filtros. Cambia o limpia los filtros.':'Todavía no hay cambios de estilo terminados.')+'</div>'; return; }
   const k=calcHis(H), cc=colorCump(k.cump);
   let h='<div class="kpis">'+
-    kpi('Cumplimiento',k.cump!=null?num(k.cump,1)+'%':'—','Σ objetivo ÷ Σ tiempo real · '+k.conAmbos+' cambios con objetivo','hero '+cc[0])+
-    kpi('Cambios a tiempo',k.aTiempo+' / '+k.conAmbos,k.conAmbos?num(k.aTiempo/k.conAmbos*100,0)+'% con cumplimiento de 100% o más':'Sin cambios con objetivo','neutro')+
+    kpi('Cumplimiento',k.cump!=null?num(k.cump,1)+'%':'—','Σ objetivo ÷ Σ tiempo real · '+k.conAmbos+' cambios evaluados'+(k.cortos?' · '+k.cortos+' sin evaluar por tiempo muy corto':''),'hero '+cc[0])+
+    kpi('Cambios a tiempo',k.aTiempo+' / '+k.conAmbos,k.conAmbos?num(k.aTiempo/k.conAmbos*100,0)+'% con cumplimiento de 100% o más':'Sin cambios evaluados','neutro')+
     kpi('Cambios guardados',num(k.n),'En el período filtrado','neutro')+
     kpi('Minutos en paradas',num(k.totP,0),'Suma de todas las paradas','neutro')+'</div>';
   h+='<div class="grid">'+
@@ -2153,7 +2158,7 @@ function tablaOps(L){ if(!L.length) return '<div class="vacio">Sin datos.</div>'
 function tablaCambios(H){
   const filtro=['hDesde','hHasta','hLinea','hEstilo','hVar','hMec'].some(id=>$(id).value), V=filtro?H:H.slice(0,500);
   return '<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Variante</th><th>Grupo</th><th>Fecha</th><th>Línea</th><th>Inicio</th><th>Fin</th><th style="text-align:right">Máquinas listas</th><th>1.ª prenda</th><th style="text-align:right">Tiempo real</th><th style="text-align:right">Objetivo</th><th style="text-align:right">Cumplimiento</th><th></th></tr></thead><tbody>'+
-    V.map(r=>{ const c=r.cambio, cc=colorCump(c.cumplimiento_pct); return '<tr><td><b>'+esc(c.estilo)+'</b></td><td>'+esc(c.variante||'—')+'</td><td>'+esc(c.grupo||'')+'</td><td>'+dmy(c.fin)+'</td><td>'+esc(nombreLinea(c.linea_cod))+'</td><td>'+hm(c.inicio)+'</td><td>'+hm(c.fin)+'</td><td style="text-align:right">'+(c.maquinas!=null?c.listas+' de '+c.maquinas:'—')+'</td><td>'+(c.con_primera_prenda===false?'<span class="st tarde">Sin aprobar</span>':'Aprobada')+'</td><td style="text-align:right">'+minTxt(c.real_min)+'</td><td style="text-align:right">'+minTxt(c.objetivo_min)+'</td><td style="text-align:right"><span class="st '+cc[1]+'">'+(c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—')+'</span></td><td><button class="btn det" type="button" data-id="'+c.id+'">Resumen</button></td></tr>'; }).join('')+
+    V.map(r=>{ const c=r.cambio, cc=colorCump(cumpDe(c)); return '<tr><td><b>'+esc(c.estilo)+'</b></td><td>'+esc(c.variante||'—')+'</td><td>'+esc(c.grupo||'')+'</td><td>'+dmy(c.fin)+'</td><td>'+esc(nombreLinea(c.linea_cod))+'</td><td>'+hm(c.inicio)+'</td><td>'+hm(c.fin)+'</td><td style="text-align:right">'+(c.maquinas!=null?c.listas+' de '+c.maquinas:'—')+'</td><td>'+(c.con_primera_prenda===false?'<span class="st tarde">Sin aprobar</span>':'Aprobada')+'</td><td style="text-align:right">'+minTxt(c.real_min)+'</td><td style="text-align:right">'+minTxt(c.objetivo_min)+'</td><td style="text-align:right"><span class="st '+cc[1]+'">'+(muyCorto(c)?'Tiempo muy corto':c.cumplimiento_pct!=null?num(c.cumplimiento_pct,1)+'%':'—')+'</span></td><td><button class="btn det" type="button" data-id="'+c.id+'">Resumen</button></td></tr>'; }).join('')+
     '</tbody></table></div>'+(!filtro&&H.length>500?'<div class="lsTope500">Se muestran los 500 registros más recientes de '+num(H.length)+'. Usa los filtros para ver los demás.</div>':'');
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#hCuerpo button.det'); if(!b) return;
@@ -2167,7 +2172,7 @@ window.LS_XLS={clase:'btn',ancla:function(){ return $('xlsAncla'); },datos:funct
   const per=[$('hDesde').value?dmy($('hDesde').value):'inicio',$('hHasta').value?dmy($('hHasta').value):'hoy'].join(' a ');
   return {titulo:'Historial de cambios de estilo',sub:'Período: '+per+($('hLinea').value?' · '+nombreLinea($('hLinea').value):'')+($('hEstilo').value?' · Estilo '+$('hEstilo').value:'')+($('hVar').value?' · Variante '+$('hVar').value:'')+($('hMec').value?' · '+$('hMec').value:''),
     resumen:[
-      {titulo:'Resumen',nota:'Cumplimiento = Σ objetivo ÷ Σ tiempo real de los cambios con objetivo. A tiempo = cumplimiento de 100% o más.',
+      {titulo:'Resumen',nota:'Cumplimiento = Σ objetivo ÷ Σ tiempo real de los cambios evaluados (sin los de tiempo muy corto). A tiempo = cumplimiento de 100% o más.',
        columnas:[col('n','Cambios','entero'),col('cump','Cumplimiento','porcentaje'),col('at','Cambios a tiempo','entero'),col('par','Minutos en paradas','decimal')],
        filas:[{n:k.n,cump:k.cump!=null?k.cump/100:null,at:k.aTiempo,par:k.totP}]},
       {titulo:'¿Dónde se demora?',nota:'Minutos promedio por etapa en cada cambio.',columnas:[col('t','Etapa','texto'),col('v','Min promedio por cambio','decimal')],filas:k.demora},
@@ -2175,8 +2180,8 @@ window.LS_XLS={clase:'btn',ancla:function(){ return $('xlsAncla'); },datos:funct
       {titulo:'Mecánicos',nota:'Minutos promedio por máquina = graduación + regraduación.',columnas:[col('n','Mecánico','texto'),col('maq','Máquinas','entero'),col('prom','Min por máquina','decimal')],filas:k.mecs},
       {titulo:'Cómo le fue a cada línea con cada estilo',nota:'Cumplimiento = Σ objetivo ÷ Σ tiempo real de los cambios con objetivo.',columnas:[col('linea','Línea','texto'),col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('n','Cambios','entero'),col('prom','Tiempo real promedio (min)','decimal'),col('cu','Cumplimiento','porcentaje'),col('rg','Regraduaciones','entero'),col('par','Minutos en paradas','decimal')],filas:porLineaEstilo(H).map(x=>Object.assign({},x,{cu:x.cump!=null?x.cump/100:null}))}],
     detalle:{nota:'Una fila por cambio de estilo terminado.',
-      columnas:[col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('balv','Versión del balance','texto'),col('bals','Estado del balance','texto'),col('balf','Fecha del balance','fecha'),col('grupo','Grupo','texto'),col('linea','Línea','texto'),col('fecha','Fecha','fecha'),col('ini','Inicio','texto'),col('fin','Fin','texto'),col('ml','Máquinas listas','entero'),col('mt','Máquinas del balance','entero'),col('mn','No se usaron','entero'),col('ms','Sin terminar','entero'),col('pp','1.ª prenda','texto'),col('real','Tiempo real (min)','decimal'),col('obj','Objetivo (min)','decimal'),col('cump','Cumplimiento','porcentaje'),col('hmaq','Horas-máquina','decimal')].concat(Object.keys(ETAPA_TXT).map(e=>col('e_'+e,ETAPA_TXT[e]+' (min)','decimal'))),
-      filas:H.map(r=>{ const c=r.cambio, o={estilo:c.estilo,variante:c.variante||'',balv:c.balance_version||'',bals:c.balance_status||'',balf:c.fecha_balance?String(c.fecha_balance).slice(0,10):null,grupo:c.grupo,linea:nombreLinea(c.linea_cod),fecha:String(c.fin).slice(0,10),ini:hm(c.inicio),fin:hm(c.fin),ml:c.listas,mt:c.maquinas,mn:c.no_usadas||0,ms:c.sin_terminar||0,pp:c.con_primera_prenda===false?'Sin aprobar':'Aprobada',real:c.real_min,obj:c.objetivo_min,cump:c.cumplimiento_pct!=null?c.cumplimiento_pct/100:null,hmaq:r.horas_maquina};
+      columnas:[col('estilo','Estilo','texto'),col('variante','Variante','texto'),col('balv','Versión del balance','texto'),col('bals','Estado del balance','texto'),col('balf','Fecha del balance','fecha'),col('grupo','Grupo','texto'),col('linea','Línea','texto'),col('fecha','Fecha','fecha'),col('ini','Inicio','texto'),col('fin','Fin','texto'),col('ml','Máquinas listas','entero'),col('mt','Máquinas del balance','entero'),col('mn','No se usaron','entero'),col('ms','Sin terminar','entero'),col('pp','1.ª prenda','texto'),col('real','Tiempo real (min)','decimal'),col('obj','Objetivo (min)','decimal'),col('cump','Cumplimiento','porcentaje'),col('ev','Se evalúa','texto'),col('hmaq','Horas-máquina','decimal')].concat(Object.keys(ETAPA_TXT).map(e=>col('e_'+e,ETAPA_TXT[e]+' (min)','decimal'))),
+      filas:H.map(r=>{ const c=r.cambio, o={estilo:c.estilo,variante:c.variante||'',balv:c.balance_version||'',bals:c.balance_status||'',balf:c.fecha_balance?String(c.fecha_balance).slice(0,10):null,grupo:c.grupo,linea:nombreLinea(c.linea_cod),fecha:String(c.fin).slice(0,10),ini:hm(c.inicio),fin:hm(c.fin),ml:c.listas,mt:c.maquinas,mn:c.no_usadas||0,ms:c.sin_terminar||0,pp:c.con_primera_prenda===false?'Sin aprobar':'Aprobada',real:c.real_min,obj:c.objetivo_min,cump:cumpDe(c)!=null?c.cumplimiento_pct/100:null,ev:muyCorto(c)?'No: tiempo muy corto':evaluable(c)?'Sí':'No: sin objetivo',hmaq:r.horas_maquina};
         Object.keys(ETAPA_TXT).forEach(e=>o['e_'+e]=(r.etapas||{})[e]||0); return o; })}};
 }};
 
@@ -2551,7 +2556,7 @@ const T={
   ['¿Cómo va la 1.ª prenda?','<ol><li><b>▶ INICIAR 1.ª PRENDA</b> (con las máquinas que se usan ya listas).</li><li>El supervisor mide: <b>✓ MEDIDA · DAR A CALIDAD</b>.</li><li>Calidad: <b>✓ CALIDAD APROBÓ</b> o <b>✕ RECHAZADA (Corregir)</b>.</li><li>Aprobada: <b>FIN DE LA GRADUACIÓN DEL ESTILO</b>.</li></ol>'],
   ['La rechazaron, ¿y ahora?','Se corrige y vuelve a medición. Cada rechazo queda contado en el resumen.']]],
  res:['Resumen del cambio',[
-  ['¿Cómo leo el cumplimiento?','Cumplimiento = objetivo ÷ tiempo real (sin almuerzo). 100 % o más: a tiempo; menos: se demoró. Abajo ves en qué etapa se fue el tiempo.'],
+  ['¿Cómo leo el cumplimiento?','Cumplimiento = objetivo ÷ tiempo real (sin almuerzo). 100 % o más: a tiempo; menos: se demoró. Si dice «Tiempo muy corto, no se evalúa», el tiempo real fue menor que la cuarta parte del objetivo: el cambio queda guardado, pero no cuenta en el cumplimiento. Abajo ves en qué etapa se fue el tiempo.'],
   ['¿Dónde veo este cambio después?','En <b>Historial de cambios</b>, con su botón Resumen.']]],
  tablero:['Seguimiento por estilo',[
   ['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. Debajo, cada estilo en una tarjeta; tócala y se abre una ventana con su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
@@ -2564,7 +2569,7 @@ const T={
   ['¿Cómo veo otra semana?','Con las flechas ‹ › de la barra.'],
   ['¿Dónde está el historial o el balance?','En la barra de arriba: <b>Historial</b> y <b>Balance y tiempos</b>. Para volver, toca <b>← Seguimiento</b> abajo a la izquierda.']]],
  his:['Historial de cambios',[
-  ['¿Cómo se calcula el cumplimiento?','Suma de minutos objetivo ÷ suma de minutos reales de los cambios filtrados.'],
+  ['¿Cómo se calcula el cumplimiento?','Suma de minutos objetivo ÷ suma de minutos reales de los cambios filtrados. Los de tiempo muy corto no cuentan.'],
   ['¿Qué es el Pareto de incidencias?','Las paradas ordenadas por minutos perdidos. Las rojas suman el 80 % del tiempo: son las que conviene atacar primero.'],
   ['¿Cómo descargo el Excel?','Con <b>Descargar Excel</b> (solo en computadora). Sale con los filtros puestos.']]],
  bal:['Balance y tiempos',[
