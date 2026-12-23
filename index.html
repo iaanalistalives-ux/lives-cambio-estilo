@@ -2194,7 +2194,7 @@ async function cargarBal(){
     S.ini=await api('inicio'); const d=await api('balances'); err('');
     const B=d.balances||[];
     $('balLista').innerHTML=B.length?'<div class="tscroll"><table><thead><tr><th>Estilo</th><th>Variante</th><th>Versión</th><th>Estado</th><th>Fecha del balance</th><th style="text-align:right">Máquinas</th><th>Subido</th><th></th></tr></thead><tbody>'+
-      B.map(b=>'<tr><td><b>'+esc(b.estilo)+'</b></td><td>'+esc(b.variante||'1')+'</td><td>'+esc(b.version||'')+'</td><td>'+esc(b.status||'')+'</td><td>'+dmy(b.fecha_balance)+'</td><td style="text-align:right">'+num(b.maquinas)+'</td><td>'+dmy(b.subido_en)+' · '+esc(b.subido_por||'')+'</td><td><button class="btn verBal" type="button" data-id="'+b.id+'">Ver</button></td></tr>').join('')+'</tbody></table></div>'
+      B.map(b=>'<tr><td><b>'+esc(b.estilo)+'</b></td><td>'+esc(b.variante||'1')+'</td><td>'+esc(b.version||'')+'</td><td>'+esc(b.status||'')+'</td><td>'+dmy(b.fecha_balance)+'</td><td style="text-align:right">'+num(b.maquinas)+'</td><td>'+dmy(b.subido_en)+'</td><td><button class="btn verBal" type="button" data-id="'+b.id+'">Ver</button></td></tr>').join('')+'</tbody></table></div>'
       :'<div class="vacio">Aún no hay balances.</div>';
     $('balLista').querySelectorAll('.verBal').forEach(x=>x.addEventListener('click',()=>verBalance(Number(x.dataset.id))));
     pintarMinutos(); pintarTipos();
