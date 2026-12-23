@@ -62,3 +62,6 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - Al terminar, las que nadie inició quedan `NO_USADA` y las que estaban a medias `SIN_TERMINAR` (su tiempo se guarda). El objetivo sale solo de las máquinas listas; los 15 min de 1.ª prenda se suman solo si se aprobó.
 - La 1.ª prenda se puede iniciar con al menos una máquina lista. Resumen, historial y Excel dicen máquinas listas, no usadas, sin terminar y si hubo 1.ª prenda; las no usadas no entran a los promedios por máquina.
 - Tiempo muy corto (23/12/2026, `Ce08`): si el real es menor que `CORTO_PCT` % del objetivo (25, por confirmar con Ingeniería), el cambio se guarda pero no se evalúa: dice «Tiempo muy corto» y no entra al cumplimiento ni a «a tiempo». La pantalla y `cambio_fin` usan la misma regla.
+
+## Poner línea y fecha con el estilo fijo (23/12/2026, pedido de Christian)
+- Desde «Poner línea y fecha» el estilo ya está elegido: la ventana lo muestra fijo (`#pFijo`: grupos, cliente, prendas y si tiene balance), sin buscador ni lista; solo se llenan variante, línea y fecha. «+ Programar estilo» sigue con buscador y lista.

@@ -1381,8 +1381,14 @@ async function formProgramar(edit,preEst){
   try{ if(!ESTILOS||!edit||!ESTILOS.some(e=>e.estilo===edit.estilo)) ESTILOS=(await api('estilos')).estilos||[]; }
   catch(e){ $('hoja').innerHTML=cab('Programar estilo')+'<div class="msg">'+esc(e.message)+'</div>'; return; }
   const lin=(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join('');
-  let h=cab(edit?'Cambiar línea, fecha o variante · '+esc(edit.estilo):'Programar estilo',edit?'':'Estilos de la planta en el programa de PCP');
-  if(!edit){
+  /* desde «Poner línea y fecha» el estilo ya está elegido: va fijo, sin buscador ni lista (Christian, 23/12/2026) */
+  const fijo=!edit&&preEst?ESTILOS.find(e=>e.estilo===preEst):null;
+  let h=cab(edit?'Cambiar línea, fecha o variante · '+esc(edit.estilo):fijo?'Poner línea y fecha · '+esc(fijo.estilo):'Programar estilo',edit||fijo?'':'Estilos de la planta en el programa de PCP');
+  if(fijo){
+    h+='<input type="hidden" id="pEst" value="'+esc(fijo.estilo)+'"><div class="fijo" id="pFijo" style="flex-wrap:wrap"><b>Estilo '+esc(fijo.estilo)+'</b>'+
+       [(fijo.grupos||[]).join(', ')||fijo.grupo,fijo.cliente,num(fijo.prendas)+' prendas'].filter(Boolean).map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+
+       '<span class="st '+(fijo.tiene_balance?'ok':'tarde')+'">'+(fijo.tiene_balance?'Con balance':'Sin balance')+'</span></div>';
+  } else if(!edit){
     h+='<div class="campo"><label>Estilo</label><input type="search" id="pBus" inputmode="numeric" placeholder="Buscar estilo…" autocomplete="off" data-ls-fijo>'+
        '<select id="pEst" size="7" style="margin-top:6px;height:auto">'+ESTILOS.map(e=>'<option value="'+esc(e.estilo)+'">'+esc(e.estilo)+' · '+esc(e.grupo||'')+' · '+esc(e.cliente||'')+(e.tiene_balance?' · balance ✓':'')+'</option>').join('')+'</select>'+
        '<div class="ayuda" id="pInfo"></div></div>';
@@ -1393,7 +1399,7 @@ async function formProgramar(edit,preEst){
      '<div class="msg" id="pMsg"></div><div class="acciones"><button class="btn primary grande" type="button" id="pOk">Guardar</button><button class="btn" type="button" onclick="cerrar()">Cancelar</button></div>';
   $('hoja').innerHTML=h;
   if(edit){ $('pLin').value=edit.linea_cod; $('pFec').value=edit.fecha_graduacion; }
-  sinGuardar=()=>!edit&&(!!($('pEst')&&$('pEst').value)||!!$('pFec').value);
+  sinGuardar=()=>!edit&&(!!(!fijo&&$('pEst').value)||!!$('pLin').value||!!$('pFec').value);
   const variantes=()=>{ const e=ESTILOS.find(x=>x.estilo===(edit?edit.estilo:$('pEst').value)); return (e&&e.variantes)||[]; };
   /* estilo + variante: con esos dos la base ya da el último balance, provisional o revisado (Ingeniería, 23/12/2026) */
   const verVariante=async()=>{ const v=variantes().find(x=>x.variante===($('pVar')||{}).value), box=$('pOps'); if(!box) return;
@@ -1408,7 +1414,8 @@ async function formProgramar(edit,preEst){
     box.innerHTML='<div class="campo"><label>Variante</label><select id="pVar">'+(V.length>1?'<option value="">Elige la variante…</option>':'')+V.map(v=>'<option value="'+esc(v.variante)+'">Variante '+esc(v.variante)+(v.version?' · versión '+esc(v.version):'')+' · '+esc(v.status||'')+' '+dmy(v.fecha_balance)+' · '+num(v.operaciones)+' operaciones</option>').join('')+'</select></div><div id="pOps"></div>';
     if(act&&V.some(v=>v.variante===act)) $('pVar').value=act; $('pVar').addEventListener('change',verVariante); verVariante(); };
   if(edit) pintaVar(edit.variante);
-  if(!edit){
+  if(fijo) pintaVar();
+  if(!edit&&!fijo){
     const info=()=>{ pintaVar(); const e=ESTILOS.find(x=>x.estilo===$('pEst').value); $('pInfo').textContent=e?('Grupos: '+(e.grupos||[]).join(', ')+' · '+num(e.prendas)+' prendas en el programa'):''; };
     $('pEst').addEventListener('change',info);
     if(preEst){ $('pEst').value=preEst; info(); }
