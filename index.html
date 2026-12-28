@@ -746,6 +746,18 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 .semTx{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;min-width:150px;text-align:center;}
 .semTx .tag{font-size:11px;font-weight:700;padding:1px 9px;border-radius:20px;background:var(--warm-light);color:var(--stone);margin-top:2px;}
 .semTx .tag.hoy{background:#DCEFEA;color:#0B5E52;}
+.semIr{font:inherit;color:inherit;background:none;border:1px dashed transparent;border-radius:10px;padding:4px 10px;cursor:pointer;}
+.semIr b::after{content:" ▾";font-size:.75em;opacity:.7;}
+.semIr:hover,.semIr:focus-visible{border-color:#0F7A5A;background:rgba(15,122,90,.08);}
+.semL{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto;padding:2px;}
+.semA{font-size:12px;font-weight:700;color:#5F726C;margin:6px 4px 0;}
+.semF{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:10px;text-align:left;font:inherit;color:#1F2A30;background:#fff;border:1px solid #CFDAD5;border-radius:10px;padding:12px;min-height:48px;cursor:pointer;}
+.semF em{font-style:normal;font-size:12.5px;color:#5F726C;}
+.semF .tag{font-style:normal;font-size:11px;font-weight:700;padding:1px 9px;border-radius:20px;background:var(--warm-light);color:var(--stone);white-space:nowrap;}
+.semF .tag.hoy{background:#DCEFEA;color:#0B5E52;}
+.semF:hover{border-color:#0F7A5A;}
+.semF.act{border:2px solid #0F7A5A;background:#E3F4EE;}
+@media(max-width:700px){.semF{grid-template-columns:1fr auto;gap:3px 10px;}.semF span{grid-row:2;grid-column:1/3;}}
 .cap{font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--stone);}
 .caja{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px;}
 .btnG{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:62px;border-radius:16px;border:none;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.4px;cursor:pointer;color:#fff;background:var(--sage);margin-top:10px;}
@@ -1124,7 +1136,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
   <!-- ================= LIBERACIÓN ================= -->
   <section class="vista" id="vLib">
     <div class="bar" id="libBarLista">
-      <span class="sem"><button class="btn" type="button" id="libAnt" aria-label="Semana anterior">‹</button><span class="semTx"><b id="libSem"></b><span class="tag" id="libTag"></span></span><button class="btn" type="button" id="libSig" aria-label="Semana siguiente">›</button></span>
+      <span class="sem"><button class="btn" type="button" id="libAnt" aria-label="Semana anterior">‹</button><button type="button" class="semTx semIr" id="libIr" title="Ir a otra semana" aria-label="Ir a otra semana"><b id="libSem"></b><span class="tag" id="libTag"></span></button><button class="btn" type="button" id="libSig" aria-label="Semana siguiente">›</button></span>
       <select id="libLinea"><option value="">Todas las líneas</option></select>
       <input type="search" id="libBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo">
       <span class="spacer"></span>
@@ -1268,6 +1280,19 @@ function semNum(l){ const t=new Date(l); t.setDate(t.getDate()+3); const y=new D
 function semRango(l){ const f=new Date(l); f.setDate(f.getDate()+6); return l.getDate()+' '+MES[l.getMonth()]+' al '+f.getDate()+' '+MES[f.getMonth()]; }
 function semTag(l){ const h=lunes(new Date()), d=Math.round((l-h)/(7*864e5)); return d===0?['Esta semana','hoy']:d===1?['Próxima semana','']:d<0?['Semana pasada','']:['Más adelante','']; }
 function pintarSem(l,idNum,idTag){ $(idNum).innerHTML='Semana '+semNum(l)+'<span class="rg"><i> · </i>'+esc(semRango(l))+'</span>'; const t=semTag(l); $(idTag).textContent=t[0]; $(idTag).className='tag '+t[1]; }
+/* ir directo a una semana (28/12/2026, pedido de Christian): lista solo las semanas con estilos, medio año antes y después */
+async function elegirSemana(actual,traer,ir){
+  abrir('<div class="vacio">Cargando…</div>');
+  const t=cab('Ir a la semana','Solo las que tienen estilos'), hoy=lunes(new Date()), a=new Date(hoy), b=new Date(hoy); a.setDate(a.getDate()-182); b.setDate(b.getDate()+188);
+  let L; try{ L=await traer({desde:ymd(a),hasta:ymd(b)}); }catch(e){ $('hoja').innerHTML=t+'<div class="msg">'+esc(e.message)+'</div>'; return; }
+  const M={}; L.forEach(p=>{ const k=ymd(lunes(fIso(p.fecha_graduacion))), o=M[k]=M[k]||{n:0,l:0}; o.n++; if(p.entregadas>=p.areas) o.l++; });
+  const K=Object.keys(M).sort(), act=ymd(actual), h=ymd(hoy); let an='';
+  $('hoja').innerHTML=t+(K.length?'<div class="semL">'+K.map(k=>{ const d=fIso(k), m=new Date(d); m.setDate(m.getDate()+3); const y=m.getFullYear(), g=semTag(d), o=M[k];
+    const cabA=y!==an?'<div class="semA">'+(an=y)+'</div>':'';
+    return cabA+'<button type="button" class="semF'+(k===act?' act':'')+'" data-s="'+k+'"><b>Semana '+semNum(d)+'</b><span>'+esc(semRango(d))+(k===h||g[0]==='Próxima semana'?' <i class="tag'+(k===h?' hoy':'')+'">'+g[0]+'</i>':'')+'</span><em>'+o.n+(o.n===1?' estilo':' estilos')+' · '+o.l+(o.l===1?' liberado':' liberados')+'</em></button>'; }).join('')+'</div>':'<div class="vacio">Todavía no hay semanas con estilos.</div>');
+  $('hoja').querySelectorAll('.semF').forEach(x=>x.addEventListener('click',()=>{ cerrar(true); ir(fIso(x.dataset.s)); }));
+  const v=$('hoja').querySelector('.act')||[...$('hoja').querySelectorAll('.semF')].find(x=>x.dataset.s>=h); if(v) v.scrollIntoView({block:'center'});
+}
 const sinPermiso=()=>supervision()?'Modo supervisión: solo puedes ver.':'Solo para quien registra.';
 
 /* sin balance: o no está en el Tarifado, o el estilo tiene varias variantes y nadie eligió cuál */
@@ -1306,6 +1331,7 @@ async function cargarLib(){
 $('libAnt').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()-7); cargarLib(); });
 $('libSig').addEventListener('click',()=>{ S.semLib.setDate(S.semLib.getDate()+7); cargarLib(); });
 $('libLinea').addEventListener('change',cargarLib);
+$('libIr').addEventListener('click',()=>elegirSemana(S.semLib,async rg=>{ const fl=$('libLinea').value; return ((await api('semana',rg)).programas||[]).filter(p=>!fl||p.linea_cod===fl); },d=>{ S.semLib=d; $('libBus').value=''; cargarLib(); }));
 let libBusT=null; $('libBus').addEventListener('input',()=>{ clearTimeout(libBusT); libBusT=setTimeout(cargarLib,350); });
 $('libVolver').addEventListener('click',()=>{ S.libSel=null; cargarLib(); });
 /* Estilos de la planta en el programa de PCP que no van a liberación: ya están o ya pasaron por la línea, o PCP no les puso línea. Solo informa */
@@ -1469,12 +1495,13 @@ async function cargarEstilos(){
   camIr('estilos'); pararRelojes();
   const L=lineaObj();
   $('cEstilos').innerHTML=barra('inicio','INICIO',nombreLinea(S.linea)+' · '+(L.supervisor||''),'')+
-    '<div class="caja" style="display:flex;justify-content:center;align-items:center;gap:10px"><button class="btn" type="button" id="eAnt" aria-label="Semana anterior">‹</button><span class="semTx"><b id="eSem"></b><span class="tag" id="eTag"></span></span><button class="btn" type="button" id="eSig" aria-label="Semana siguiente">›</button></div>'+
+    '<div class="caja" style="display:flex;justify-content:center;align-items:center;gap:10px"><button class="btn" type="button" id="eAnt" aria-label="Semana anterior">‹</button><button type="button" class="semTx semIr" id="eIr" title="Ir a otra semana" aria-label="Ir a otra semana"><b id="eSem"></b><span class="tag" id="eTag"></span></button><button class="btn" type="button" id="eSig" aria-label="Semana siguiente">›</button></div>'+
     '<div class="cap" style="margin:4px 2px 8px">Elige el estilo que ingresa</div><div id="eLista"><div class="vacio">Cargando…</div></div>'+
     '<button type="button" class="btnG" id="btnIniciarCambio" disabled>Elige un estilo liberado</button><div class="msg" id="camMsg"></div>';
   pintarSem(S.semCam,'eSem','eTag');
   $('eAnt').addEventListener('click',()=>{ S.semCam.setDate(S.semCam.getDate()-7); cargarEstilos(); });
   $('eSig').addEventListener('click',()=>{ S.semCam.setDate(S.semCam.getDate()+7); cargarEstilos(); });
+  $('eIr').addEventListener('click',()=>elegirSemana(S.semCam,async rg=>(await api('linea',Object.assign({linea_cod:S.linea},rg))).programas||[],d=>{ S.semCam=d; cargarEstilos(); }));
   $('btnIniciarCambio').addEventListener('click',iniciarCambio);
   try{
     const d=await api('linea',Object.assign({linea_cod:S.linea},rango(S.semCam))); err('');
@@ -1938,11 +1965,12 @@ function barraSeg(){
     '<button class="btn" type="button" id="sgPer">👥 Personal</button>'+
     '<button class="btn" type="button" id="sgHis">Historial</button><button class="btn" type="button" id="sgBal">Balance y tiempos</button>'+
     '<span class="spacer"></span><button class="btn" type="button" id="sgAnt" aria-label="Semana anterior">‹</button>'+
-    '<span class="sgSemT"><b>Semana '+semNum(S.semSeg)+'</b> · '+semRango(S.semSeg)+'</span><button class="btn" type="button" id="sgSig" aria-label="Semana siguiente">›</button></div>';
+    '<button type="button" class="sgSemT semIr" id="sgIr" title="Ir a otra semana" aria-label="Ir a otra semana">'+'<b>Semana '+semNum(S.semSeg)+'</b> · '+semRango(S.semSeg)+'</button><button class="btn" type="button" id="sgSig" aria-label="Semana siguiente">›</button></div>';
 }
 function enlazarBarraSeg(){
   $('sgAnt').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()-7); S.segSel=null; pintarSeguimiento(); });
   $('sgSig').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()+7); S.segSel=null; pintarSeguimiento(); });
+  $('sgIr').addEventListener('click',()=>elegirSemana(S.semSeg,async rg=>(await api('semana',rg)).programas||[],d=>{ S.semSeg=d; S.segSel=null; pintarSeguimiento(); }));
   $('sgReg').addEventListener('click',()=>abrirVista('reg'));
   $('sgLib').addEventListener('click',abrirLiberarPC);
   $('sgPer').addEventListener('click',abrirPersonal);
@@ -2504,6 +2532,7 @@ const T={
   ['Desapareció un estilo','PCP lo pasó a un taller o lo quitó de las líneas. Si vuelve a la planta, reaparece solo con las entregas que ya tenía.'],
   ['¿Qué es elegir la variante?','Algunos estilos tienen más de una forma de coserse en el Tarifado y PCP no dice cuál va. Abre el estilo y toca <b>Elegir variante</b> (Ingeniería). Si tiene una sola, sale elegida.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
+  ['¿Cómo salto a otra semana?','Toca el nombre de la semana, arriba: sale la lista de las que tienen estilos, con cuántos hay y cuántos están liberados. Toca una y vas directo.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no sale, PCP no lo tiene por entrar a una línea de la planta LIVES. En la computadora, los que ya están o ya pasaron por la línea salen abajo.'],
   ['¿De dónde sale el balance?','Del Tarifado de Costura del sistema. Se pone al día junto con los demás reportes: aquí no se sube ningún archivo. Si un estilo dice <b>Sin balance</b>, su balance todavía no está en el Tarifado: avisa a Ingeniería.']]],
  inicio:['Cambio de estilo · inicio',[
@@ -2540,7 +2569,7 @@ const T={
   ['¿Cómo registro desde la computadora?','Con <b>＋ Registrar</b> se abre el mismo paso a paso del celular en una ventana. Al cerrarla, el seguimiento se pone al día.'],
   ['¿Cómo libero un estilo desde aquí?','Con <b>✓ Liberar</b> se abre la Liberación de estilos en una ventana (si tienes un estilo elegido, abre directo el suyo). Cada área marca su entrega; con las 8 queda <b>LIBERADO</b>. Al cerrar, el seguimiento se pone al día.'],
   ['¿Cómo cambio al supervisor o al mecánico de una línea?','Con <b>👥 Personal</b>: eliges supervisor y mecánico titular y presionas Guardar en esa línea.'],
-  ['¿Cómo veo otra semana?','Con las flechas ‹ › de la barra.'],
+  ['¿Cómo veo otra semana?','Con las flechas ‹ › pasas de una en una. Para saltar varias, toca el nombre de la semana: sale la lista de las que tienen estilos.'],
   ['¿Dónde está el historial o el balance?','En la barra de arriba: <b>Historial</b> y <b>Balance y tiempos</b>. Se abren en una ventana; para volver, toca <b>✕ Cerrar</b>.']]],
  his:['Historial de cambios',[
   ['¿Cómo se calcula el cumplimiento?','Suma de minutos objetivo ÷ suma de minutos reales de los cambios filtrados. Los de tiempo muy corto no cuentan.'],

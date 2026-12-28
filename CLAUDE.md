@@ -82,3 +82,6 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - «Ya está en la línea», «Ya pasó por la línea» y los que PCP dejó sin línea salen abajo solo como información, sin botones (computadora).
 - Lo único manual: marcar entregas y «Elegir variante» (`formVariante`, `#bVar`, interruptor CEST-PRG `.ppBtn`) cuando el estilo tiene más de una en el Tarifado. Se quitaron `formProgramar`, «+ Programar graduación», «Confirmar», «Cambiar», «Usar lo de PCP» y «Quitar de la programación».
 - `cest_api` rechaza `programar`, `programa_anular` y cualquier cambio de línea o fecha en `programa_editar`. Un error de PCP se corrige en su Excel y se vuelve a subir.
+
+## Salto directo de semana (28/12/2026, pedido de Christian)
+- Tocar el nombre de la semana (`#libIr`, `#sgIr`, `#eIr`; `elegirSemana`) abre la lista de semanas con estilos, medio año antes y después, con cuántos hay y cuántos liberados. Respeta la línea elegida. Las flechas siguen igual. Usa las lecturas `semana` y `linea`; no lleva interruptor porque es un filtro.
