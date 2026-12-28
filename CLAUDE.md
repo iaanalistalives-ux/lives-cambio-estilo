@@ -65,3 +65,6 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 
 ## Poner línea y fecha con el estilo fijo (23/12/2026, pedido de Christian)
 - Desde «Poner línea y fecha» el estilo ya está elegido: la ventana lo muestra fijo (`#pFijo`: grupos, cliente, prendas y si tiene balance), sin buscador ni lista; solo se llenan variante, línea y fecha. «+ Programar estilo» sigue con buscador y lista.
+
+## Todos los botones en ventana (28/12/2026, pedido de Christian)
+- Registrar, Liberar, Personal, Historial y Balance y tiempos abren en ventana, también las tarjetas de `?vista=menu`, «✓ Liberación de estilos» y «VER HISTORIAL» del celular (ahí a pantalla completa). Función única `abrirVista(v)` (`lib`, `his`, `bal`, `reg`; títulos en `VENT`): la misma pantalla con `?vista=…&emb=1`; pasa `usuario` y `linea`. Al cerrar, `alVolver` pone al día lo que quedó detrás. Reemplaza lo dicho arriba sobre volver con «← Seguimiento»: esa pastilla solo sale con un link directo (`?vista=his`, `bal` o `lib`), que sigue funcionando. Un botón nuevo de esta herramienta también abre en ventana.

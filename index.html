@@ -893,7 +893,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 }
 @media print{.ceBanda{display:none;}}
 /* ===== seguimiento por estilo (computadora) ===== */
-html.emb .ceBanda,html.emb #btnMenu{display:none!important;}
+html.emb .ceBanda,html.emb #btnMenu,html.emb #lsFrToast{display:none!important;}
 .hoja.full{max-width:min(96vw,1900px);height:92vh;display:flex;flex-direction:column;}
 .sgFr{flex:1;width:100%;border:0;border-radius:10px;background:#F1F6F4;min-height:0;}
 .sgBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(14,59,54,.08);padding:10px 14px;margin-bottom:14px;}
@@ -1089,6 +1089,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
   .kpis{grid-template-columns:1fr 1fr;} .kpi .v{font-size:32px;}
   .grid>*{grid-column:span 12!important;}
   .hoja{padding:14px 12px;border-radius:0;min-height:100vh;} .fondo{padding:0;}
+  .hoja.full{max-width:none;height:100vh;height:100dvh;min-height:0;padding:10px 6px 0;} .hoja.full .cab{padding:0 6px;margin-bottom:8px;} .hoja.full .cab .s{display:none;} .hoja.full .sgFr{border-radius:0;}
   .botonera{grid-template-columns:1fr;}
   .cwrap{height:260px;}
 }
@@ -1245,7 +1246,7 @@ function ir(v){
   try{ const u=new URL(location.href); if(v==='menu') u.searchParams.delete('vista'); else u.searchParams.set('vista',v); history.replaceState(null,'',u); }catch(e){}
   window.scrollTo(0,0);
 }
-document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>ir(b.dataset.ir)));
+document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>b.dataset.ir==='cam'?ir('cam'):abrirVista(b.dataset.ir)));
 $('btnMenu').addEventListener('click',()=>ir('cam'));
 
 /* ---------- ventana ---------- */
@@ -1496,7 +1497,7 @@ function pintarInicio(){
       '<button type="button" class="btnG" id="cSeguir">Continuar</button>';
   h+='<button type="button" class="btn cLibB" id="cLib">✓ Liberación de estilos</button>';
   $('cInicio').innerHTML=h;
-  $('cLib').addEventListener('click',()=>ir('lib'));
+  $('cLib').addEventListener('click',()=>abrirVista('lib'));
   const apTxt=()=>{ const n=S.apoyos.size; if($('apTxt')) $('apTxt').textContent=n?n+(n===1?' elegido':' elegidos'):'Sin elegir'; }; apTxt();
   $('cInicio').querySelectorAll('.bigSel').forEach(b=>b.addEventListener('click',()=>{ S.linea=b.dataset.l; try{localStorage.setItem(LINEA_KEY,S.linea);}catch(e){} S.progSel=null; pintarInicio(); }));
   $('cInicio').querySelectorAll('.apo button[data-c]').forEach(b=>b.addEventListener('click',()=>{ const c=b.dataset.c; if(S.apoyos.has(c)) S.apoyos.delete(c); else S.apoyos.add(c); b.classList.toggle('on'); apTxt(); }));
@@ -1980,27 +1981,32 @@ function barraSeg(){
 function enlazarBarraSeg(){
   $('sgAnt').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()-7); S.segSel=null; pintarSeguimiento(); });
   $('sgSig').addEventListener('click',()=>{ S.semSeg.setDate(S.semSeg.getDate()+7); S.segSel=null; pintarSeguimiento(); });
-  $('sgReg').addEventListener('click',abrirRegistrarPC);
+  $('sgReg').addEventListener('click',()=>abrirVista('reg'));
   $('sgLib').addEventListener('click',abrirLiberarPC);
   $('sgPer').addEventListener('click',abrirPersonal);
-  $('sgHis').addEventListener('click',()=>ir('his'));
-  $('sgBal').addEventListener('click',()=>ir('bal'));
+  $('sgHis').addEventListener('click',()=>abrirVista('his'));
+  $('sgBal').addEventListener('click',()=>abrirVista('bal'));
+}
+/* Todos los botones abren en ventana (pedido de Christian, 28/12/2026): la misma pantalla dentro de la ventana, con emb */
+const VENT={lib:['Liberación de estilos','Cada área marca su entrega; con las 8 el estilo queda liberado'],his:['Historial de cambios','Cumplimiento, demoras y paradas de los cambios terminados'],
+  bal:['Balance y tiempos','Balance por estilo y minutos objetivo por máquina'],reg:['Registrar cambio de estilo','Lo mismo que se hace en el celular de la línea']};
+function abrirVista(v,extra){
+  const q=new URLSearchParams(); q.set('vista',v==='reg'?'cam':v); if(v==='reg') q.set('registrar',''); q.set('emb','1');
+  Object.keys(extra||{}).forEach(k=>q.set(k,extra[k]));
+  ['usuario','linea'].forEach(k=>{ if(QS.get(k)) q.set(k,QS.get(k)); });
+  abrir(cab(VENT[v][0],VENT[v][1])+'<iframe class="sgFr" title="'+VENT[v][0]+'" src="'+esc(location.pathname+'?'+q.toString().replace('registrar=','registrar'))+'"></iframe>',true,()=>alVolver(v));
+  $('hoja').classList.add('full');
+}
+function alVolver(v){   // al cerrar se pone al día lo que quedó detrás, sin mover a la persona de donde estaba
+  if(S.vista!=='cam') return;
+  if(v==='bal') Object.keys(SG_BAL).forEach(k=>delete SG_BAL[k]);
+  if(S.paso==='tablero') pintarSeguimiento();
+  else if(S.paso==='inicio'&&v!=='his') abrirCam();
 }
 function abrirLiberarPC(){
-  const q=new URLSearchParams(); q.set('vista','lib'); q.set('emb','1');
-  const f=S.semSeg; q.set('sem',f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0'));
-  if(S.segSel) q.set('programa',S.segSel);
-  if(QS.get('usuario')) q.set('usuario',QS.get('usuario'));
-  abrir('<div class="cab"><div><div class="t">Liberación de estilos</div><div class="s">Cada área marca su entrega; con las 8 el estilo queda liberado</div></div><button class="btn x" type="button" onclick="cerrar()">✕ Cerrar</button></div>'+
-    '<iframe class="sgFr" title="Liberación de estilos" src="'+location.pathname+'?'+q.toString()+'"></iframe>',true,()=>pintarSeguimiento());
-  $('hoja').classList.add('full');
-}
-function abrirRegistrarPC(){
-  const q=new URLSearchParams(); q.set('vista','cam'); q.set('registrar',''); q.set('emb','1');
-  if(QS.get('usuario')) q.set('usuario',QS.get('usuario'));
-  abrir('<div class="cab"><div><div class="t">Registrar cambio de estilo</div><div class="s">Lo mismo que se hace en el celular de la línea</div></div><button class="btn x" type="button" onclick="cerrar()">✕ Cerrar</button></div>'+
-    '<iframe class="sgFr" title="Registrar cambio de estilo" src="'+location.pathname+'?'+q.toString().replace('registrar=','registrar')+'"></iframe>',true,()=>pintarSeguimiento());
-  $('hoja').classList.add('full');
+  const f=S.semSeg, x={sem:f.getFullYear()+'-'+pad(f.getMonth()+1)+'-'+pad(f.getDate())};
+  if(S.segSel) x.programa=S.segSel;
+  abrirVista('lib',x);
 }
 /* ---------- panel de personal: elegir o cambiar supervisor y mecánico de cada línea ---------- */
 const CARGOS=[['SUPERVISOR','Supervisor de línea'],['MECANICO','Mecánico de línea'],['MECANICO','Mecánico de apoyo'],['RESPONSABLE','Supervisor de mecánica'],['CALIDAD','Calidad'],['RESPONSABLE','Responsable de entrega']];
@@ -2065,7 +2071,7 @@ function pintarRes(r,cont,conBotones){
     '<div class="caja"><span class="cap">Máquinas por mecánico</span>'+((r.por_mecanico||[]).map(x=>'<div class="fila2"><span>'+esc(x.mecanico)+'</span><span>'+x.maquinas+' máq.</span></div>').join('')||'<div>—</div>')+'</div></div>';
   if(conBotones) h+='<div class="dos"><button class="btnG borde" type="button" id="rHis">VER HISTORIAL</button><button class="btnG" type="button" id="rNuevo">NUEVO CAMBIO</button></div>';
   cont.innerHTML=h;
-  if(conBotones){ $('rHis').addEventListener('click',()=>ir('his')); $('rNuevo').addEventListener('click',()=>irInicio()); }
+  if(conBotones){ $('rHis').addEventListener('click',()=>abrirVista('his')); $('rNuevo').addEventListener('click',()=>irInicio()); }
 }
 function kpi(l,v,s,cls){ return '<div class="kpi '+(cls||'')+'"><span class="banda"></span><div class="cuerpo"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div></div>'; }
 
@@ -2571,7 +2577,7 @@ const T={
   ['¿Cómo libero un estilo desde aquí?','Con <b>✓ Liberar</b> se abre la Liberación de estilos en una ventana (si tienes un estilo elegido, abre directo el suyo). Cada área marca su entrega; con las 8 queda <b>LIBERADO</b>. Al cerrar, el seguimiento se pone al día.'],
   ['¿Cómo cambio al supervisor o al mecánico de una línea?','Con <b>👥 Personal</b>: eliges supervisor y mecánico titular y presionas Guardar en esa línea.'],
   ['¿Cómo veo otra semana?','Con las flechas ‹ › de la barra.'],
-  ['¿Dónde está el historial o el balance?','En la barra de arriba: <b>Historial</b> y <b>Balance y tiempos</b>. Para volver, toca <b>← Seguimiento</b> abajo a la izquierda.']]],
+  ['¿Dónde está el historial o el balance?','En la barra de arriba: <b>Historial</b> y <b>Balance y tiempos</b>. Se abren en una ventana; para volver, toca <b>✕ Cerrar</b>.']]],
  his:['Historial de cambios',[
   ['¿Cómo se calcula el cumplimiento?','Suma de minutos objetivo ÷ suma de minutos reales de los cambios filtrados. Los de tiempo muy corto no cuentan.'],
   ['¿Qué es el Pareto de incidencias?','Las paradas ordenadas por minutos perdidos. Las rojas suman el 80 % del tiempo: son las que conviene atacar primero.'],
@@ -2591,7 +2597,7 @@ const T={
 const $=id=>document.getElementById(id);
 function ctx(){
   const f=$('fondo'), t=(document.querySelector('#hoja .cab .t')||{}).textContent||'';
-  if(f&&f.classList.contains('on')){ if(/Personal/i.test(t)) return 'personal'; if(/Liberación/i.test(t)) return 'lib'; if(/Registrar/i.test(t)) return 'inicio'; if(/Programar/i.test(t)) return 'programar'; }
+  if(f&&f.classList.contains('on')){ if(/Personal/i.test(t)) return 'personal'; if(/Liberación/i.test(t)) return 'lib'; if(/Registrar/i.test(t)) return 'inicio'; if(/Historial/i.test(t)) return 'his'; if(/^Balance y tiempos/i.test(t)) return 'bal'; if(/Programar/i.test(t)) return 'programar'; }
   const s=(typeof S!=='undefined'?S:{});
   if(s.vista==='cam') return T[s.paso]?s.paso:'inicio';
   return T[s.vista]?s.vista:'menu';
