@@ -75,3 +75,10 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - «Por programar» sale en el orden en que entran a la línea, con «✓ Confirmar Línea N · fecha» (un toque, con el último balance) y «Cambiar». Con varias variantes se abre el formulario ya lleno. Lo que ya está o ya pasó por la línea va al final.
 - Si PCP mueve un estilo ya programado: aviso «PCP ahora: Línea N · fecha» y «Usar lo de PCP»; si lo pasó a un taller, «PCP ahora: taller X». Nunca se cambia solo. No sale si el cambio ya empezó.
 - Fecha propuesta = primer día con prendas menos `PCP_DIAS_ANTES` (0, por confirmar con Ingeniería). Los botones nuevos usan el interruptor CEST-PRG (`.ppBtn`).
+
+## Aquí solo se libera (28/12/2026, pedido de Christian; registro `Ce10`; reemplaza lo de confirmar, cambiar y programar a mano)
+- Nadie llena línea ni fecha: `cest_pcp_sync_()` corre dentro de `prog_lineas_publicar` con cada subida del programa (Luisa, Luz o Claude). Cada entrada por venir del estilo a la línea es una liberación, con su línea, su fecha y la entrega de PCP. Un estilo que entra dos veces tiene dos.
+- Si PCP lo mueve, línea y fecha se actualizan solas (los plazos también) y sale 7 días «PCP lo movió · antes …». Si lo pasa a un taller o lo quita de las líneas, sale (`anulado_por='pcp'`); si vuelve antes de 60 días, reaparece con sus entregas. Con el cambio de estilo iniciado o terminado no se toca. Bitácora: `cest_programa_pcp` (ENTRA, MOVIDO, SALE, VUELVE).
+- «Ya está en la línea», «Ya pasó por la línea» y los que PCP dejó sin línea salen abajo solo como información, sin botones (computadora).
+- Lo único manual: marcar entregas y «Elegir variante» (`formVariante`, `#bVar`, interruptor CEST-PRG `.ppBtn`) cuando el estilo tiene más de una en el Tarifado. Se quitaron `formProgramar`, «+ Programar graduación», «Confirmar», «Cambiar», «Usar lo de PCP» y «Quitar de la programación».
+- `cest_api` rechaza `programar`, `programa_anular` y cualquier cambio de línea o fecha en `programa_editar`. Un error de PCP se corrige en su Excel y se vuelve a subir.
