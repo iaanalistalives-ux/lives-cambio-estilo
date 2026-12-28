@@ -994,7 +994,8 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
 #ppSec .ppCab b{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#0E3B36;}
 #ppSec .ppCab span{font-size:12px;color:#5F726C;}
 .lcard.pp{background:#fff;border:2px dashed #9DBBC8;cursor:default;}
-.lcard.pp .ppBtn{align-self:flex-start;margin-top:2px;}
+.lcard.pp .ppAc{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;}
+.avPcp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#FEF3E2;border:1px solid #F5B544;color:#7A4B00;font-size:14px;}
 .badge.pcp{background:#DCEFEA;color:#0B5E52;}
 @media(max-width:700px){
   #libBarLista #libLinea,#libBarLista #libBus,#libBarLista #btnProgramar,#libBarLista .spacer,#ppSec{display:none!important;}
@@ -1276,6 +1277,15 @@ const sinBalTxt=p=>faltaVar(p)?'Falta elegir variante':'Sin balance';
 /* =====================================================================
    LIBERACIÓN
    ===================================================================== */
+/* Ce09 (28/12/2026): línea y fecha según la pestaña LIVES del programa de PCP. PCP la mueve casi a diario: se propone y se avisa, no se cambia solo */
+const tocaPcp=e=>e&&e.pcp&&e.pcp.toca||null;
+const lineaFecha=x=>x.taller?(x.taller==='POR DEFINIR'?'sin taller definido':'taller '+x.taller):nombreLinea(x.linea_cod)+' · '+diaCorto(x.graduacion);
+function difPcp(p,pcp,conCambio){   // la entrada de PCP más cercana a lo programado; null si coincide o si el cambio ya empezó
+  if(pcp&&pcp.taller&&!conCambio) return {taller:pcp.taller};   // PCP lo sacó de la planta
+  const E=pcp&&pcp.entradas||[]; if(!E.length||conCambio) return null;
+  const d=x=>Math.abs(new Date(x.graduacion)-new Date(p.fecha_graduacion)), c=E.slice().sort((a,b)=>d(a)-d(b)||(a.linea_cod===p.linea_cod?-1:1))[0];
+  return c.linea_cod===p.linea_cod&&c.graduacion===p.fecha_graduacion?null:c;
+}
 async function cargarLib(){
   if(S.libSel) return verLiberacion(S.libSel);
   $('libBarLista').style.display=''; $('libBarDet').style.display='none';
@@ -1291,9 +1301,9 @@ async function cargarLib(){
       .sort((x,y)=>bus?String(x.fecha_graduacion).localeCompare(String(y.fecha_graduacion)):0);
     let H; if(!L.length){ H='<div class="vacio">'+(bus?'No hay estilos programados que coincidan con «'+esc(bus)+'» (se buscó 8 semanas antes y después).':'No hay estilos esta semana'+(fl?' en '+esc(nombreLinea(fl)):'')+'.')+'</div>'; }
     else {
-    H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
+    H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas, dp=difPcp(p,p.pcp,p.con_cambio);
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
-        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span></button>'; }).join('')+'</div>';
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+(dp?'<span class="r2"><span class="st nar">PCP ahora: '+esc(lineaFecha(dp))+'</span></span>':'')+'</button>'; }).join('')+'</div>';
     }
     $('libLista').innerHTML=H+'<div id="ppSec"></div>';
     pintarPorProgramar(bus);
@@ -1310,16 +1320,28 @@ async function pintarPorProgramar(bus){
   if(matchMedia('(max-width:700px)').matches) return;   // celular como el prototipo: solo semana y estilos
   let d; try{ d=await api('por_programar'); }catch(e){ return; }
   const box=$('ppSec'); if(!box) return;
-  const E=(d.estilos||[]).filter(e=>!bus||String(e.estilo).toUpperCase().includes(bus));
+  /* primero lo que está por entrar a la línea, por fecha; al final lo que ya está o ya pasó */
+  const ord=e=>{ const x=tocaPcp(e); return !x?1:x.estado==='PROXIMA'?0:x.estado==='EN_LINEA'?2:3; };
+  const E=(d.estilos||[]).filter(e=>!bus||String(e.estilo).toUpperCase().includes(bus))
+    .sort((a,b)=>ord(a)-ord(b)||String((tocaPcp(a)||{}).graduacion||'').localeCompare(String((tocaPcp(b)||{}).graduacion||'')));
   if(!E.length) return;
-  const pu=d.publicado;
-  box.innerHTML='<div class="ppCab"><b>Del programa de PCP · por programar · '+E.length+'</b>'+(pu?'<span>Publicado por '+esc(pu.nombre||'PCP')+' el '+dmy(String(pu.fecha).slice(0,10))+'</span>':'')+'</div>'+
-    '<div class="lgrid">'+E.map(e=>'<div class="lcard pp"><span class="r1"><span class="es">'+esc(e.estilo)+'</span><span class="in">'+
-      (e.costura_desde?'Costura desde '+diaCorto(e.costura_desde):'Sin fecha de costura')+'</span></span>'+
+  const pu=d.publicado, lp=d.lineas_pcp;
+  box.innerHTML='<div class="ppCab"><b>Del programa de PCP · por programar · '+E.length+'</b>'+(pu?'<span>Publicado por '+esc(pu.nombre||'PCP')+' el '+dmy(String(pu.fecha).slice(0,10))+(lp&&lp.fecha?' · líneas del programa del '+dmy(lp.fecha):'')+'</span>':'')+'</div>'+
+    '<div class="lgrid">'+E.map(e=>{ const x=tocaPcp(e), prox=x&&x.estado==='PROXIMA', varias=(e.variantes||[]).length>1;
+      return '<div class="lcard pp"><span class="r1"><span class="es">'+esc(e.estilo)+'</span><span class="in">'+
+      (x?'<b>'+esc(nombreLinea(x.linea_cod))+'</b> · '+(prox?'entra '+diaCorto(x.inicio):x.estado==='EN_LINEA'?'desde '+diaCorto(x.inicio):diaCorto(x.inicio)+' a '+diaCorto(x.fin)):e.costura_desde?'Costura desde '+diaCorto(e.costura_desde):'PCP no le puso línea')+'</span></span>'+
       '<span class="r2"><span class="gr">'+esc(e.grupo||'')+(e.cliente?' · '+esc(e.cliente):'')+' · '+num(e.prendas)+' prendas</span><span>'+
-      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span> ')+'<span class="badge pcp">PCP ✓</span></span></span>'+
-      '<button type="button" class="btn primary ppBtn" data-e="'+esc(e.estilo)+'">Poner línea y fecha</button></div>').join('')+'</div>';
-  box.querySelectorAll('.ppBtn').forEach(b=>b.addEventListener('click',()=>formProgramar(undefined,b.dataset.e)));
+      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span> ')+(x&&!prox?'<span class="st az">'+(x.estado==='EN_LINEA'?'Ya está en la línea':'Ya pasó por la línea')+'</span> ':'')+'<span class="badge pcp">PCP ✓</span></span></span>'+
+      '<span class="ppAc">'+(prox&&!varias?'<button type="button" class="btn primary ppBtn ppOk" data-e="'+esc(e.estilo)+'">✓ Confirmar '+esc(lineaFecha(x))+'</button><button type="button" class="btn ppBtn" data-e="'+esc(e.estilo)+'">Cambiar</button>'
+        :'<button type="button" class="btn '+(x&&!prox?'':'primary ')+'ppBtn" data-e="'+esc(e.estilo)+'">'+(prox?'Elegir variante y confirmar':'Poner línea y fecha')+'</button>')+'</span></div>'; }).join('')+'</div>';
+  box.querySelectorAll('.ppBtn:not(.ppOk)').forEach(b=>b.addEventListener('click',()=>formProgramar(undefined,b.dataset.e)));
+  box.querySelectorAll('.ppOk').forEach(b=>b.addEventListener('click',async()=>{   // un toque: línea y fecha de PCP y el último balance
+    if(!puede()){ toast(sinPermiso()); return; }
+    const e=E.find(z=>z.estilo===b.dataset.e), x=tocaPcp(e), v=(e.variantes||[])[0]; b.disabled=true;
+    try{ await api('programar',{estilo:e.estilo,grupo:e.grupo||'',linea_cod:x.linea_cod,fecha_graduacion:x.graduacion,variante:v?v.variante:''}); err('');
+      toast(e.estilo+' programado · '+lineaFecha(x)); S.semLib=lunes(new Date(x.graduacion+'T12:00:00')); cargarLib(); }
+    catch(z){ err(z.message); b.disabled=false; window.scrollTo(0,0); }
+  }));
 }
 async function verLiberacion(id){
   $('libBarLista').style.display='none'; $('libBarDet').style.display='';
@@ -1340,6 +1362,8 @@ function pintarChecklist(d){
     '<div class="t1" style="color:'+colSem+'">'+(todas?sem[0]:'NO LIBERADO')+'</div>'+
     '<div class="t2">'+[aT+' a tiempo',tarde?tarde+' con retraso':'',venc?venc+' sin entregar':'',pend?pend+' pendiente'+(pend>1?'s':''):''].filter(Boolean).join(' · ')+'</div>'+
     '<div class="t3" style="color:'+(dem.length?'#9B2C1C':'#0F7B6C')+'">'+(dem.length?'Se demoró: '+dem.join(' · '):(ent?'Nadie se demoró':''))+'</div></div></div>';
+  const dp=difPcp(p,d.pcp,d.con_cambio);
+  if(dp) h+='<div class="avPcp"><span>PCP ahora lo tiene en <b>'+esc(lineaFecha(dp))+'</b>. Aquí está en '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+'.'+(dp.taller?' Si ya no va en la planta, anúlalo.':'')+'</span>'+(puede()&&!dp.taller?'<button class="btn primary ppBtn" type="button" id="bUsarPcp">Usar lo de PCP</button>':'')+'</div>';
   const dis=puede()?'':' disabled';
   h+='<div class="agrid">';
   A.forEach(a=>{
@@ -1359,14 +1383,17 @@ function pintarChecklist(d){
   const pid=p.id;
   $('libLista').querySelectorAll('input.ent').forEach(c=>c.addEventListener('change',async()=>{
     c.disabled=true;
-    try{ pintarChecklist(await api(c.checked?'entrega_marcar':'entrega_quitar',{programa_id:pid,area_cod:c.dataset.area})); }
+    try{ pintarChecklist(Object.assign({pcp:d.pcp,con_cambio:d.con_cambio},await api(c.checked?'entrega_marcar':'entrega_quitar',{programa_id:pid,area_cod:c.dataset.area}))); }
     catch(e){ c.checked=!c.checked; c.disabled=false; $('ckMsg').textContent=e.message; }
   }));
   $('libLista').querySelectorAll('input.fEnt').forEach(c=>c.addEventListener('change',async()=>{
     if(!c.value) return;
-    try{ pintarChecklist(await api('entrega_marcar',{programa_id:pid,area_cod:c.dataset.area,fecha:c.value})); }
+    try{ pintarChecklist(Object.assign({pcp:d.pcp,con_cambio:d.con_cambio},await api('entrega_marcar',{programa_id:pid,area_cod:c.dataset.area,fecha:c.value}))); }
     catch(e){ $('ckMsg').textContent=e.message; }
   }));
+  if($('bUsarPcp')) $('bUsarPcp').addEventListener('click',async()=>{ $('bUsarPcp').disabled=true;
+    try{ await api('programa_editar',{programa_id:pid,linea_cod:dp.linea_cod,fecha_graduacion:dp.graduacion}); S.semLib=lunes(new Date(dp.graduacion+'T12:00:00')); toast('Actualizado con lo de PCP'); verLiberacion(pid); }
+    catch(e){ $('ckMsg').textContent=e.message; $('bUsarPcp').disabled=false; } });
   if($('bEditProg')) $('bEditProg').addEventListener('click',()=>formProgramar(p));
   if($('bAnuProg')) $('bAnuProg').addEventListener('click',async()=>{
     if(!confirm('¿Quitar el estilo '+p.estilo+' de la programación? Sus entregas quedan guardadas.')) return;
@@ -1395,12 +1422,18 @@ async function formProgramar(edit,preEst){
        '<div class="ayuda" id="pInfo"></div></div>';
   }
   h+='<div id="pVarBox"></div>';
-  h+='<div class="campo"><label>Línea</label><select id="pLin"><option value="">Elige la línea…</option>'+lin+'</select></div>'+
+  h+='<div class="campo"><label>Línea</label><select id="pLin"><option value="">Elige la línea…</option>'+lin+'</select><div class="ayuda" id="pPcp"></div></div>'+
      '<div class="campo"><label>Fecha de inicio de graduación</label><input type="date" id="pFec"><div class="ayuda">Los plazos de cada área se cuentan desde esta fecha.</div></div>'+
      '<div class="msg" id="pMsg"></div><div class="acciones"><button class="btn primary grande" type="button" id="pOk">Guardar</button><button class="btn" type="button" onclick="cerrar()">Cancelar</button></div>';
   $('hoja').innerHTML=h;
   if(edit){ $('pLin').value=edit.linea_cod; $('pFec').value=edit.fecha_graduacion; }
-  sinGuardar=()=>!edit&&(!!(!fijo&&$('pEst').value)||!!$('pLin').value||!!$('pFec').value);
+  let puesto={l:'',f:''};   // lo que puso PCP solo: no cuenta como trabajo sin guardar
+  const ponPcp=()=>{ const est=edit?edit.estilo:$('pEst').value, x=tocaPcp(ESTILOS.find(e=>e.estilo===est)), a=$('pPcp');
+    a.textContent=!est?'':!x?'PCP todavía no le puso línea en su programa.':'Según PCP: '+nombreLinea(x.linea_cod)+', del '+diaCorto(x.inicio)+' al '+diaCorto(x.fin)+(x.estado==='EN_LINEA'?' (ya está en la línea)':x.estado==='PASO'?' (ya pasó por la línea)':'')+'.';
+    if(edit) return; const n=x?{l:x.linea_cod,f:x.estado==='PROXIMA'?x.graduacion:''}:{l:'',f:''};
+    if(!$('pLin').value||$('pLin').value===puesto.l) $('pLin').value=n.l; if(!$('pFec').value||$('pFec').value===puesto.f) $('pFec').value=n.f; puesto=n; };
+  ponPcp();
+  sinGuardar=()=>!edit&&(!!(!fijo&&$('pEst').value)||$('pLin').value!==puesto.l||$('pFec').value!==puesto.f);
   const variantes=()=>{ const e=ESTILOS.find(x=>x.estilo===(edit?edit.estilo:$('pEst').value)); return (e&&e.variantes)||[]; };
   /* estilo + variante: con esos dos la base ya da el último balance, provisional o revisado (Ingeniería, 23/12/2026) */
   const verVariante=async()=>{ const v=variantes().find(x=>x.variante===($('pVar')||{}).value), box=$('pOps'); if(!box) return;
@@ -1417,7 +1450,7 @@ async function formProgramar(edit,preEst){
   if(edit) pintaVar(edit.variante);
   if(fijo) pintaVar();
   if(!edit&&!fijo){
-    const info=()=>{ pintaVar(); const e=ESTILOS.find(x=>x.estilo===$('pEst').value); $('pInfo').textContent=e?('Grupos: '+(e.grupos||[]).join(', ')+' · '+num(e.prendas)+' prendas en el programa'):''; };
+    const info=()=>{ pintaVar(); ponPcp(); const e=ESTILOS.find(x=>x.estilo===$('pEst').value); $('pInfo').textContent=e?('Grupos: '+(e.grupos||[]).join(', ')+' · '+num(e.prendas)+' prendas en el programa'):''; };
     $('pEst').addEventListener('change',info);
     if(preEst){ $('pEst').value=preEst; info(); }
     $('pBus').addEventListener('input',()=>{ const q=$('pBus').value.trim().toUpperCase(); [...$('pEst').options].forEach(o=>o.hidden=!!q&&o.value.toUpperCase().indexOf(q)<0); });
@@ -2538,7 +2571,8 @@ const T={
   ['¿Cómo marco la entrega de mi área?','<ol><li>Toca la tarjeta del estilo.</li><li>Busca tu área en la lista.</li><li>Marca la casilla: queda con la fecha de hoy.</li><li>Si entregaste otro día, corrige la fecha al lado.</li></ol>Sale <b>A TIEMPO</b> si fue dentro del plazo o <b>+N DÍAS</b> si fue tarde.'],
   ['¿Cuál es el plazo de cada área?','Se cuenta desde el día de graduación (D): PCP D-14, Desarrollo D-7, Lavandería D-6, Corte D-4; Almacén, Avíos, Ingeniería y Mecánica D-3.'],
   ['¿Cómo programo la graduación de un estilo?','Con <b>+ Programar graduación</b> (Ingeniería): eliges el estilo del programa de PCP, la línea y la fecha de graduación. Solo salen los estilos que PCP programó en la planta LIVES.'],
-  ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la entrega de PCP ya marcada. Ingeniería solo toca <b>Poner línea y fecha</b>.'],
+  ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la línea, la fecha y la entrega de PCP ya puestas. Ingeniería solo toca <b>✓ Confirmar</b>, o <b>Cambiar</b> si va en otra línea u otro día.'],
+  ['¿Qué significa «PCP ahora»?','PCP movió ese estilo a otra línea, otro día o un taller después de programarlo aquí. Ábrelo: con <b>Usar lo de PCP</b> se corrige de un toque; si lo programado está bien, no hagas nada.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
   ['¿De dónde sale el balance?','Del Tarifado de Costura del sistema. Se pone al día junto con los demás reportes: aquí no se sube ningún archivo. Si un estilo dice <b>Sin balance</b>, su balance todavía no está en el Tarifado: avisa a Ingeniería.']]],
