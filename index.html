@@ -1127,7 +1127,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
       <select id="libLinea"><option value="">Todas las líneas</option></select>
       <input type="search" id="libBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo">
       <span class="spacer"></span>
-      <button class="btn primary" type="button" id="btnProgramar">+ Programar estilo</button>
+      <button class="btn primary" type="button" id="btnProgramar">+ Programar graduación</button>
     </div>
     <div class="bar" id="libBarDet" style="display:none">
       <button class="btn" type="button" id="libVolver">‹ ESTILOS</button>
@@ -1380,11 +1380,11 @@ async function formProgramar(edit,preEst){
   if(!puede()){ toast(sinPermiso()); return; }
   abrir('<div class="vacio">Cargando…</div>',true,cargarLib);
   try{ if(!ESTILOS||!edit||!ESTILOS.some(e=>e.estilo===edit.estilo)) ESTILOS=(await api('estilos')).estilos||[]; }
-  catch(e){ $('hoja').innerHTML=cab('Programar estilo')+'<div class="msg">'+esc(e.message)+'</div>'; return; }
+  catch(e){ $('hoja').innerHTML=cab('Programar graduación')+'<div class="msg">'+esc(e.message)+'</div>'; return; }
   const lin=(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join('');
   /* desde «Poner línea y fecha» el estilo ya está elegido: va fijo, sin buscador ni lista (Christian, 23/12/2026) */
   const fijo=!edit&&preEst?ESTILOS.find(e=>e.estilo===preEst):null;
-  let h=cab(edit?'Cambiar línea, fecha o variante · '+esc(edit.estilo):fijo?'Poner línea y fecha · '+esc(fijo.estilo):'Programar estilo',edit||fijo?'':'Estilos de la planta en el programa de PCP');
+  let h=cab(edit?'Cambiar línea, fecha o variante · '+esc(edit.estilo):fijo?'Poner línea y fecha · '+esc(fijo.estilo):'Programar graduación',edit||fijo?'':'Estilos de la planta en el programa de PCP');
   if(fijo){
     h+='<input type="hidden" id="pEst" value="'+esc(fijo.estilo)+'"><div class="fijo" id="pFijo" style="flex-wrap:wrap"><b>Estilo '+esc(fijo.estilo)+'</b>'+
        [(fijo.grupos||[]).join(', ')||fijo.grupo,fijo.cliente,num(fijo.prendas)+' prendas'].filter(Boolean).map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+
@@ -2537,7 +2537,7 @@ const T={
   ['¿Qué significa LIBERADO?','Un estilo queda <b>LIBERADO ✓</b> cuando las 8 áreas marcaron su entrega (8/8). Recién ahí se puede iniciar el cambio de estilo en la línea. En rojo sale <b>NO LIBERADO</b> con cuántas áreas faltan.'],
   ['¿Cómo marco la entrega de mi área?','<ol><li>Toca la tarjeta del estilo.</li><li>Busca tu área en la lista.</li><li>Marca la casilla: queda con la fecha de hoy.</li><li>Si entregaste otro día, corrige la fecha al lado.</li></ol>Sale <b>A TIEMPO</b> si fue dentro del plazo o <b>+N DÍAS</b> si fue tarde.'],
   ['¿Cuál es el plazo de cada área?','Se cuenta desde el día de graduación (D): PCP D-14, Desarrollo D-7, Lavandería D-6, Corte D-4; Almacén, Avíos, Ingeniería y Mecánica D-3.'],
-  ['¿Cómo programo un estilo?','Con <b>+ Programar estilo</b> (Ingeniería): eliges el estilo del programa de PCP, la línea y la fecha de graduación. Solo salen los estilos que PCP programó en la planta LIVES.'],
+  ['¿Cómo programo la graduación de un estilo?','Con <b>+ Programar graduación</b> (Ingeniería): eliges el estilo del programa de PCP, la línea y la fecha de graduación. Solo salen los estilos que PCP programó en la planta LIVES.'],
   ['¿De dónde salen los estilos?','De los estilos de la planta LIVES del programa de costura que publica PCP. En la computadora salen abajo, en <b>Del programa de PCP · por programar</b>, con la entrega de PCP ya marcada. Ingeniería solo toca <b>Poner línea y fecha</b>.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no está para programar, es porque no está en el programa de costura de PCP de la planta LIVES.'],
@@ -2590,7 +2590,7 @@ const T={
   ['¿Cómo cambio al supervisor o mecánico de una línea?','Elige en las listas de esa línea y presiona <b>Guardar</b> en su fila. El cambio sale en el celular la próxima vez que se abra.'],
   ['¿Cómo agrego a una persona?','Abajo: nombre corto (como se verá en los botones), nombre completo y cargo, y <b>Agregar</b>.'],
   ['¿Cómo doy de baja a alguien?','<b>Editar</b>, quita la marca «Activo» y guarda. No se borra: queda inactiva. Si está asignada a una línea, primero cámbiala de su línea.']]],
- programar:['Programar estilo',[
+ programar:['Programar graduación',[
   ['¿Cómo programo?','Elige el estilo (sale del programa de PCP), la variante, la línea y la fecha de graduación, y guarda. Desde ahí corren los plazos de las 8 áreas.'],
   ['¿Qué es la variante?','Un mismo estilo puede tener más de una forma de coserse en el Tarifado. Con el estilo y la variante sale solo su último balance, provisional o revisado, con sus operaciones, máquinas y tiempos. Si el estilo tiene una sola, ya viene elegida.']]]
 };
