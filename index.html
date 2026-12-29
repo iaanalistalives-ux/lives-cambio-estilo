@@ -972,7 +972,7 @@ html.emb .ceBanda,html.emb #btnMenu,html.emb #lsFrToast{display:none!important;}
 .sgChips button i{font-style:normal;font-size:11.5px;background:#EEF4F2;color:#33463F;border-radius:10px;padding:1px 7px;margin-left:3px;}
 .sgChips button.on{background:#0F7A5A;color:#fff;} .sgChips button.on i{background:rgba(255,255,255,.22);color:#fff;}
 #sgBus{font:inherit;font-size:13.5px;border:1px solid #DCE5E2;border-radius:10px;padding:9px 12px;min-width:220px;background:#fff;}
-.sgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start;}
+.sgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:stretch;}
 .sgCards .sgNota{grid-column:1/-1;font-size:12.5px;color:#5F726C;font-weight:700;}
 .sgCards .vacio{grid-column:1/-1;}
 .sgD .caja{margin:0;}
@@ -1035,6 +1035,13 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
 #ppSec .ppCab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 2px 10px;}
 #ppSec .ppCab b{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#0E3B36;}
 #ppSec .ppCab span{font-size:12px;color:#5F726C;}
+/* Tarjetas parejas: grupo, despacho y etiquetas siempre en el mismo lugar; las etiquetas van abajo */
+.lcard .r1{flex-wrap:nowrap;} .lcard .r1 .in{white-space:nowrap;} .lcard .desp{margin-top:0;}
+.lcard .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;}
+.lcard .tg>*{display:inline-flex;align-items:center;min-height:28px;box-sizing:border-box;margin:0;padding:3px 11px;border-radius:8px;font-size:12px;line-height:1.25;}
+@media(min-width:701px){.lcard .gr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}
+.desp i{font-style:normal;white-space:nowrap;}
+button.sgC{display:flex;flex-direction:column;} .sgC .sgBr{flex:none;margin-top:auto;} .sgC .desp,.sgC .r2{margin-bottom:6px;} .sgC .r2:has(+.desp){margin-bottom:0;}
 .lcard.pp{background:#fff;border:2px dashed #9DBBC8;cursor:default;}
 .avPcp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#FEF3E2;border:1px solid #F5B544;color:#7A4B00;font-size:14px;}
 .avPcp.lista{background:#E3F4EE;border-color:#9FD6C4;color:#0B5E52;}
@@ -1088,7 +1095,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
   #cInicio.on{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start;}
   #cInicio>.caja:first-child,#cInicio>.btnG{grid-column:1/-1;}
   #cInicio>.btnG{max-width:520px;justify-self:end;width:100%;}
-  #eLista,.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
+  #eLista,.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;} .lgrid{grid-template-columns:repeat(auto-fill,minmax(390px,1fr));}
   #eLista>.scard,.lgrid>.lcard{margin:0;}
   #cEstilos>#btnIniciarCambio{max-width:520px;margin-left:auto;display:block;}
   .agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
@@ -1400,7 +1407,8 @@ document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.
   b.disabled=true; try{ await api('cambio_revisado',{programa_id:Number(b.dataset.rev)}); await actualizarVista(); toast('Revisado'); }catch(x){ b.disabled=false; toast(x.message); } });
 /* Ce13 (29/12/2026, pedido de Christian): fecha de despacho del estilo, de Programa PCP. En rojo si la costura termina después */
 const despF=x=>diaCorto(x.desde)+(x.hasta!==x.desde?' a '+diaCorto(x.hasta):'');
-const despTxt=x=>x?'<span class="desp'+(x.tarde?' mal':'')+'">Despacho '+despF(x)+(x.tarde?' · costura termina '+diaCorto(x.fin_costura):'')+'</span>':'<span class="desp no">Sin fecha de despacho</span>';
+const grTxt=s=>'<span class="gr" title="'+esc(s)+'">'+esc(s)+'</span>';   // un solo renglón en PC, para que las tarjetas queden parejas
+const despTxt=x=>x?'<span class="desp'+(x.tarde?' mal':'')+'"><i>Despacho '+despF(x)+(x.tarde?' ·</i> <i>costura termina '+diaCorto(x.fin_costura):'')+'</i></span>':'<span class="desp no">Sin fecha de despacho</span>';
 const despCaja=x=>!x?'<div class="caja despC"><span class="cap">Despacho</span>'+despTxt(x)+'</div>':'<div class="caja despC"><span class="cap">Despacho · por OP y color</span>'+despTxt(x)+
   '<div class="despT"><table><thead><tr><th>Fecha</th><th>OP</th><th>Color</th><th class="n">Prendas</th></tr></thead><tbody>'+(x.detalle||[]).map((o,i,L)=>'<tr><td>'+(i&&L[i-1].fecha===o.fecha?'':'<b>'+diaCorto(o.fecha)+'</b>')+'</td><td>'+esc(o.op)+'</td><td>'+esc(o.color)+'</td><td class="n">'+num(o.prendas)+'</td></tr>').join('')+'</tbody></table></div></div>';
 async function cargarLib(){
@@ -1420,7 +1428,8 @@ async function cargarLib(){
     else {
     H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
-        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+despTxt(p.despacho)+(p.revisar?'<span class="r2">'+revChip(p)+'</span>':p.movido?'<span class="r2"><span class="st nar">'+esc(antesPcp(p.movido))+'</span></span>':'')+'</button>'; }).join('')+'</div>';
+        grTxt((p.grupo||'')+(p.color?' · '+p.color:''))+despTxt(p.despacho)+
+        '<span class="tg"><span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span>')+(p.revisar?revChip(p):p.movido?'<span class="st nar">'+esc(antesPcp(p.movido))+'</span>':'')+'</span></button>'; }).join('')+'</div>';
     }
     $('libLista').innerHTML=htmlSalieron(d.salieron)+H+'<div id="ppSec"></div>';
     pintarPorProgramar(bus);
@@ -1447,8 +1456,8 @@ async function pintarPorProgramar(bus){
     '<div class="lgrid">'+E.map(e=>{ const x=tocaPcp(e), prox=x&&x.estado==='PROXIMA', varias=(e.variantes||[]).length>1;
       return '<div class="lcard pp"><span class="r1"><span class="es">'+esc(e.estilo)+'</span><span class="in">'+
       (x?'<b>'+esc(nombreLinea(x.linea_cod))+'</b> · '+(prox?'entra '+diaCorto(x.inicio):x.estado==='EN_LINEA'?'desde '+diaCorto(x.inicio):diaCorto(x.inicio)+' a '+diaCorto(x.fin)):e.costura_desde?'Costura desde '+diaCorto(e.costura_desde):'PCP no le puso línea')+'</span></span>'+
-      '<span class="r2"><span class="gr">'+esc(e.grupo||'')+(e.cliente?' · '+esc(e.cliente):'')+' · '+num(e.prendas)+' prendas</span><span>'+
-      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span> ')+(x&&!prox?'<span class="st az">'+(x.estado==='EN_LINEA'?'Ya está en la línea':'Ya pasó por la línea')+'</span> ':'')+'<span class="badge pcp">PCP ✓</span></span></span>'+despTxt(e.despacho)+'</div>'; }).join('')+'</div>';
+      grTxt((e.grupo||'')+(e.cliente?' · '+e.cliente:'')+' · '+num(e.prendas)+' prendas')+despTxt(e.despacho)+'<span class="tg"><span class="badge pcp">PCP ✓</span>'+
+      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span>')+(x&&!prox?'<span class="st az">'+(x.estado==='EN_LINEA'?'Ya está en la línea':'Ya pasó por la línea')+'</span>':'')+'</span></div>'; }).join('')+'</div>';
 }
 async function verLiberacion(id){
   $('libBarLista').style.display='none'; $('libBarDet').style.display='';
@@ -1963,8 +1972,8 @@ function tarjetaSeg(p,D,otraSem){
   return '<button type="button" class="sgC'+(p._e==='EN_CAMBIO'?' vivo':'')+'" data-id="'+p.id+'" style="--c:'+e[3]+';--bg:'+e[2]+'">'+
     '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
     '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+(otraSem?' · semana '+semNum(lunes(new Date(p.fecha_graduacion+'T12:00:00'))):'')+'</span>'+
-    (p._e==='TERMINADO'?'':despTxt(p.despacho))+'<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
-    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&muyCorto(D.term[p.id].cambio)?'sin evaluar (tiempo muy corto)':D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span>'+(p.revisar&&p._e==='LIBERADO'?'<span class="r2">'+revChip(p)+'</span>':'')+'</button>';
+    (p._e==='TERMINADO'?'':despTxt(p.despacho))+(p.revisar&&p._e==='LIBERADO'?'<span class="r2">'+revChip(p)+'</span>':'')+'<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
+    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&muyCorto(D.term[p.id].cambio)?'sin evaluar (tiempo muy corto)':D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span></button>';
 }
 // Tarjetas de estilos con filtro y buscador; si el estilo no está en la semana, se busca 8 semanas antes y después
 async function pintarTarjetasSeg(){
