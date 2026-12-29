@@ -1448,7 +1448,7 @@ async function pintarPorProgramar(bus){
       return '<div class="lcard pp"><span class="r1"><span class="es">'+esc(e.estilo)+'</span><span class="in">'+
       (x?'<b>'+esc(nombreLinea(x.linea_cod))+'</b> · '+(prox?'entra '+diaCorto(x.inicio):x.estado==='EN_LINEA'?'desde '+diaCorto(x.inicio):diaCorto(x.inicio)+' a '+diaCorto(x.fin)):e.costura_desde?'Costura desde '+diaCorto(e.costura_desde):'PCP no le puso línea')+'</span></span>'+
       '<span class="r2"><span class="gr">'+esc(e.grupo||'')+(e.cliente?' · '+esc(e.cliente):'')+' · '+num(e.prendas)+' prendas</span><span>'+
-      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span> ')+(x&&!prox?'<span class="st az">'+(x.estado==='EN_LINEA'?'Ya está en la línea':'Ya pasó por la línea')+'</span> ':'')+'<span class="badge pcp">PCP ✓</span></span></span>'+'</div>'; }).join('')+'</div>';
+      (e.tiene_balance?'':'<span class="st tarde">Sin balance</span> ')+(x&&!prox?'<span class="st az">'+(x.estado==='EN_LINEA'?'Ya está en la línea':'Ya pasó por la línea')+'</span> ':'')+'<span class="badge pcp">PCP ✓</span></span></span>'+despTxt(e.despacho)+'</div>'; }).join('')+'</div>';
 }
 async function verLiberacion(id){
   $('libBarLista').style.display='none'; $('libBarDet').style.display='';

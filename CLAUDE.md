@@ -106,3 +106,4 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - En rojo si la costura (programa de PCP) termina después de la primera fecha de lo que falta coser.
 - La fecha es tan nueva como la última carga del Excel «Situación Actual» (`programa-pcp-situacion/carga/cargar_situacion.py`). Una carga nueva también hace palpitar Actualizar.
 - No se muestra el nombre de quien publicó el programa, solo la fecha (pedido de Christian).
+- También la llevan los estilos «sin liberación por hacer» (`Ce14`), solo con la fecha, sin compararla con la costura.
