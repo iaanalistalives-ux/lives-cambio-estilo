@@ -100,3 +100,9 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 ## El botón Actualizar palpita (29/12/2026, pedido de Christian; registro `Ce12`)
 - Se pone naranja y palpita (`.actB.nuevo`) cuando entra un programa de PCP (Luisa, Luz o Claude) o un balance nuevo; el título dice qué entró. Se apaga al tocarlo y terminar bien.
 - `revisarNov` pregunta a la acción de lectura `novedad` cada 2 minutos y al volver a la pestaña. Las ventanas (`emb`) no preguntan: las enciende la pantalla de afuera. Las entregas de las áreas y los cambios de máquinas no lo encienden.
+
+## Fecha de despacho (29/12/2026, pedido de Christian; registro `Ce13`)
+- Cada estilo muestra «Despacho» en Seguimiento y en Liberación, y su detalle por OP y color en la ficha. Sale de Programa PCP (`sop_situacion` + `sop_fechas`) con `cest_despacho_(estilo, grupo, línea)`: la XFTY que escribe PCP; si no hay, la del sistema. Solo OP y colores del mismo grupo con prendas por despachar.
+- En rojo si la costura (programa de PCP) termina después de la primera fecha de lo que falta coser.
+- La fecha es tan nueva como la última carga del Excel «Situación Actual» (`programa-pcp-situacion/carga/cargar_situacion.py`). Una carga nueva también hace palpitar Actualizar.
+- No se muestra el nombre de quien publicó el programa, solo la fecha (pedido de Christian).

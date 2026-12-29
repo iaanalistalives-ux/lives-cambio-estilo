@@ -919,6 +919,8 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 .actB.listo{background:#fff;border-color:#fff;color:#0F7A5A;animation:actOk .6s ease-out;}
 .actB.listo .fl{opacity:0;} .actB.listo .ck{opacity:1;transform:scale(1);}
 .actB.mal{background:#B42318;border-color:#fff;animation:actMal .4s;}
+.desp{display:block;font-size:13px;font-weight:700;color:#0B5E52;margin-top:3px;}.desp.mal{color:#9B2C1C;}.desp.no{color:#5F726C;font-weight:400;}
+.despC{margin-top:12px;}.despT{overflow-x:auto;margin-top:8px;}.despT table{width:100%;border-collapse:collapse;font-size:13px;}.despT th{text-align:left;color:#5F726C;font-weight:600;}.despT th,.despT td{padding:5px 8px;border-bottom:1px solid #E4ECE9;}.despT .n{text-align:right;}
 /* palpita: entró un programa de PCP o un balance nuevo y falta tocarlo */
 .actB.nuevo{background:#D9661F!important;border-color:#fff!important;animation:actLate 1.3s ease-in-out infinite;}
 .actB.nuevo::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#FFD23F;border:2px solid #fff;}
@@ -1396,6 +1398,11 @@ const revChip=p=>p.revisar?'<span class="st nar">Cambió después de liberarse �
 const htmlSalieron=L=>(L||[]).map(p=>'<div class="avPcp"><span><b>'+esc(p.estilo)+'</b> estaba liberado y PCP lo sacó de '+esc(nombreLinea(p.linea_cod))+' ('+diaCorto(p.fecha_graduacion)+'). '+(p.taller?'Ahora va a <b>'+esc(p.taller)+'</b>.':'Ahora no tiene línea.')+'</span>'+revBoton(p.id)+'</div>').join('');
 document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-rev]'); if(!b) return;
   b.disabled=true; try{ await api('cambio_revisado',{programa_id:Number(b.dataset.rev)}); await actualizarVista(); toast('Revisado'); }catch(x){ b.disabled=false; toast(x.message); } });
+/* Ce13 (29/12/2026, pedido de Christian): fecha de despacho del estilo, de Programa PCP. En rojo si la costura termina después */
+const despF=x=>diaCorto(x.desde)+(x.hasta!==x.desde?' a '+diaCorto(x.hasta):'');
+const despTxt=x=>x?'<span class="desp'+(x.tarde?' mal':'')+'">Despacho '+despF(x)+(x.tarde?' · costura termina '+diaCorto(x.fin_costura):'')+'</span>':'<span class="desp no">Sin fecha de despacho</span>';
+const despCaja=x=>!x?'<div class="caja despC"><span class="cap">Despacho</span>'+despTxt(x)+'</div>':'<div class="caja despC"><span class="cap">Despacho · por OP y color</span>'+despTxt(x)+
+  '<div class="despT"><table><thead><tr><th>Fecha</th><th>OP</th><th>Color</th><th class="n">Prendas</th></tr></thead><tbody>'+(x.detalle||[]).map((o,i,L)=>'<tr><td>'+(i&&L[i-1].fecha===o.fecha?'':'<b>'+diaCorto(o.fecha)+'</b>')+'</td><td>'+esc(o.op)+'</td><td>'+esc(o.color)+'</td><td class="n">'+num(o.prendas)+'</td></tr>').join('')+'</tbody></table></div></div>';
 async function cargarLib(){
   if(S.libSel) return verLiberacion(S.libSel);
   $('libBarLista').style.display=''; $('libBarDet').style.display='none';
@@ -1413,7 +1420,7 @@ async function cargarLib(){
     else {
     H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
-        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+(p.revisar?'<span class="r2">'+revChip(p)+'</span>':p.movido?'<span class="r2"><span class="st nar">'+esc(antesPcp(p.movido))+'</span></span>':'')+'</button>'; }).join('')+'</div>';
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+despTxt(p.despacho)+(p.revisar?'<span class="r2">'+revChip(p)+'</span>':p.movido?'<span class="r2"><span class="st nar">'+esc(antesPcp(p.movido))+'</span></span>':'')+'</button>'; }).join('')+'</div>';
     }
     $('libLista').innerHTML=htmlSalieron(d.salieron)+H+'<div id="ppSec"></div>';
     pintarPorProgramar(bus);
@@ -1436,7 +1443,7 @@ async function pintarPorProgramar(bus){
     .sort((a,b)=>ord(a)-ord(b)||String((tocaPcp(a)||{}).graduacion||'').localeCompare(String((tocaPcp(b)||{}).graduacion||'')));
   if(!E.length) return;
   const pu=d.publicado, lp=d.lineas_pcp;
-  box.innerHTML='<div class="ppCab"><b>En el programa de PCP · sin liberación por hacer · '+E.length+'</b>'+(pu?'<span>Publicado por '+esc(pu.nombre||'PCP')+' el '+dmy(String(pu.fecha).slice(0,10))+(lp&&lp.fecha?' · líneas del programa del '+dmy(lp.fecha):'')+'</span>':'')+'</div>'+
+  box.innerHTML='<div class="ppCab"><b>En el programa de PCP · sin liberación por hacer · '+E.length+'</b>'+(pu?'<span>Publicado el '+dmy(String(pu.fecha).slice(0,10))+(lp&&lp.fecha?' · líneas del programa del '+dmy(lp.fecha):'')+'</span>':'')+'</div>'+
     '<div class="lgrid">'+E.map(e=>{ const x=tocaPcp(e), prox=x&&x.estado==='PROXIMA', varias=(e.variantes||[]).length>1;
       return '<div class="lcard pp"><span class="r1"><span class="es">'+esc(e.estilo)+'</span><span class="in">'+
       (x?'<b>'+esc(nombreLinea(x.linea_cod))+'</b> · '+(prox?'entra '+diaCorto(x.inicio):x.estado==='EN_LINEA'?'desde '+diaCorto(x.inicio):diaCorto(x.inicio)+' a '+diaCorto(x.fin)):e.costura_desde?'Costura desde '+diaCorto(e.costura_desde):'PCP no le puso línea')+'</span></span>'+
@@ -1480,6 +1487,7 @@ function pintarChecklist(d){
   h+=todas?'<div class="pieLib ok">ESTILO LIBERADO ✓ · LISTO PARA EL CAMBIO</div>':'<div class="pieLib">BLOQUEADO · FALTA'+(A.length-ent>1?'N ':' ')+(A.length-ent)+'</div>';
   if(!puede()) h+='<div class="msg">'+sinPermiso()+'</div>';
   else h+='<div class="msg" id="ckMsg"></div>';
+  h+=despCaja(d.despacho);
   $('libLista').innerHTML=h;
   const pid=p.id;
   $('libLista').querySelectorAll('input.ent').forEach(c=>c.addEventListener('change',async()=>{
@@ -1955,7 +1963,7 @@ function tarjetaSeg(p,D,otraSem){
   return '<button type="button" class="sgC'+(p._e==='EN_CAMBIO'?' vivo':'')+'" data-id="'+p.id+'" style="--c:'+e[3]+';--bg:'+e[2]+'">'+
     '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
     '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+(otraSem?' · semana '+semNum(lunes(new Date(p.fecha_graduacion+'T12:00:00'))):'')+'</span>'+
-    '<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
+    (p._e==='TERMINADO'?'':despTxt(p.despacho))+'<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
     '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&muyCorto(D.term[p.id].cambio)?'sin evaluar (tiempo muy corto)':D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span>'+(p.revisar&&p._e==='LIBERADO'?'<span class="r2">'+revChip(p)+'</span>':'')+'</button>';
 }
 // Tarjetas de estilos con filtro y buscador; si el estilo no está en la semana, se busca 8 semanas antes y después
@@ -1994,7 +2002,7 @@ async function detalleSeg(p,D){
   if(S.segSel!==p.id) return;
   const A=(ck&&ck.areas)||[];
   let h='<div class="sgH" style="background:'+SG_GRAD[p._e]+'"><div><span class="cap">Estilo</span><b>'+esc(p.estilo)+'</b><span class="sub">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span></div>'+
-    '<div class="dat"><span><small>Línea</small>'+esc(nombreLinea(p.linea_cod))+'</span><span><small>Inicia</small>'+diaCorto(p.fecha_graduacion)+'</span><span><small>Prendas</small>'+(p.prendas!=null?num(p.prendas):'—')+'</span><span><small>T-STD</small>'+(p.t_std!=null?num(p.t_std,2)+' min':'—')+'</span></div>'+
+    '<div class="dat"><span><small>Línea</small>'+esc(nombreLinea(p.linea_cod))+'</span><span><small>Inicia</small>'+diaCorto(p.fecha_graduacion)+'</span><span><small>Despacho</small>'+(p.despacho?despF(p.despacho):'—')+'</span><span><small>Prendas</small>'+(p.prendas!=null?num(p.prendas):'—')+'</span><span><small>T-STD</small>'+(p.t_std!=null?num(p.t_std,2)+' min':'—')+'</span></div>'+
     '<span class="est">'+e[0].toUpperCase()+'</span></div>';
   // pasos
   const M=cur?(cur.maquinas||[]):[], ok=M.filter(m=>m.estado==='OK').length, pp=cur&&cur.primera_prenda;
@@ -2004,6 +2012,7 @@ async function detalleSeg(p,D){
     ['Terminado',ter?'done':'fut',ter?hm(ter.cambio.fin):'—']];
   h+='<div class="caja sgP">'+st.map((s,i)=>'<div class="st '+s[1]+'"><span class="o">'+(s[1]==='done'?'✓':i+1)+'</span><b>'+s[0]+'</b><small>'+s[2]+'</small></div>').join('<span class="ln"></span>')+'</div>';
   if(ck&&ck.revisar) h+='<div class="avPcp"><span><b>Cambió después de liberarse.</b> Sigue liberado; confirma que lo entregado sirve igual.'+revLista(ck.revisar)+'</span>'+revBoton(p.id)+'</div>';
+  if(ck) h+=despCaja(ck.despacho);
   // liberación
   h+='<div class="caja"><span class="cap">Liberación · entregas de las áreas</span><div class="sgA">'+A.map(a=>{ const c=a.estado==='A_TIEMPO'?['#E3F4EE','#0B5E52','✓','A tiempo']:a.estado==='TARDE'?['#FBE6D7','#9A4510','✓','+'+a.dias+(a.dias===1?' día':' días')]:a.estado==='VENCIDO'?['#F8DEDA','#9B2C1C','✗','Vencido +'+a.dias]:['#F1F6F4','#5F726C','…','Pendiente'];
       return '<div class="ar" style="background:'+c[0]+';color:'+c[1]+'"><span class="d">'+c[2]+'</span><b>'+esc(a.nombre)+'</b><span>'+c[3]+'</span><small>'+(a.fecha_entrega?'Entregó '+corto(a.fecha_entrega):'Plazo '+corto(a.plazo))+'</small></div>'; }).join('')+'</div></div>';
