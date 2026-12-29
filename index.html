@@ -904,6 +904,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
   .ceBanda img{height:24px;} .ceDiv{height:26px;}
 }
 @media print{.ceBanda{display:none;}}
+.revL{margin:6px 0 0;padding-left:18px;} .revL li{margin:2px 0;} .revL s{opacity:.7;}
 /* botón Actualizar (29/12/2026, pedido de Christian): solo ícono; gira mientras lee, sale el visto al terminar y tiembla si falló */
 .actB{position:relative;z-index:1;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer;color:#fff;
   background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);transition:background .2s,border-color .2s,transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent;}
@@ -1365,6 +1366,15 @@ const sinBalTxt=p=>faltaVar(p)?'Falta elegir variante':'Sin balance';
 /* Ce10 (28/12/2026): la línea y la fecha entran, cambian y salen solas con cada subida del programa de PCP. Aquí solo se libera */
 const tocaPcp=e=>e&&e.pcp&&e.pcp.toca||null;
 const antesPcp=m=>m?'PCP lo movió · antes '+nombreLinea(m.linea_cod)+' · '+diaCorto(m.graduacion):'';
+/* Ce11 (29/12/2026, pedido de Christian): lo liberado sigue liberado, pero si PCP cambió algo después, se avisa en ámbar con el antes y el ahora hasta tocar «Revisado» */
+const DATO={linea:'Línea',fecha:'Inicio',grupo:'Grupo',color:'Color',prendas:'Prendas'};
+const datoTxt=(d,v)=>v==null||v===''?'—':d==='linea'?nombreLinea(v):d==='fecha'?diaCorto(v):d==='prendas'?num(v):v;
+const revLista=R=>'<ul class="revL">'+R.map(x=>'<li>'+(DATO[x.dato]||esc(x.dato))+': <s>'+esc(datoTxt(x.dato,x.antes))+'</s> → <b>'+esc(datoTxt(x.dato,x.ahora))+'</b></li>').join('')+'</ul>';
+const revBoton=id=>puede()?'<button class="btn revBtn" type="button" data-rev="'+id+'">✓ Revisado</button>':'';
+const revChip=p=>p.revisar?'<span class="st nar">Cambió después de liberarse · '+p.revisar.map(x=>(DATO[x.dato]||x.dato).toLowerCase()).join(', ')+'</span>':'';
+const htmlSalieron=L=>(L||[]).map(p=>'<div class="avPcp"><span><b>'+esc(p.estilo)+'</b> estaba liberado y PCP lo sacó de '+esc(nombreLinea(p.linea_cod))+' ('+diaCorto(p.fecha_graduacion)+'). '+(p.taller?'Ahora va a <b>'+esc(p.taller)+'</b>.':'Ahora no tiene línea.')+'</span>'+revBoton(p.id)+'</div>').join('');
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-rev]'); if(!b) return;
+  b.disabled=true; try{ await api('cambio_revisado',{programa_id:Number(b.dataset.rev)}); await actualizarVista(); toast('Revisado'); }catch(x){ b.disabled=false; toast(x.message); } });
 async function cargarLib(){
   if(S.libSel) return verLiberacion(S.libSel);
   $('libBarLista').style.display=''; $('libBarDet').style.display='none';
@@ -1382,9 +1392,9 @@ async function cargarLib(){
     else {
     H='<div class="cap" style="margin:4px 2px 8px">Elige el estilo para ver su estatus</div><div class="lgrid">'+L.map(p=>{ const lib=p.entregadas>=p.areas;
       return '<button type="button" class="lcard'+(lib?' lib':'')+'" data-id="'+p.id+'"><span class="r1"><span class="es">'+esc(p.estilo)+'</span><span class="in">'+esc(nombreLinea(p.linea_cod))+' · inicia '+diaCorto(p.fecha_graduacion)+'</span></span>'+
-        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+(p.movido?'<span class="r2"><span class="st nar">'+esc(antesPcp(p.movido))+'</span></span>':'')+'</button>'; }).join('')+'</div>';
+        '<span class="r2"><span class="gr">'+esc(p.grupo||'')+(p.color?' · '+esc(p.color):'')+'</span><span>'+(p.balance_id?'':'<span class="st tarde">'+sinBalTxt(p)+'</span> ')+'<span class="badge'+(lib?' ok':'')+'">'+(lib?'LIBERADO ✓':'NO LIBERADO '+p.entregadas+'/'+p.areas)+'</span></span></span>'+(p.revisar?'<span class="r2">'+revChip(p)+'</span>':p.movido?'<span class="r2"><span class="st nar">'+esc(antesPcp(p.movido))+'</span></span>':'')+'</button>'; }).join('')+'</div>';
     }
-    $('libLista').innerHTML=H+'<div id="ppSec"></div>';
+    $('libLista').innerHTML=htmlSalieron(d.salieron)+H+'<div id="ppSec"></div>';
     pintarPorProgramar(bus);
     $('libLista').querySelectorAll('.lcard').forEach(b=>b.addEventListener('click',()=>{ S.libSel=Number(b.dataset.id); verLiberacion(S.libSel); }));
   }catch(e){ $('libLista').innerHTML=''; err(e.message); }
@@ -1431,7 +1441,8 @@ function pintarChecklist(d){
     '<div class="t1" style="color:'+colSem+'">'+(todas?sem[0]:'NO LIBERADO')+'</div>'+
     '<div class="t2">'+[aT+' a tiempo',tarde?tarde+' con retraso':'',venc?venc+' sin entregar':'',pend?pend+' pendiente'+(pend>1?'s':''):''].filter(Boolean).join(' · ')+'</div>'+
     '<div class="t3" style="color:'+(dem.length?'#9B2C1C':'#0F7B6C')+'">'+(dem.length?'Se demoró: '+dem.join(' · '):(ent?'Nadie se demoró':''))+'</div></div></div>';
-  if(d.movido) h+='<div class="avPcp"><span>PCP lo movió. Antes: <b>'+esc(nombreLinea(d.movido.linea_cod))+' · '+diaCorto(d.movido.graduacion)+'</b>. Ahora: <b>'+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+'</b>. Los plazos ya están con la fecha nueva.</span></div>';
+  if(d.revisar) h+='<div class="avPcp"><span><b>Cambió después de liberarse.</b> Sigue liberado; confirma que lo entregado sirve igual.'+revLista(d.revisar)+'</span>'+revBoton(p.id)+'</div>';
+  else if(d.movido) h+='<div class="avPcp"><span>PCP lo movió. Antes: <b>'+esc(nombreLinea(d.movido.linea_cod))+' · '+diaCorto(d.movido.graduacion)+'</b>. Ahora: <b>'+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+'</b>. Los plazos ya están con la fecha nueva.</span></div>';
   if(Number(p.n_variantes)>1&&!d.con_cambio) h+='<div class="avPcp'+(faltaVar(p)?'':' lista')+'"><span>'+(faltaVar(p)?'Este estilo tiene <b>'+p.n_variantes+' variantes</b> en el Tarifado. Falta elegir cuál se va a coser.':'Se va a coser la <b>variante '+esc(p.variante)+'</b>.')+'</span>'+(puede()?'<button class="btn '+(faltaVar(p)?'primary ':'')+'ppBtn" type="button" id="bVar">'+(faltaVar(p)?'Elegir variante':'Cambiar variante')+'</button>':'')+'</div>';
   const dis=puede()?'':' disabled';
   h+='<div class="agrid">';
@@ -1452,12 +1463,12 @@ function pintarChecklist(d){
   const pid=p.id;
   $('libLista').querySelectorAll('input.ent').forEach(c=>c.addEventListener('change',async()=>{
     c.disabled=true;
-    try{ pintarChecklist(Object.assign({movido:d.movido,con_cambio:d.con_cambio},await api(c.checked?'entrega_marcar':'entrega_quitar',{programa_id:pid,area_cod:c.dataset.area}))); }
+    try{ pintarChecklist(Object.assign({movido:d.movido,con_cambio:d.con_cambio,revisar:null},await api(c.checked?'entrega_marcar':'entrega_quitar',{programa_id:pid,area_cod:c.dataset.area}))); }
     catch(e){ c.checked=!c.checked; c.disabled=false; $('ckMsg').textContent=e.message; }
   }));
   $('libLista').querySelectorAll('input.fEnt').forEach(c=>c.addEventListener('change',async()=>{
     if(!c.value) return;
-    try{ pintarChecklist(Object.assign({movido:d.movido,con_cambio:d.con_cambio},await api('entrega_marcar',{programa_id:pid,area_cod:c.dataset.area,fecha:c.value}))); }
+    try{ pintarChecklist(Object.assign({movido:d.movido,con_cambio:d.con_cambio,revisar:null},await api('entrega_marcar',{programa_id:pid,area_cod:c.dataset.area,fecha:c.value}))); }
     catch(e){ $('ckMsg').textContent=e.message; }
   }));
   if($('bVar')) $('bVar').addEventListener('click',()=>formVariante(p));
@@ -1872,14 +1883,14 @@ async function pintarSeguimiento(auto){
   let D={curso:{},term:{}};
   try{
     const [ini,sem,his]=await Promise.all([api('inicio'),api('semana',rango(S.semSeg)),api('historial',{}).catch(()=>({cambios:[]}))]);
-    S.ini=ini; D.progs=sem.programas||[];
+    S.ini=ini; D.progs=sem.programas||[]; D.salieron=sem.salieron||[];
     const ids=(ini.lineas||[]).map(l=>l.cambio_en_curso).filter(Boolean);
     (await Promise.all(ids.map(id=>api('cambio',{cambio_id:id}).catch(()=>null)))).forEach(r=>{ if(r&&r.cambio) D.curso[r.cambio.programa_id]=r; });
     (his.cambios||[]).forEach(r=>{ const c=r.cambio; if(c&&c.estado!=='ANULADO'&&(!D.term[c.programa_id]||new Date(c.fin)>new Date(D.term[c.programa_id].cambio.fin))) D.term[c.programa_id]=r; });
     S.cargadoEn=Date.now(); err('');
   }catch(e){ if(!auto) err(e.message); return; }
   // Refresco cada 15 s: solo se vuelve a dibujar si algo cambió, y sin animaciones (antes parpadeaba)
-  const sig=JSON.stringify([S.semSeg&&S.semSeg.getTime(),D.progs,(S.ini.lineas||[]).map(l=>[l.codigo,l.cambio_en_curso,l.supervisor,l.titular]),
+  const sig=JSON.stringify([S.semSeg&&S.semSeg.getTime(),D.progs,D.salieron,(S.ini.lineas||[]).map(l=>[l.codigo,l.cambio_en_curso,l.supervisor,l.titular]),
     Object.values(D.curso).map(c=>[(c.cambio||{}).id,(c.maquinas||[]).map(m=>[m.id,m.estado,m.mecanico_cod,!!m.parada_abierta,m.n_regraduaciones]),(c.primera_prenda||{}).etapa||null,(c.primera_prenda||{}).aprobado_en||null]),
     Object.keys(D.term).sort()]);
   if(auto&&sig===S.segSig&&$('sgCards')) return;
@@ -1897,7 +1908,7 @@ async function pintarSeguimiento(auto){
   const ch=(f,l,v)=>'<button type="button" data-f="'+f+'">'+l+' <i>'+v+'</i></button>';
   h+='<div class="sgFil"><nav class="sgChips" id="sgChips" aria-label="Filtrar estilos">'+ch('TODOS','Todos',P.length)+ch('POR_LIBERAR','No liberados',n('POR_LIBERAR'))+ch('LIBERADO','Liberados',n('LIBERADO'))+
     ch('EN_CAMBIO','En cambio',n('EN_CAMBIO'))+ch('TERMINADO','Terminados',n('TERMINADO'))+'</nav>'+
-    '<input type="search" id="sgBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo"></div><div class="sgCards" id="sgCards"></div>';
+    '<input type="search" id="sgBus" placeholder="Buscar estilo…" autocomplete="off" aria-label="Buscar estilo"></div>'+htmlSalieron(D.salieron)+'<div class="sgCards" id="sgCards"></div>';
   // Sin parpadeo: lo de arriba solo se vuelve a dibujar si cambió; las tarjetas igual
   if(!(h===S.segListH&&$('sgCards'))){
     if(auto){ $('cTablero').classList.add('noAnim'); clearTimeout(S.noAnimT); S.noAnimT=setTimeout(()=>$('cTablero').classList.remove('noAnim'),2500); }
@@ -1924,7 +1935,7 @@ function tarjetaSeg(p,D,otraSem){
     '<span class="r1"><b>'+esc(p.estilo)+'</b><span class="pill" style="background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></span>'+
     '<span class="r2">'+esc(p.grupo||'')+' · '+esc(nombreLinea(p.linea_cod))+' · '+diaCorto(p.fecha_graduacion)+(otraSem?' · semana '+semNum(lunes(new Date(p.fecha_graduacion+'T12:00:00'))):'')+'</span>'+
     '<span class="sgBr"><i style="width:'+Math.round(pr*100)+'%"></i></span>'+
-    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&muyCorto(D.term[p.id].cambio)?'sin evaluar (tiempo muy corto)':D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span></button>';
+    '<span class="r3">'+(p._e==='EN_CAMBIO'?ok+' / '+tot+' máquinas listas':p._e==='TERMINADO'?'Cumplimiento '+(D.term[p.id]&&muyCorto(D.term[p.id].cambio)?'sin evaluar (tiempo muy corto)':D.term[p.id]&&D.term[p.id].cambio.cumplimiento_pct!=null?num(D.term[p.id].cambio.cumplimiento_pct,0)+' %':'—'):p.entregadas+' / '+p.areas+' entregas'+(p.balance_id?'':' · '+sinBalTxt(p).toLowerCase()))+'</span>'+(p.revisar&&p._e==='LIBERADO'?'<span class="r2">'+revChip(p)+'</span>':'')+'</button>';
 }
 // Tarjetas de estilos con filtro y buscador; si el estilo no está en la semana, se busca 8 semanas antes y después
 async function pintarTarjetasSeg(){
@@ -1971,6 +1982,7 @@ async function detalleSeg(p,D){
     ['1.ª prenda',ter||(pp&&pp.aprobado_en)?'done':(pp?'now':'fut'),ter||(pp&&pp.aprobado_en)?'Aprobada':pp?'En curso':'—'],
     ['Terminado',ter?'done':'fut',ter?hm(ter.cambio.fin):'—']];
   h+='<div class="caja sgP">'+st.map((s,i)=>'<div class="st '+s[1]+'"><span class="o">'+(s[1]==='done'?'✓':i+1)+'</span><b>'+s[0]+'</b><small>'+s[2]+'</small></div>').join('<span class="ln"></span>')+'</div>';
+  if(ck&&ck.revisar) h+='<div class="avPcp"><span><b>Cambió después de liberarse.</b> Sigue liberado; confirma que lo entregado sirve igual.'+revLista(ck.revisar)+'</span>'+revBoton(p.id)+'</div>';
   // liberación
   h+='<div class="caja"><span class="cap">Liberación · entregas de las áreas</span><div class="sgA">'+A.map(a=>{ const c=a.estado==='A_TIEMPO'?['#E3F4EE','#0B5E52','✓','A tiempo']:a.estado==='TARDE'?['#FBE6D7','#9A4510','✓','+'+a.dias+(a.dias===1?' día':' días')]:a.estado==='VENCIDO'?['#F8DEDA','#9B2C1C','✗','Vencido +'+a.dias]:['#F1F6F4','#5F726C','…','Pendiente'];
       return '<div class="ar" style="background:'+c[0]+';color:'+c[1]+'"><span class="d">'+c[2]+'</span><b>'+esc(a.nombre)+'</b><span>'+c[3]+'</span><small>'+(a.fecha_entrega?'Entregó '+corto(a.fecha_entrega):'Plazo '+corto(a.plazo))+'</small></div>'; }).join('')+'</div></div>';
@@ -2589,6 +2601,7 @@ const T={
   ['¿Cómo marco la entrega de mi área?','<ol><li>Toca la tarjeta del estilo.</li><li>Busca tu área en la lista.</li><li>Marca la casilla: queda con la fecha de hoy.</li><li>Si entregaste otro día, corrige la fecha al lado.</li></ol>Sale <b>A TIEMPO</b> si fue dentro del plazo o <b>+N DÍAS</b> si fue tarde.'],
   ['¿Cuál es el plazo de cada área?','Se cuenta desde el día de graduación (D): PCP D-14, Desarrollo D-7, Lavandería D-6, Corte D-4; Almacén, Avíos, Ingeniería y Mecánica D-3.'],
   ['¿Quién pone la línea y la fecha?','Nadie las llena aquí: salen del programa de costura de PCP. Cada vez que se sube el programa, los estilos por entrar a la línea aparecen solos, con su línea, su fecha y la entrega de PCP ya marcada. Si hay un error, se corrige en el Excel de PCP y se vuelve a subir.'],
+  ['¿Qué es «Cambió después de liberarse»?','El estilo ya tenía sus 8 entregas y después PCP cambió la línea, la fecha, el grupo, el color o las prendas. Sigue liberado: el aviso muestra el antes y el ahora para que confirmen que lo entregado sirve igual. Se va al tocar <b>✓ Revisado</b>.'],
   ['¿Qué significa «PCP lo movió»?','PCP cambió la línea o el día de ese estilo. Aquí ya se actualizó solo: el aviso te dice cómo estaba antes, y los plazos de las áreas ya cuentan con la fecha nueva. El aviso se ve 7 días.'],
   ['Desapareció un estilo','PCP lo pasó a un taller o lo quitó de las líneas. Si vuelve a la planta, reaparece solo con las entregas que ya tenía.'],
   ['¿Qué es elegir la variante?','Algunos estilos tienen más de una forma de coserse en el Tarifado y PCP no dice cuál va. Abre el estilo y toca <b>Elegir variante</b> (Ingeniería). Si tiene una sola, sale elegida.'],
@@ -4414,7 +4427,7 @@ window.addEventListener('load',iniciar);
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
 <script>/* tablet de planta (link con ?linea=): sin control de botones, como Botones de la línea */
-if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":".ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-XLS":"#lsXlsBtn"}};</script>
+if(!/[?&]linea=/.test(location.search)) window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"CEST-LIB":"#mLib,#sgLib,#cLib","CEST-CAM":"#mCam","CEST-HIS":"#mHis,#sgHis","CEST-BAL":"#mBal,#sgBal","CEST-PRG":".ppBtn","CEST-ENT":"input.ent","CEST-INI":"#btnIniciarCambio","CEST-FIN":".btnFin","CEST-ANU":"#btnAnularCambio","CEST-REG":"#sgReg","CEST-PER":"#sgPer","CEST-REV":".revBtn","CEST-XLS":"#lsXlsBtn"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
