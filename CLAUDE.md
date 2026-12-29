@@ -85,3 +85,9 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 
 ## Salto directo de semana (28/12/2026, pedido de Christian)
 - Tocar el nombre de la semana (`#libIr`, `#sgIr`, `#eIr`; `elegirSemana`) abre la lista de semanas con estilos, medio año antes y después, con cuántos hay y cuántos liberados. Respeta la línea elegida. Las flechas siguen igual. Usa las lecturas `semana` y `linea`; no lleva interruptor porque es un filtro.
+
+## Botón Actualizar (29/12/2026, pedido de Christian; excepción a «Sin botón Actualizar propio»)
+- Solo ícono: `#btnAct` en la franja de título y `#btnActV` junto a «✕ Cerrar» en las ventanas. Gira mientras lee, sale el visto al terminar y se pone rojo si falló.
+- Cualquiera de los dos actualiza TODO (`actualizarVista`): la ventana abierta y lo que quedó detrás, con líneas, personal y balances, sin perder línea, semana, filtros ni búsqueda. Si hay una parada o regraduación a medio marcar, no la toca y avisa.
+- Lee la base; no trae el Excel de PCP de la red (eso entra cuando alguien sube el programa).
+- No guarda nada. Al quitar la franja en la entrega a Sistemas, el ícono pasa a la barra.

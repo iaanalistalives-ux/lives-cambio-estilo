@@ -904,6 +904,27 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
   .ceBanda img{height:24px;} .ceDiv{height:26px;}
 }
 @media print{.ceBanda{display:none;}}
+/* botón Actualizar (29/12/2026, pedido de Christian): solo ícono; gira mientras lee, sale el visto al terminar y tiembla si falló */
+.actB{position:relative;z-index:1;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer;color:#fff;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);transition:background .2s,border-color .2s,transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent;}
+.actB svg{grid-area:1/1;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .2s;}
+.actB .ck{opacity:0;transform:scale(.3);}
+.actB:hover{background:rgba(255,255,255,.26);border-color:#fff;box-shadow:0 0 0 5px rgba(244,162,107,.28);}
+.actB:hover .fl{transform:rotate(180deg);}
+.actB:active{transform:scale(.88);}
+.actB:focus-visible{outline:3px solid #F4A26B;outline-offset:2px;}
+.actB.gira{pointer-events:none;border-color:#F4A26B;}
+.actB.gira .fl{animation:gira .8s linear infinite;transition:none;}
+.actB.listo{background:#fff;border-color:#fff;color:#0F7A5A;animation:actOk .6s ease-out;}
+.actB.listo .fl{opacity:0;} .actB.listo .ck{opacity:1;transform:scale(1);}
+.actB.mal{background:#B42318;border-color:#fff;animation:actMal .4s;}
+@keyframes actOk{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+@keyframes actMal{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cabD{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none;}
+.cab .actB{background:#0F7A5A;border-color:#0F7A5A;} .cab .actB:hover{background:#0B5F46;}
+.cab .actB.listo{background:#E3F4EC;border-color:#0F7A5A;color:#0F7A5A;} .cab .actB.mal{background:#B42318;border-color:#B42318;}
+@media (prefers-reduced-motion: reduce){.actB.listo,.actB.mal{animation:none;} .actB:hover .fl{transform:none;} .actB.gira .fl{animation-duration:2s;}}
+@media print{.actB{display:none!important;}}
 /* ===== seguimiento por estilo (computadora) ===== */
 html.emb .ceBanda,html.emb #btnMenu,html.emb #lsFrToast{display:none!important;}
 .hoja.full{max-width:min(96vw,1900px);height:92vh;display:flex;flex-direction:column;}
@@ -1118,6 +1139,7 @@ body:has(#fondo.on) #algLanz .am,body:has(#fondo.on) #algLanz .ax{display:none;}
     <svg class="flota1" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F4A26B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>
     <svg class="flota2" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#DCEFEA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="3" rx="1"/><rect x="6" y="18" width="12" height="3" rx="1"/><g class="carrete"><path d="M8 6v12M16 6v12"/><path d="M8 9l8 2M8 12l8 2M8 15l8 2"/></g></svg>
   </span>
+  <button class="actB" id="btnAct" type="button" title="Actualizar" aria-label="Actualizar"><svg class="fl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11A8.5 8.5 0 0 0 5.6 6.4L3.5 8.6"/><path d="M3.5 3.8v4.8h4.8"/><path d="M3.5 13a8.5 8.5 0 0 0 14.9 4.6l2.1-2.2"/><path d="M20.5 20.2v-4.8h-4.8"/></svg><svg class="ck" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button>
 </header>
 <div class="wrap">
   <div class="errBox" id="errBox"></div>
@@ -1260,6 +1282,45 @@ function ir(v){
 }
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>b.dataset.ir==='cam'?ir('cam'):abrirVista(b.dataset.ir)));
 $('btnMenu').addEventListener('click',()=>ir('cam'));
+
+/* ---------- Actualizar (29/12/2026): vuelve a leer la base donde está la persona, sin perder línea, semana, filtros ni búsqueda ---------- */
+async function actualizarVista(){   // devuelve '' si quedó al día, o el motivo por el que no
+  err('');
+  const y=scrollY;
+  Object.keys(SG_BAL).forEach(k=>delete SG_BAL[k]);   // balances ya leídos: se vuelven a pedir
+  if(S.vista==='lib'||S.vista==='his'||S.paso==='estilos'||S.cambio){ try{ S.ini=await api('inicio'); }catch(e){ err(e.message); return e.message; } }   // líneas, personal, motivos y permisos
+  if(S.vista==='lib') await cargarLib();
+  else if(S.vista==='his') await cargarHis();
+  else if(S.vista==='bal') await cargarBal();
+  else if(S.vista==='cam'){
+    if(S.paso==='tablero') await pintarSeguimiento();
+    else if(S.paso==='estilos') await cargarEstilos();
+    else if(['ops','maq','pp'].includes(S.paso)&&S.cambio){
+      if(S.ocupado||S.motSel!=null||S.desap) return 'Termina primero lo que estás marcando';
+      try{ const d=await api('cambio',{cambio_id:S.cambio.cambio.id}); if(cerrado(d)){ cambioCerrado(d); return ''; } recibir(d); repintar(); }catch(e){ err(e.message); }
+    }
+    else if(S.paso==='inicio') await irInicio();
+  }
+  else{ try{ S.ini=await api('inicio'); }catch(e){ err(e.message); } }
+  scrollTo(0,y);
+  return $('errBox').style.display==='block'?$('errBox').textContent:'';
+}
+async function pulsarAct(b,hacer){
+  if(b.classList.contains('gira')) return;
+  b.classList.remove('listo','mal'); b.classList.add('gira'); b.setAttribute('aria-busy','true');
+  const t0=Date.now(); let m; try{ m=await hacer(); }catch(e){ m='No se pudo actualizar. Vuelve a intentar.'; }
+  await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));   // que se alcance a ver el giro
+  b.classList.remove('gira'); b.removeAttribute('aria-busy'); b.classList.add(m?'mal':'listo');
+  toast(m||'Actualizado'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('listo','mal'),1600);
+}
+$('btnAct').addEventListener('click',e=>pulsarAct(e.currentTarget,actualizarVista));
+/* en las ventanas (la misma pantalla por dentro) el ícono va junto a «✕ Cerrar» y actualiza todo: lo de adentro y lo que quedó detrás (pedido de Christian) */
+function ponerActVentana(){
+  const x=$('hoja').querySelector('.cab .x'), f=$('hoja').querySelector('iframe'); if(!x||!f) return;
+  const d=document.createElement('span'); d.className='cabD'; x.replaceWith(d);
+  const b=$('btnAct').cloneNode(true); b.id='btnActV'; b.className='actB'; b.removeAttribute('aria-busy'); d.append(b,x);
+  b.addEventListener('click',()=>pulsarAct(b,async()=>{ const m=await Promise.all([f.contentWindow.actualizarVista(),actualizarVista()]); return m[0]||m[1]; }));
+}
 
 /* ---------- ventana ---------- */
 let alCerrar=null, sinGuardar=()=>false;
@@ -1985,7 +2046,7 @@ function abrirVista(v,extra){
   Object.keys(extra||{}).forEach(k=>q.set(k,extra[k]));
   ['usuario','linea'].forEach(k=>{ if(QS.get(k)) q.set(k,QS.get(k)); });
   abrir(cab(VENT[v][0],VENT[v][1])+'<iframe class="sgFr" title="'+VENT[v][0]+'" src="'+esc(location.pathname+'?'+q.toString().replace('registrar=','registrar'))+'"></iframe>',true,()=>alVolver(v));
-  $('hoja').classList.add('full');
+  $('hoja').classList.add('full'); ponerActVentana();
 }
 function alVolver(v){   // al cerrar se pone al día lo que quedó detrás, sin mover a la persona de donde estaba
   if(S.vista!=='cam') return;
@@ -2531,7 +2592,7 @@ const T={
   ['¿Qué significa «PCP lo movió»?','PCP cambió la línea o el día de ese estilo. Aquí ya se actualizó solo: el aviso te dice cómo estaba antes, y los plazos de las áreas ya cuentan con la fecha nueva. El aviso se ve 7 días.'],
   ['Desapareció un estilo','PCP lo pasó a un taller o lo quitó de las líneas. Si vuelve a la planta, reaparece solo con las entregas que ya tenía.'],
   ['¿Qué es elegir la variante?','Algunos estilos tienen más de una forma de coserse en el Tarifado y PCP no dice cuál va. Abre el estilo y toca <b>Elegir variante</b> (Ingeniería). Si tiene una sola, sale elegida.'],
-  ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
+  ['¿Cómo veo lo último?','Toca el ícono de las flechas, arriba a la derecha (en las ventanas está junto a <b>✕ Cerrar</b>). Trae lo último registrado y el último programa de PCP que se haya subido, sin perder tu semana ni tus filtros. Cualquiera de los íconos actualiza todo, no solo la ventana abierta.'],['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['¿Cómo salto a otra semana?','Toca el nombre de la semana, arriba: sale la lista de las que tienen estilos, con cuántos hay y cuántos están liberados. Toca una y vas directo.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no sale, PCP no lo tiene por entrar a una línea de la planta LIVES. En la computadora, los que ya están o ya pasaron por la línea salen abajo.'],
   ['¿De dónde sale el balance?','Del Tarifado de Costura del sistema. Se pone al día junto con los demás reportes: aquí no se sube ningún archivo. Si un estilo dice <b>Sin balance</b>, su balance todavía no está en el Tarifado: avisa a Ingeniería.']]],
@@ -2562,7 +2623,7 @@ const T={
   ['¿Cómo leo el cumplimiento?','Cumplimiento = objetivo ÷ tiempo real (sin almuerzo). 100 % o más: a tiempo; menos: se demoró. Si dice «Tiempo muy corto, no se evalúa», el tiempo real fue menor que la cuarta parte del objetivo: el cambio queda guardado, pero no cuenta en el cumplimiento. Abajo ves en qué etapa se fue el tiempo.'],
   ['¿Dónde veo este cambio después?','En <b>Historial de cambios</b>, con su botón Resumen.']]],
  tablero:['Seguimiento por estilo',[
-  ['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. Debajo, cada estilo en una tarjeta; tócala y se abre una ventana con su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
+  ['¿Cómo veo lo último?','Toca el ícono de las flechas, arriba a la derecha (en las ventanas está junto a <b>✕ Cerrar</b>). Trae lo último registrado y el último programa de PCP que se haya subido, sin perder tu semana ni tus filtros. Cualquiera de los íconos actualiza todo, no solo la ventana abierta.'],['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. Debajo, cada estilo en una tarjeta; tócala y se abre una ventana con su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
   ['¿Cómo veo solo los liberados o los no liberados?','Con los botones de filtro sobre las tarjetas (<b>Liberados</b>, <b>No liberados</b>, En cambio, Terminados) o tocando el total de arriba. <b>Todos</b> vuelve a mostrar la semana completa.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>. Si no está en esta semana, se busca en las 8 semanas de antes y después.'],
   ['¿Qué significan los colores de los estilos?','Ámbar: por liberar · verde: liberado · naranja: en cambio (con punto que palpita) · azul: terminado.'],
