@@ -919,12 +919,18 @@ td{padding:9px 6px;border-bottom:1px solid var(--warm-light);vertical-align:midd
 .actB.listo{background:#fff;border-color:#fff;color:#0F7A5A;animation:actOk .6s ease-out;}
 .actB.listo .fl{opacity:0;} .actB.listo .ck{opacity:1;transform:scale(1);}
 .actB.mal{background:#B42318;border-color:#fff;animation:actMal .4s;}
+/* palpita: entró un programa de PCP o un balance nuevo y falta tocarlo */
+.actB.nuevo{background:#D9661F!important;border-color:#fff!important;animation:actLate 1.3s ease-in-out infinite;}
+.actB.nuevo::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#FFD23F;border:2px solid #fff;}
+.actB.nuevo .fl{animation:actGira 2.6s ease-in-out infinite;}
+@keyframes actLate{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(244,162,107,.85)}50%{transform:scale(1.12);box-shadow:0 0 0 11px rgba(244,162,107,0)}}
+@keyframes actGira{0%,55%{transform:rotate(0)}100%{transform:rotate(360deg)}}
 @keyframes actOk{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
 @keyframes actMal{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .cabD{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none;}
 .cab .actB{background:#0F7A5A;border-color:#0F7A5A;} .cab .actB:hover{background:#0B5F46;}
 .cab .actB.listo{background:#E3F4EC;border-color:#0F7A5A;color:#0F7A5A;} .cab .actB.mal{background:#B42318;border-color:#B42318;}
-@media (prefers-reduced-motion: reduce){.actB.listo,.actB.mal{animation:none;} .actB:hover .fl{transform:none;} .actB.gira .fl{animation-duration:2s;}}
+@media (prefers-reduced-motion: reduce){.actB.listo,.actB.mal,.actB.nuevo,.actB.nuevo .fl{animation:none;} .actB:hover .fl{transform:none;} .actB.gira .fl{animation-duration:2s;}}
 @media print{.actB{display:none!important;}}
 /* ===== seguimiento por estilo (computadora) ===== */
 html.emb .ceBanda,html.emb #btnMenu,html.emb #lsFrToast{display:none!important;}
@@ -1306,12 +1312,27 @@ async function actualizarVista(){   // devuelve '' si quedó al día, o el motiv
   scrollTo(0,y);
   return $('errBox').style.display==='block'?$('errBox').textContent:'';
 }
+/* Palpita cuando entra un programa de PCP o un balance nuevo (29/12/2026, pedido de Christian): pregunta cada 2 minutos y al volver a la pestaña.
+   Las entregas y los cambios de máquinas no lo encienden: pasan todo el día. Las ventanas no preguntan: las enciende la pantalla de afuera */
+const NOV={visto:null,que:''};
+const marcarNov=()=>document.querySelectorAll('.actB').forEach(b=>{ b.classList.toggle('nuevo',!!NOV.que); const x=NOV.que?NOV.que+' · toca para actualizar':'Actualizar'; b.title=x; b.setAttribute('aria-label',x); });
+async function leerNov(){ try{ const d=await api('novedad'); return {programa:String(d.programa),balance:String(d.balance)}; }catch(e){ return null; } }
+async function revisarNov(){
+  if(document.hidden||QS.has('emb')||document.querySelector('.actB.gira')) return;
+  const v=NOV.visto, n=await leerNov(); if(!n||v!==NOV.visto) return;   // si mientras tanto se actualizó, no cuenta
+  if(!v){ NOV.visto=n; return; }
+  const q=[n.programa!==v.programa?'programa de PCP':'',n.balance!==v.balance?'balances':''].filter(Boolean);
+  NOV.que=q.length?'Hay '+q.join(' y ')+(q.length>1||n.balance!==v.balance?' nuevos':' nuevo'):''; marcarNov();
+}
+setInterval(revisarNov,120000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) revisarNov(); });
 async function pulsarAct(b,hacer){
   if(b.classList.contains('gira')) return;
-  b.classList.remove('listo','mal'); b.classList.add('gira'); b.setAttribute('aria-busy','true');
-  const t0=Date.now(); let m; try{ m=await hacer(); }catch(e){ m='No se pudo actualizar. Vuelve a intentar.'; }
+  b.classList.remove('listo','mal','nuevo'); b.classList.add('gira'); b.setAttribute('aria-busy','true');
+  const t0=Date.now(), nov=await Promise.race([leerNov(),new Promise(r=>setTimeout(()=>r(null),4000))]);   // se lee antes que los datos: lo que entre después vuelve a encenderlo
+  let m; try{ m=await hacer(); }catch(e){ m='No se pudo actualizar. Vuelve a intentar.'; }
   await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));   // que se alcance a ver el giro
   b.classList.remove('gira'); b.removeAttribute('aria-busy'); b.classList.add(m?'mal':'listo');
+  if(!m){ if(nov) NOV.visto=nov; if(nov||!NOV.que) NOV.que=''; } marcarNov();
   toast(m||'Actualizado'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('listo','mal'),1600);
 }
 $('btnAct').addEventListener('click',e=>pulsarAct(e.currentTarget,actualizarVista));
@@ -1319,7 +1340,7 @@ $('btnAct').addEventListener('click',e=>pulsarAct(e.currentTarget,actualizarVist
 function ponerActVentana(){
   const x=$('hoja').querySelector('.cab .x'), f=$('hoja').querySelector('iframe'); if(!x||!f) return;
   const d=document.createElement('span'); d.className='cabD'; x.replaceWith(d);
-  const b=$('btnAct').cloneNode(true); b.id='btnActV'; b.className='actB'; b.removeAttribute('aria-busy'); d.append(b,x);
+  const b=$('btnAct').cloneNode(true); b.id='btnActV'; b.className='actB'+(NOV.que?' nuevo':''); b.removeAttribute('aria-busy'); d.append(b,x);
   b.addEventListener('click',()=>pulsarAct(b,async()=>{ const m=await Promise.all([f.contentWindow.actualizarVista(),actualizarVista()]); return m[0]||m[1]; }));
 }
 
@@ -2523,6 +2544,7 @@ function abrirQuien(){
 /* ---------- inicio ---------- */
 (async function(){
   try{
+    revisarNov();
     S.ini=await api('inicio'); err('');
     $('libLinea').innerHTML='<option value="">Todas las líneas</option>'+(S.ini.lineas||[]).map(l=>'<option value="'+l.codigo+'">'+esc(l.nombre.replace('LINEA','Línea'))+'</option>').join('');
     if(!NOMBRE_PORTAL){ const b=$('btnQuien'); b.style.display=''; b.textContent=USUARIO?('👤 '+USUARIO+' · cambiar'):'Identificarme'; b.addEventListener('click',abrirQuien); }
@@ -2605,7 +2627,7 @@ const T={
   ['¿Qué significa «PCP lo movió»?','PCP cambió la línea o el día de ese estilo. Aquí ya se actualizó solo: el aviso te dice cómo estaba antes, y los plazos de las áreas ya cuentan con la fecha nueva. El aviso se ve 7 días.'],
   ['Desapareció un estilo','PCP lo pasó a un taller o lo quitó de las líneas. Si vuelve a la planta, reaparece solo con las entregas que ya tenía.'],
   ['¿Qué es elegir la variante?','Algunos estilos tienen más de una forma de coserse en el Tarifado y PCP no dice cuál va. Abre el estilo y toca <b>Elegir variante</b> (Ingeniería). Si tiene una sola, sale elegida.'],
-  ['¿Cómo veo lo último?','Toca el ícono de las flechas, arriba a la derecha (en las ventanas está junto a <b>✕ Cerrar</b>). Trae lo último registrado y el último programa de PCP que se haya subido, sin perder tu semana ni tus filtros. Cualquiera de los íconos actualiza todo, no solo la ventana abierta.'],['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
+  ['¿Cómo veo lo último?','Toca el ícono de las flechas, arriba a la derecha (en las ventanas está junto a <b>✕ Cerrar</b>). Trae lo último registrado y el último programa de PCP que se haya subido, sin perder tu semana ni tus filtros. Cualquiera de los íconos actualiza todo, no solo la ventana abierta. Si <b>palpita en naranja</b>, entró un programa de PCP o un balance nuevo: tócalo.'],['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>: busca entre los programados 8 semanas antes y después. Tócalo para ver y marcar sus entregas.'],
   ['¿Cómo salto a otra semana?','Toca el nombre de la semana, arriba: sale la lista de las que tienen estilos, con cuántos hay y cuántos están liberados. Toca una y vas directo.'],
   ['No aparece mi estilo','Escribe el estilo en Buscar estilo… o revisa la semana con ‹ ›. Si no sale, PCP no lo tiene por entrar a una línea de la planta LIVES. En la computadora, los que ya están o ya pasaron por la línea salen abajo.'],
   ['¿De dónde sale el balance?','Del Tarifado de Costura del sistema. Se pone al día junto con los demás reportes: aquí no se sube ningún archivo. Si un estilo dice <b>Sin balance</b>, su balance todavía no está en el Tarifado: avisa a Ingeniería.']]],
@@ -2636,7 +2658,7 @@ const T={
   ['¿Cómo leo el cumplimiento?','Cumplimiento = objetivo ÷ tiempo real (sin almuerzo). 100 % o más: a tiempo; menos: se demoró. Si dice «Tiempo muy corto, no se evalúa», el tiempo real fue menor que la cuarta parte del objetivo: el cambio queda guardado, pero no cuenta en el cumplimiento. Abajo ves en qué etapa se fue el tiempo.'],
   ['¿Dónde veo este cambio después?','En <b>Historial de cambios</b>, con su botón Resumen.']]],
  tablero:['Seguimiento por estilo',[
-  ['¿Cómo veo lo último?','Toca el ícono de las flechas, arriba a la derecha (en las ventanas está junto a <b>✕ Cerrar</b>). Trae lo último registrado y el último programa de PCP que se haya subido, sin perder tu semana ni tus filtros. Cualquiera de los íconos actualiza todo, no solo la ventana abierta.'],['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. Debajo, cada estilo en una tarjeta; tócala y se abre una ventana con su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
+  ['¿Cómo veo lo último?','Toca el ícono de las flechas, arriba a la derecha (en las ventanas está junto a <b>✕ Cerrar</b>). Trae lo último registrado y el último programa de PCP que se haya subido, sin perder tu semana ni tus filtros. Cualquiera de los íconos actualiza todo, no solo la ventana abierta. Si <b>palpita en naranja</b>, entró un programa de PCP o un balance nuevo: tócalo.'],['¿Cómo uso esta pantalla?','Arriba, los totales de la semana. Debajo, cada estilo en una tarjeta; tócala y se abre una ventana con su situación: pasos, entregas de las áreas, el cambio en vivo o su resumen. Se actualiza sola cada 15 segundos.'],
   ['¿Cómo veo solo los liberados o los no liberados?','Con los botones de filtro sobre las tarjetas (<b>Liberados</b>, <b>No liberados</b>, En cambio, Terminados) o tocando el total de arriba. <b>Todos</b> vuelve a mostrar la semana completa.'],
   ['¿Cómo busco un estilo?','Escribe el estilo en <b>Buscar estilo…</b>. Si no está en esta semana, se busca en las 8 semanas de antes y después.'],
   ['¿Qué significan los colores de los estilos?','Ámbar: por liberar · verde: liberado · naranja: en cambio (con punto que palpita) · azul: terminado.'],
