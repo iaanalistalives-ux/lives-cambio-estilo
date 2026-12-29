@@ -91,3 +91,8 @@ Grupo de COL2 y REC2; días calendario o hábiles en los plazos; jornada por lí
 - Cualquiera de los dos actualiza TODO (`actualizarVista`): la ventana abierta y lo que quedó detrás, con líneas, personal y balances, sin perder línea, semana, filtros ni búsqueda. Si hay una parada o regraduación a medio marcar, no la toca y avisa.
 - Lee la base; no trae el Excel de PCP de la red (eso entra cuando alguien sube el programa).
 - No guarda nada. Al quitar la franja en la entrega a Sistemas, el ícono pasa a la barra.
+
+## Cambió después de liberarse (29/12/2026, pedido de Christian; registros `Ce11` y `BT39`)
+- La liberación no se quita sola. Al llegar a 8/8 `entrega_marcar` guarda una foto (`cest_liberado_foto`: línea, fecha, grupo, color, prendas) y `cest_revisar_` la compara con lo de hoy; `semana` y `checklist` devuelven `revisar` con el antes y el ahora. «✓ Revisado» (acción `cambio_revisado`, interruptor CEST-REV `.revBtn`, nace apagado) toma la foto nueva. Quitar una entrega apaga la foto.
+- Si PCP saca un estilo ya liberado (otro taller o sin línea), `semana` lo trae en `salieron` hasta que se revisa. Con el cambio iniciado no se avisa.
+- Grupo: sale de la entrada a la línea (`cest_pcp_grupo_`, al final de `cest_pcp_sync_`), no del primer grupo del estilo. Si ese grupo aún no figura con taller LIVES en DESTINO, el color y las prendas salen de la pestaña de líneas.
